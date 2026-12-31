@@ -2,6 +2,7 @@ FROM php:8.4-fpm-alpine
 
 # Install system dependencies, Nginx, envsubst (gettext), and PHP extension build libs
 RUN apk add --no-cache \
+    ca-certificates \
     nginx \
     gettext \
     bash \
