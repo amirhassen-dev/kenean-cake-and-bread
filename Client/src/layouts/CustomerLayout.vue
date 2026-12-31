@@ -1228,7 +1228,7 @@
     </div>
 
     <!-- Mobile-First Velvet Espresso Footer -->
-    <footer class="kenean-footer w-full pt-8 sm:pt-12 lg:pt-14 pb-[max(6.25rem,calc(env(safe-area-inset-bottom)+5.25rem))] md:pb-8 print:hidden">
+    <footer class="kenean-footer w-full pt-8 sm:pt-12 lg:pt-14 pb-[max(6.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] md:pb-8 print:hidden">
       <div class="sweetbakes-container relative z-10">
         <!-- Main Responsive Grid: Mobile Stacked -> Tablet Balanced -> Desktop 12-Col -->
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-5 md:gap-8 lg:gap-8 xl:gap-10">
@@ -1557,111 +1557,98 @@
       </button>
     </footer>
 
-    <!-- Fixed Mobile Bottom Navigation Bar (< 768px Native-App Experience) -->
+    <!-- Telegram-Style Floating Liquid Glass Mobile Dock (< 768px Only) -->
     <nav
       aria-label="Mobile Primary Navigation"
       data-testid="mobile-bottom-nav"
-      class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-[#1C110C]/95 backdrop-blur-md border-t border-[#EFE6DC] dark:border-[#382318] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(43,27,23,0.06)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)] print:hidden"
+      class="md:hidden fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 pointer-events-none print:hidden"
     >
-      <div class="grid grid-cols-5 items-end h-[66px] px-1">
-        <!-- 1. Home -->
-        <router-link
-          to="/"
-          :aria-current="mobileTabKey === 'home' ? 'page' : undefined"
-          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
-          :class="mobileTabKey === 'home' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
-        >
+      <div class="tg-dock pointer-events-auto mx-auto max-w-[440px] h-[64px] rounded-full p-1.5">
+        <div class="relative grid grid-cols-5 h-full items-center">
+          <!-- Gliding Translucent Active Pill (Telegram Signature) -->
           <span
-            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
-            :class="mobileTabKey === 'home' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+            aria-hidden="true"
+            class="tg-dock-indicator"
+            :style="{
+              transform: `translateX(${(activeMobileTabIndex ?? 0) * 100}%)`,
+              opacity: activeMobileTabIndex === null ? 0 : 1,
+            }"
+          ></span>
+
+          <!-- 1. Home -->
+          <router-link
+            to="/"
+            :aria-current="activeMobileTabIndex === 0 ? 'page' : undefined"
+            class="tg-dock-item flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] h-full rounded-full"
+            :class="activeMobileTabIndex === 0 ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#4B3D36] dark:text-[#C8B9AF]'"
           >
-            <svg class="w-5 h-5" :fill="mobileTabKey === 'home' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-[21px] h-[21px]" :fill="activeMobileTabIndex === 0 ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
             </svg>
-          </span>
-          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
-            {{ localeStore.isAmharic ? 'መነሻ' : 'Home' }}
-          </span>
-        </router-link>
+            <span class="tg-dock-label">
+              {{ localeStore.isAmharic ? 'መነሻ' : 'Home' }}
+            </span>
+          </router-link>
 
-        <!-- 2. Shop -->
-        <router-link
-          to="/shop"
-          :aria-current="mobileTabKey === 'shop' ? 'page' : undefined"
-          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
-          :class="mobileTabKey === 'shop' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
-        >
-          <span
-            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
-            :class="mobileTabKey === 'shop' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          <!-- 2. Shop -->
+          <router-link
+            to="/shop"
+            :aria-current="activeMobileTabIndex === 1 ? 'page' : undefined"
+            class="tg-dock-item flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] h-full rounded-full"
+            :class="activeMobileTabIndex === 1 ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#4B3D36] dark:text-[#C8B9AF]'"
           >
-            <SvgIcon name="shopping-bag" class="w-5 h-5" aria-hidden="true" />
-          </span>
-          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
-            {{ localeStore.isAmharic ? 'መደብር' : 'Shop' }}
-          </span>
-        </router-link>
+            <SvgIcon name="shopping-bag" class="w-[21px] h-[21px]" aria-hidden="true" />
+            <span class="tg-dock-label">
+              {{ localeStore.isAmharic ? 'መደብር' : 'Shop' }}
+            </span>
+          </router-link>
 
-        <!-- 3. 3D Studio (Raised Floating Center Action) -->
-        <router-link
-          to="/custom-cake"
-          :aria-current="mobileTabKey === 'studio' ? 'page' : undefined"
-          class="flex flex-col items-center justify-end gap-1 min-w-[48px] min-h-[48px] pb-1.5 active:scale-95 transition-transform"
-        >
-          <span
-            class="w-14 h-14 -mt-6 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[0_8px_20px_rgba(225,29,72,0.38)] ring-4 ring-white dark:ring-[#1C110C] flex items-center justify-center transition-transform"
-            :class="mobileTabKey === 'studio' ? 'scale-105' : ''"
+          <!-- 3. 3D Studio (Sleek Integrated Berry Gem — Zero Clipping) -->
+          <router-link
+            to="/custom-cake"
+            :aria-current="activeMobileTabIndex === 2 ? 'page' : undefined"
+            class="tg-dock-item flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] h-full rounded-full"
+            :class="activeMobileTabIndex === 2 ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#4B3D36] dark:text-[#C8B9AF]'"
           >
-            <SvgIcon name="sparkles" class="w-6 h-6" aria-hidden="true" />
-          </span>
-          <span
-            class="text-[10.5px] font-semibold leading-none whitespace-nowrap"
-            :class="mobileTabKey === 'studio' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
-          >
-            {{ localeStore.isAmharic ? '3D ስቱዲዮ' : '3D Studio' }}
-          </span>
-        </router-link>
+            <span class="tg-dock-studio-gem w-7 h-7 rounded-full text-white flex items-center justify-center">
+              <SvgIcon name="sparkles" class="w-[15px] h-[15px]" aria-hidden="true" />
+            </span>
+            <span class="tg-dock-label">
+              {{ localeStore.isAmharic ? 'ስቱዲዮ' : 'Studio' }}
+            </span>
+          </router-link>
 
-        <!-- 4. Branches -->
-        <router-link
-          to="/branches"
-          :aria-current="mobileTabKey === 'branches' ? 'page' : undefined"
-          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
-          :class="mobileTabKey === 'branches' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
-        >
-          <span
-            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
-            :class="mobileTabKey === 'branches' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          <!-- 4. Branches -->
+          <router-link
+            to="/branches"
+            :aria-current="activeMobileTabIndex === 3 ? 'page' : undefined"
+            class="tg-dock-item flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] h-full rounded-full"
+            :class="activeMobileTabIndex === 3 ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#4B3D36] dark:text-[#C8B9AF]'"
           >
-            <SvgIcon name="map-pin" class="w-5 h-5" aria-hidden="true" />
-          </span>
-          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
-            {{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}
-          </span>
-        </router-link>
+            <SvgIcon name="map-pin" class="w-[21px] h-[21px]" aria-hidden="true" />
+            <span class="tg-dock-label">
+              {{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}
+            </span>
+          </router-link>
 
-        <!-- 5. More (Opens Slide-Up Bottom Sheet) -->
-        <button
-          type="button"
-          @click="mobileMoreSheetOpen = !mobileMoreSheetOpen"
-          :aria-expanded="mobileMoreSheetOpen"
-          aria-controls="mobile-more-sheet"
-          data-testid="mobile-more-btn"
-          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all cursor-pointer"
-          :class="mobileMoreSheetOpen || mobileTabKey === 'more' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
-        >
-          <span
-            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
-            :class="mobileMoreSheetOpen || mobileTabKey === 'more' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          <!-- 5. More (Opens Slide-Up Bottom Sheet) -->
+          <button
+            type="button"
+            @click="mobileMoreSheetOpen = !mobileMoreSheetOpen"
+            :aria-expanded="mobileMoreSheetOpen"
+            aria-controls="mobile-more-sheet"
+            data-testid="mobile-more-btn"
+            class="tg-dock-item flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] h-full rounded-full cursor-pointer"
+            :class="activeMobileTabIndex === 4 ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#4B3D36] dark:text-[#C8B9AF]'"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5h16M4 12h16M4 17.5h16" />
             </svg>
-          </span>
-          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
-            {{ localeStore.isAmharic ? 'ተጨማሪ' : 'More' }}
-          </span>
-        </button>
+            <span class="tg-dock-label">
+              {{ localeStore.isAmharic ? 'ተጨማሪ' : 'More' }}
+            </span>
+          </button>
+        </div>
       </div>
     </nav>
 
@@ -2158,6 +2145,18 @@ const mobileTabKey = computed(() => {
     return 'more';
   }
   return null;
+});
+
+const activeMobileTabIndex = computed(() => {
+  if (mobileMoreSheetOpen.value) return 4;
+  switch (mobileTabKey.value) {
+    case 'home': return 0;
+    case 'shop': return 1;
+    case 'studio': return 2;
+    case 'branches': return 3;
+    case 'more': return 4;
+    default: return null;
+  }
 });
 
 function handleMobileCartClick() {
