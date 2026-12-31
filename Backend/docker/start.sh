@@ -43,6 +43,19 @@ if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     php artisan migrate --force || echo "WARNING: Migration step failed; continuing startup."
 fi
 
+# Seed baseline branches/products/settings automatically if RUN_SEED=true
+# or on first boot when the branches table is still empty.
+if [ "${RUN_SEED:-false}" = "true" ]; then
+    echo "Seeding database (RUN_SEED=true)..."
+    php artisan db:seed --force || echo "WARNING: Seeding step failed; continuing startup."
+elif [ "${AUTO_SEED_IF_EMPTY:-true}" = "true" ]; then
+    BRANCH_COUNT=$(php -r "require 'vendor/autoload.php'; \$a=require 'bootstrap/app.php'; \$a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); try { echo \App\Models\Branch::count(); } catch (\Throwable \$e) { echo 'ERR'; }" 2>/dev/null || echo "ERR")
+    if [ "$BRANCH_COUNT" = "0" ]; then
+        echo "Database is empty — running initial seed..."
+        php artisan db:seed --force || echo "WARNING: Initial seed failed; continuing startup."
+    fi
+fi
+
 # Start PHP-FPM in background and keep Nginx in foreground (PID 1)
 php-fpm -D
 exec nginx -g "daemon off;"
