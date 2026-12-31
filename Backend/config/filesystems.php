@@ -17,6 +17,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Media & Receipt Disks
+    |--------------------------------------------------------------------------
+    |
+    | Public media (products, avatars, website settings, custom cake previews)
+    | uses `media_disk` ("public" locally, or "s3" / Cloudflare R2 in cloud).
+    | Sensitive payment receipts use `receipts_disk` ("local" private storage
+    | served exclusively through temporary signed API routes).
+    |
+    */
+
+    'media_disk' => env('MEDIA_DISK', 'public'),
+    'receipts_disk' => env('RECEIPTS_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

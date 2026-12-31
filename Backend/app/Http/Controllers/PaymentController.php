@@ -599,26 +599,36 @@ class PaymentController extends Controller
     }
 
     /**
-     * Save an uploaded receipt image inside public/uploads/payment_screenshots
-     * and return its relative public URL.
+     * Save an uploaded receipt image on the private receipts storage disk
+     * and return its canonical storage path and temporary signed preview URL.
      */
-    private function storeReceiptImage(UploadedFile $file): string
+    private function storeReceiptImage(UploadedFile $file): array
     {
-        $rawExt = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
-        $safeExt = in_array($rawExt, ['jpeg', 'jpg', 'png', 'webp']) ? $rawExt : 'jpg';
-        if ($safeExt === 'jpeg') {
-            $safeExt = 'jpg';
+        return app(\App\Services\MediaStorageService::class)->storePrivateReceipt($file);
+    }
+
+    /**
+     * Stream a temporary signed receipt preview before an Order/Payment exists.
+     * Protected by `signed:relative` middleware.
+     */
+    public function previewReceipt(Request $request)
+    {
+        $path = (string) $request->query('path', '');
+        return app(\App\Services\MediaStorageService::class)->streamPrivateReceipt($path);
+    }
+
+    /**
+     * Stream a payment's private receipt image via a temporary signed URL.
+     * Protected by `signed:relative` middleware.
+     */
+    public function showReceipt(Request $request, $id)
+    {
+        $payment = Payment::findOrFail($id);
+        if (!$payment->payment_screenshot) {
+            abort(404, 'Receipt image not found.');
         }
 
-        $targetDir = public_path('uploads/payment_screenshots');
-        if (!file_exists($targetDir)) {
-            mkdir($targetDir, 0755, true);
-        }
-
-        $filename = 'receipt_' . time() . '_' . Str::random(8) . '.' . $safeExt;
-        $file->move($targetDir, $filename);
-
-        return '/uploads/payment_screenshots/' . $filename;
+        return app(\App\Services\MediaStorageService::class)->streamPrivateReceipt($payment->payment_screenshot);
     }
 
     /**
@@ -645,11 +655,12 @@ class PaymentController extends Controller
             $fileKey => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
-        $url = $this->storeReceiptImage($request->file($fileKey));
+        $stored = $this->storeReceiptImage($request->file($fileKey));
 
         return response()->json([
-            'url' => $url,
-            'path' => $url,
+            'url' => $stored['preview_url'],
+            'preview_url' => $stored['preview_url'],
+            'path' => $stored['path'],
             'message' => 'Payment receipt uploaded successfully.',
         ], 201);
     }
@@ -700,6 +711,7 @@ class PaymentController extends Controller
                 'amount' => (float) $p->amount,
                 'payment_status' => $p->payment_status,
                 'payment_screenshot' => $p->payment_screenshot,
+                'receipt_url' => $p->receipt_url,
                 'transaction_reference' => $p->transaction_reference ?? '—',
                 'rejection_reason' => $p->rejection_reason,
                 'verified_by' => $p->verified_by,
@@ -899,6 +911,7 @@ class PaymentController extends Controller
      */
     public function reuploadProof(Request $request, $id)
     {
+        $mediaStorage = app(\App\Services\MediaStorageService::class);
         $fileKey = null;
         foreach (['payment_screenshot', 'screenshot', 'image', 'file'] as $candidate) {
             if ($request->hasFile($candidate)) {
@@ -911,12 +924,10 @@ class PaymentController extends Controller
             $request->validate([
                 $fileKey => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
             ]);
-            $screenshotUrl = $this->storeReceiptImage($request->file($fileKey));
         } else {
             $validated = $request->validate([
                 'payment_screenshot' => 'required|string|max:500',
             ]);
-            $screenshotUrl = $validated['payment_screenshot'];
         }
 
         $order = Order::with(['payment', 'branch'])->where(function ($q) use ($id) {
@@ -934,6 +945,14 @@ class PaymentController extends Controller
         $payment = Payment::where('order_id', $order->order_id)->latest('payment_id')->first();
         if (!$payment) {
             return response()->json(['message' => 'Payment record not found.'], 404);
+        }
+
+        $previousScreenshot = $payment->payment_screenshot;
+        if ($fileKey) {
+            $stored = $this->storeReceiptImage($request->file($fileKey));
+            $screenshotUrl = $stored['path'];
+        } else {
+            $screenshotUrl = $mediaStorage->normalizeReceiptPath($validated['payment_screenshot']);
         }
 
         DB::transaction(function () use ($payment, $order, $screenshotUrl) {
@@ -960,6 +979,10 @@ class PaymentController extends Controller
                 'link' => '/admin/orders',
             ]);
         });
+
+        if ($previousScreenshot && $previousScreenshot !== $screenshotUrl) {
+            $mediaStorage->deletePrivateReceipt($previousScreenshot);
+        }
 
         RealtimeService::record('payment.updated', 'Payment', $payment->payment_id, $order->branch_id, null, null, null, 'reuploaded');
         RealtimeService::record('order.status_updated', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'status_updated');

@@ -163,11 +163,8 @@ class WebsiteSettingController extends Controller
     public function uploadImage(Request $request)
     {
         $slotPrefix = preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $request->input('slot', 'setting'))) ?: 'setting';
-        $targetDir = public_path('uploads/settings');
-
-        if (!file_exists($targetDir)) {
-            mkdir($targetDir, 0755, true);
-        }
+        $mediaStorage = app(\App\Services\MediaStorageService::class);
+        $validExtensions = \App\Services\MediaStorageService::SETTINGS_PUBLIC_EXTENSIONS;
 
         $imageUrl = null;
 
@@ -201,18 +198,10 @@ class WebsiteSettingController extends Controller
 
         // 2. Check if sent as Base64 Data URL (e.g. data:image/jpeg;base64,...)
         $base64Input = $request->input('image_base64') ?? $request->input('image');
-        if (!$fileKey && is_string($base64Input) && preg_match('/^data:image\/([a-zA-Z0-9+]+);base64,/', $base64Input, $matches)) {
-            $ext = strtolower($matches[1]);
-            if ($ext === 'jpeg') $ext = 'jpg';
-            if (!in_array($ext, ['jpg', 'png', 'webp', 'gif', 'bmp', 'svg', 'jfif', 'avif'])) {
-                $ext = 'jpg';
-            }
-            $cleanBase64 = substr($base64Input, strpos($base64Input, ',') + 1);
-            $decoded = base64_decode($cleanBase64);
-            if ($decoded !== false) {
-                $filename = $slotPrefix . '_' . time() . '_' . uniqid() . '.' . $ext;
-                file_put_contents($targetDir . DIRECTORY_SEPARATOR . $filename, $decoded);
-                $imageUrl = '/uploads/settings/' . $filename;
+        if (!$fileKey && is_string($base64Input) && str_starts_with($base64Input, 'data:image/')) {
+            $stored = $mediaStorage->storePublicBase64Image($base64Input, 'settings', $slotPrefix, $validExtensions);
+            if ($stored) {
+                $imageUrl = $stored['url'];
             }
         }
 
@@ -225,21 +214,14 @@ class WebsiteSettingController extends Controller
 
             // Flexible validation for all modern and standard image formats
             $rawExt = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
-            $validExtensions = ['jpeg', 'png', 'jpg', 'webp', 'gif', 'bmp', 'svg', 'jfif', 'avif', 'ico', 'heic'];
-            
-            // Validate MIME / extension
             $mime = strtolower((string) $file->getMimeType());
-            $isImageMime = str_starts_with($mime, 'image/') || in_array($rawExt, $validExtensions);
+            $isImageMime = str_starts_with($mime, 'image/') || in_array($rawExt, $validExtensions, true);
             if (!$isImageMime) {
                 return response()->json(['message' => 'The uploaded file must be an image (JPG, PNG, WebP, GIF, etc.).'], 422);
             }
 
-            $safeExtension = in_array($rawExt, $validExtensions) ? $rawExt : 'jpg';
-            if ($safeExtension === 'jpeg') $safeExtension = 'jpg';
-
-            $filename = $slotPrefix . '_' . time() . '_' . uniqid() . '.' . $safeExtension;
-            $file->move($targetDir, $filename);
-            $imageUrl = '/uploads/settings/' . $filename;
+            $stored = $mediaStorage->storePublicImage($file, 'settings', $slotPrefix, $validExtensions);
+            $imageUrl = $stored['url'];
         }
 
         // Persist setting if requested

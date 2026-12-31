@@ -1023,7 +1023,7 @@ function startBackgroundScreenshotUpload(file) {
   })
     .then((uploadRes) => {
       if (screenshotFile.value === file) {
-        uploadedScreenshotUrl.value = uploadRes.data?.url || '';
+        uploadedScreenshotUrl.value = uploadRes.data?.path || uploadRes.data?.url || '';
       }
       return uploadedScreenshotUrl.value;
     })

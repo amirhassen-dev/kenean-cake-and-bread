@@ -137,9 +137,10 @@ class WebsiteSettingUploadTest extends TestCase
             ->assertJsonStructure(['message', 'image_url']);
 
         $uploadedUrl = $uploadResponse->json('image_url');
-        $this->assertStringStartsWith('/uploads/settings/about_', $uploadedUrl);
+        $this->assertStringStartsWith('/storage/settings/about_', $uploadedUrl);
 
-        $diskPath = public_path(ltrim($uploadedUrl, '/'));
+        $relativePath = ltrim(substr($uploadedUrl, strlen('/storage/')), '/');
+        $diskPath = storage_path('app/public/' . $relativePath);
         $this->createdFiles[] = $diskPath;
         $this->assertFileExists($diskPath);
 

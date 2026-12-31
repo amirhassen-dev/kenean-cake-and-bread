@@ -142,9 +142,9 @@
             </div>
           </div>
           <button
-            v-if="order.payment?.payment_screenshot"
+            v-if="order.payment?.receipt_url || order.payment?.payment_screenshot"
             type="button"
-            @click="previewProofImage = order.payment.payment_screenshot"
+            @click="previewProofImage = order.payment.receipt_url || order.payment.payment_screenshot"
             class="px-4 py-2 rounded-full bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54] text-xs sm:text-sm font-semibold text-[#DE1B54] cursor-pointer shrink-0 self-start sm:self-auto"
           >
             {{ localeStore.isAmharic ? 'ደረሰኙን ይመልከቱ' : 'View receipt' }}

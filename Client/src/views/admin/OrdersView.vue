@@ -354,7 +354,7 @@
           </div>
 
           <!-- Payment Screenshot Section -->
-          <div v-if="selectedOrder.payment?.payment_screenshot" class="pt-2 border-t border-[#EFE8DF] dark:border-[#382318] space-y-1.5">
+          <div v-if="selectedOrder.payment?.receipt_url || selectedOrder.payment?.payment_screenshot" class="pt-2 border-t border-[#EFE8DF] dark:border-[#382318] space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-bold text-[11px] text-[#2A1D15] dark:text-[#FAF3EE] flex items-center space-x-1">
                 <SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" />
@@ -362,18 +362,18 @@
               </span>
               <button
                 type="button"
-                @click="previewScreenshot = selectedOrder.payment.payment_screenshot"
+                @click="previewScreenshot = selectedOrder.payment.receipt_url || selectedOrder.payment.payment_screenshot"
                 class="text-[11px] font-bold text-[#DE1B54] dark:text-rose-400 hover:underline cursor-pointer"
               >
                 View Full Receipt →
               </button>
             </div>
             <div
-              @click="previewScreenshot = selectedOrder.payment.payment_screenshot"
+              @click="previewScreenshot = selectedOrder.payment.receipt_url || selectedOrder.payment.payment_screenshot"
               class="h-24 w-full rounded-lg overflow-hidden border border-gray-200 dark:border-[#382318] bg-black/5 cursor-pointer relative group flex items-center justify-center"
             >
               <img
-                :src="selectedOrder.payment.payment_screenshot"
+                :src="selectedOrder.payment.receipt_url || selectedOrder.payment.payment_screenshot"
                 alt="Receipt screenshot"
                 class="w-full h-full object-cover group-hover:scale-105 transition"
               />
