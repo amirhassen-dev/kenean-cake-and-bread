@@ -797,9 +797,12 @@ html.dark .bg-gradient-to-r.from-rose-50 {
 }
 
 .shimmer-wave {
-  position: relative;
   overflow: hidden;
   background-color: #F1E9E1;
+}
+
+.shimmer-wave:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
 }
 
 html.dark .shimmer-wave {
@@ -1664,15 +1667,43 @@ html.dark .group:hover .product-img-hd {
 
 /* Unified 3D Cake Studio Banner Card (Matches Hero, Popular Products & Contact Us) */
 .studio-banner-card {
+  position: relative;
+  width: 100%;
   content-visibility: auto;
-  contain-intrinsic-size: 0 540px;
-  background-color: #FAF7F5;
+  contain-intrinsic-size: 0 520px;
+  background: linear-gradient(160deg, #FFFFFF 0%, #FAF7F5 55%, #FDF2F5 100%);
   border: 1px solid #EFE5DB;
   box-shadow: 0 12px 36px -14px rgba(42, 24, 16, 0.12), 0 4px 16px -8px rgba(222, 27, 84, 0.08);
   transition:
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s ease,
     box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.studio-banner-title {
+  font-size: clamp(1.65rem, 6.2vw, 3.35rem);
+  line-height: 1.12;
+}
+
+@media (min-width: 640px) {
+  .studio-banner-title {
+    font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+  }
+}
+
+.studio-banner-cta {
+  font-size: clamp(0.875rem, 2.8vw, 1rem);
+  white-space: nowrap;
 }
 
 .studio-banner-card:hover {
@@ -1682,7 +1713,7 @@ html.dark .group:hover .product-img-hd {
 }
 
 html.dark .studio-banner-card {
-  background-color: #1E120B;
+  background: linear-gradient(160deg, #241610 0%, #1E120B 60%, #2A161D 100%);
   border-color: #382318;
   box-shadow: 0 16px 44px -16px rgba(0, 0, 0, 0.65);
 }
