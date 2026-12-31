@@ -2056,5 +2056,51 @@ html.dark .studio-banner-sheen::before {
   transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease;
 }
 
+/* ========================================================================== */
+/* MOBILE-ONLY (< 768px) NATIVE APP UTILITIES & BOTTOM SHEET TRANSITIONS      */
+/* Zero impact on tablet/desktop (>= 768px) layouts                           */
+/* ========================================================================== */
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-sheet-backdrop-enter-active,
+.mobile-sheet-backdrop-leave-active {
+  transition: opacity 220ms ease;
+}
+
+.mobile-sheet-backdrop-enter-from,
+.mobile-sheet-backdrop-leave-to {
+  opacity: 0;
+}
+
+.mobile-sheet-panel-enter-active {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-sheet-panel-leave-active {
+  transition: transform 210ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.mobile-sheet-panel-enter-from,
+.mobile-sheet-panel-leave-to {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sheet-backdrop-enter-active,
+  .mobile-sheet-backdrop-leave-active,
+  .mobile-sheet-panel-enter-active,
+  .mobile-sheet-panel-leave-active {
+    transition: none !important;
+  }
+}
+
 
 

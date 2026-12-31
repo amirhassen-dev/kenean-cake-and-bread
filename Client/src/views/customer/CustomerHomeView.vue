@@ -1,7 +1,192 @@
 <template>
-  <div class="space-y-16 sm:space-y-20 md:space-y-24 lg:space-y-28 selection:bg-[#FCE7F0] selection:text-[#DE1B54] pb-12 sm:pb-16 lg:pb-20 w-full">
-    <!-- 1. HERO SECTION: Full-Bleed 100% Cover Bakery Background (Desktop) + Tailored Mobile/Tablet Editorial Showcase -->
-    <section class="relative overflow-hidden min-h-[540px] sm:min-h-[590px] md:min-h-[630px] lg:min-h-[700px] xl:min-h-[760px] 2xl:min-h-[800px] flex items-center w-full">
+  <div class="space-y-8 md:space-y-24 lg:space-y-28 selection:bg-[#FCE7F0] selection:text-[#DE1B54] pb-6 md:pb-16 lg:pb-20 w-full">
+    <!-- 0. MOBILE-FIRST HOME HERO & POPULAR CAROUSEL (< 768px Only; Native App Experience) -->
+    <section class="md:hidden px-4 pt-1 pb-2 bg-[#FAF7F2] dark:bg-[#170E0A] space-y-4">
+      <!-- 1. Hero Showcase Card (16:10 Crisp Photograph + Frosted Top-Left Badge) -->
+      <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#EFE6DC] dark:bg-[#25150E] border border-[#EAE0D5]/80 dark:border-[#382318] shadow-[0_10px_28px_-12px_rgba(43,27,23,0.2)]">
+        <img
+          src="/mockup/mobile_hero_showcase.jpg"
+          :alt="localeStore.isAmharic ? 'ከነአን ኬክ እና ዳቦ ትኩስ ኬኮች፣ ክሩዋሳን እና ዳቦ' : 'Kenean signature chocolate-drip berry cake, croissant, and artisanal sourdough loaf'"
+          class="w-full h-full object-cover object-center"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2]/85 dark:bg-[#1E120B]/80 backdrop-blur-md border border-white/70 dark:border-[#5C3B28]/60 text-[11px] font-semibold text-[#2B1B17] dark:text-[#FAF3EE] shadow-xs">
+          <SvgIcon name="wheat" class="w-3.5 h-3.5 text-[#A87552] dark:text-[#E4C396] shrink-0" aria-hidden="true" />
+          <span>{{ localeStore.isAmharic ? 'በየቀኑ ትኩስ የተጋገረ' : 'Freshly Baked Daily' }}</span>
+        </span>
+      </div>
+
+      <!-- 2. Clean Hero Copy (No faded background image behind text) -->
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E11D48] dark:text-[#FF6B93]">
+          {{ localeStore.isAmharic ? 'ከነአን የእጅ ጥበብ መጋገሪያ' : 'KENEAN ARTISANAL BAKERY' }}
+        </p>
+        <h1 class="text-[1.875rem] font-serif font-bold leading-[1.14] text-[#2B1B17] dark:text-[#FBF4EE] tracking-tight">
+          <template v-if="localeStore.isAmharic">
+            የህልም ሰርግ <span class="text-[#E11D48] dark:text-[#FF6B93]">ኬኮች</span>
+          </template>
+          <template v-else>
+            Dream Wedding <span class="text-[#E11D48] dark:text-[#FF6B93]">Cakes</span>
+          </template>
+        </h1>
+        <p class="text-[13.5px] text-[#5C4D46] dark:text-[#D4C5BB] leading-relaxed">
+          {{ localeStore.isAmharic
+            ? 'ለሰርግ፣ ለልደትና ለየዕለቱ የሚሆኑ ትኩስ ኬኮችንና የተፈጥሮ ዳቦዎችን ይዘዙ።'
+            : 'Experience heavenly wedding cakes, birthday masterpieces and artisanal sourdough loaves.' }}
+        </p>
+      </div>
+
+      <!-- 3. Side-by-Side Primary CTAs -->
+      <div class="grid grid-cols-2 gap-3 pt-0.5">
+        <router-link
+          to="/shop"
+          class="bg-[#E11D48] hover:bg-[#BE123C] text-white rounded-full h-11 px-3 text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_6px_16px_-4px_rgba(225,29,72,0.4)] active:scale-95 transition whitespace-nowrap"
+        >
+          <span class="truncate">{{ localeStore.isAmharic ? 'ምናሌ ይመልከቱ' : 'Explore Our Menu' }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </router-link>
+        <router-link
+          to="/custom-cake"
+          class="bg-white dark:bg-[#1E120B] border border-[#E5D9CC] dark:border-[#382318] text-[#2B1B17] dark:text-[#FAF3EE] rounded-full h-11 px-3 text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 transition whitespace-nowrap"
+        >
+          <SvgIcon name="cake" class="w-4 h-4 text-[#E11D48] shrink-0" aria-hidden="true" />
+          <span class="truncate">{{ localeStore.isAmharic ? 'ልዩ ኬክ ስቱዲዮ' : 'Custom Studio' }}</span>
+        </router-link>
+      </div>
+
+      <!-- 4. Horizontal Category Pills -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pt-1 pb-0.5">
+        <button
+          v-for="chip in mobileCategoryChips"
+          :key="chip.key"
+          type="button"
+          @click="mobileSelectedCategory = chip.key"
+          class="shrink-0 h-9 px-4 rounded-full text-[13px] font-semibold border transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+          :class="mobileSelectedCategory === chip.key
+            ? 'bg-[#2B1B17] dark:bg-[#E11D48] text-white border-[#2B1B17] dark:border-[#E11D48] shadow-xs'
+            : 'bg-white dark:bg-[#1E120B] text-[#2B1B17] dark:text-[#E8DED8] border-[#EAE0D5] dark:border-[#382318]'"
+        >
+          {{ localeStore.isAmharic ? chip.labelAm : chip.labelEn }}
+        </button>
+      </div>
+
+      <!-- 5. Popular Today Horizontal Snap Carousel -->
+      <div class="pt-1 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[18px] font-sans font-bold text-[#2B1B17] dark:text-[#FBF4EE] tracking-tight">
+            {{ localeStore.isAmharic ? 'ዛሬ ተወዳጅ' : 'Popular Today' }}
+          </h2>
+          <router-link
+            to="/shop"
+            class="inline-flex items-center gap-1 min-h-[36px] text-xs font-semibold text-[#E11D48] dark:text-[#FF6B93] whitespace-nowrap active:opacity-70"
+          >
+            <span>{{ localeStore.isAmharic ? 'ሁሉንም' : 'See All' }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </router-link>
+        </div>
+
+        <!-- Skeleton Track -->
+        <div v-if="loadingProducts" class="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-2">
+          <div
+            v-for="n in 3"
+            :key="`mob-skel-${n}`"
+            class="w-[158px] shrink-0 rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] p-2.5 space-y-2.5"
+          >
+            <div class="aspect-[1/0.92] rounded-xl shimmer-wave bg-[#EFE6DC] dark:bg-[#25150E]"></div>
+            <div class="h-3.5 w-4/5 rounded bg-[#EFE6DC] dark:bg-[#25150E]"></div>
+            <div class="h-3 w-1/2 rounded bg-[#EFE6DC] dark:bg-[#25150E]"></div>
+            <div class="h-9 w-full rounded-full bg-[#EFE6DC] dark:bg-[#25150E]"></div>
+          </div>
+        </div>
+
+        <!-- Empty Fallback -->
+        <div
+          v-else-if="mobileDisplayedProducts.length === 0"
+          class="rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] p-5 text-center space-y-2"
+        >
+          <p class="text-sm font-semibold text-[#2B1B17] dark:text-[#FAF3EE]">
+            {{ localeStore.isAmharic ? 'በዚህ ምድብ ምርት አልተገኘም።' : 'No items in this filter right now.' }}
+          </p>
+          <button
+            type="button"
+            @click="mobileSelectedCategory = 'All'"
+            class="h-9 px-4 rounded-full bg-[#E11D48] text-white text-xs font-semibold cursor-pointer"
+          >
+            {{ localeStore.isAmharic ? 'ሁሉንም አሳይ' : 'Show All' }}
+          </button>
+        </div>
+
+        <!-- Swipeable Product Cards -->
+        <div
+          v-else
+          class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-2"
+        >
+          <article
+            v-for="product in mobileDisplayedProducts"
+            :key="`mob-${product.id}`"
+            @click="goToProduct(product.productId)"
+            class="w-[158px] shrink-0 snap-start bg-white dark:bg-[#1E120B] rounded-2xl border border-[#EAE0D5] dark:border-[#382318] p-2.5 flex flex-col justify-between shadow-[0_4px_14px_rgba(43,27,23,0.05)] active:scale-[0.98] transition cursor-pointer"
+          >
+            <div>
+              <div class="relative aspect-[1/0.92] rounded-xl overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E]">
+                <img
+                  :src="product.image"
+                  :alt="product.name"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span
+                  v-if="product.is_fasting"
+                  class="absolute bottom-1.5 left-1.5 bg-emerald-800/90 text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-full"
+                >
+                  {{ localeStore.t('yetsom_badge') }}
+                </span>
+              </div>
+
+              <h3 class="font-sans font-bold text-[13px] text-[#2B1B17] dark:text-[#FAF3EE] leading-snug line-clamp-2 mt-2 min-h-[2.45em]">
+                {{ localeStore.tProduct(product.name) }}
+              </h3>
+
+              <div class="flex items-center gap-1 mt-1 text-[11px] text-[#5C4D46] dark:text-[#C5B7AF]">
+                <template v-if="product.reviewsCount > 0 && product.rating">
+                  <svg class="w-3.5 h-3.5 text-amber-400 fill-current shrink-0" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                  <span class="font-semibold text-[#2B1B17] dark:text-[#FAF3EE]">{{ product.rating }}</span>
+                  <span>({{ product.reviewsCount }})</span>
+                </template>
+                <span v-else class="text-[#786B60] dark:text-[#C5B7AF] font-medium">
+                  {{ localeStore.isAmharic ? 'ትኩስ የዕለቱ' : 'Fresh Daily' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-1.5">
+              <div class="text-[13px] font-black text-[#2B1B17] dark:text-[#FBF4EE]">
+                {{ localeStore.t('currency') }} {{ product.price.toLocaleString() }}
+              </div>
+              <button
+                type="button"
+                @click.stop="handleAddToCart(product)"
+                :disabled="product.isAdding || product.isSoldOut"
+                class="w-full h-9 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer disabled:opacity-50"
+              >
+                <SvgIcon name="plus" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{{ product.isAdding
+                  ? (localeStore.isAmharic ? 'ተጨምሯል' : 'Added')
+                  : (localeStore.isAmharic ? 'ጨምር' : 'Add') }}</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. HERO SECTION: Full-Bleed 100% Cover Bakery Background (Tablet & Desktop >= 768px Unchanged) -->
+    <section class="hidden md:flex relative overflow-hidden min-h-[540px] sm:min-h-[590px] md:min-h-[630px] lg:min-h-[700px] xl:min-h-[760px] 2xl:min-h-[800px] items-center w-full">
       <!-- Full-Bleed Background Image Layer -->
       <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none" :class="{ 'shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E]': !heroImageLoaded }">
         <img
@@ -134,8 +319,8 @@
 
 
 
-    <!-- 2. "OUR POPULAR PRODUCTS" SECTION: With Interactive Category Filter Pills -->
-    <section id="popular-products" class="sweetbakes-container py-2 sm:py-4" v-reveal>
+    <!-- 2. "OUR POPULAR PRODUCTS" SECTION: With Interactive Category Filter Pills (Tablet & Desktop >= 768px Unchanged) -->
+    <section id="popular-products" class="hidden md:block sweetbakes-container py-2 sm:py-4" v-reveal>
       <!-- Section Header with Cake Icon & Dashes -->
       <div class="text-center space-y-2.5 mb-7 sm:mb-10 lg:mb-12">
         <div v-reveal:text="80" class="flex items-center justify-center space-x-2.5 sm:space-x-3 text-gray-300">
@@ -590,12 +775,20 @@ async function fetchBanners() {
 
 // Category Filter state & bilingual items
 const selectedCategory = ref('All');
+const mobileSelectedCategory = ref('All');
 const categoryItems = [
   { key: 'All', transKey: 'cat_all' },
   { key: 'Cakes', transKey: 'cat_cakes' },
   { key: 'Bread', transKey: 'cat_bread' },
   { key: 'Cupcakes', transKey: 'cat_cupcakes' },
   { key: 'Pastries', transKey: 'cat_pastries' },
+];
+const mobileCategoryChips = [
+  { key: 'All', labelEn: 'All', labelAm: 'ሁሉም' },
+  { key: 'Wedding', labelEn: 'Wedding', labelAm: 'ሰርግ' },
+  { key: 'Birthday', labelEn: 'Birthday', labelAm: 'ልደት' },
+  { key: 'Sourdough', labelEn: 'Sourdough', labelAm: 'ዳቦ' },
+  { key: 'Pastries', labelEn: 'Pastries', labelAm: 'ፓስትሪ' },
 ];
 
 // Live products loaded from MySQL database
@@ -629,6 +822,8 @@ async function fetchLiveProducts(isBackground = false) {
             price: Number(p.resolved_price || p.base_price),
             image: p.image_url || '/mockup/shop_chocolate_cake.jpg',
             is_fasting: Boolean(p.is_fasting),
+            rating: p.rating && Number(p.rating) > 0 ? Number(p.rating).toFixed(1) : null,
+            reviewsCount: Number(p.reviews_count || 0),
             available: avail,
             available_stock: avail,
             stock_status: p.stock_status,
@@ -662,6 +857,35 @@ const displayedProducts = computed(() => {
     }
     return cat.includes(target);
   });
+});
+
+const mobileDisplayedProducts = computed(() => {
+  if (liveProducts.value.length === 0) return [];
+  const key = mobileSelectedCategory.value;
+  if (key === 'All') return liveProducts.value.slice(0, 10);
+
+  const byPattern = (pattern, catFallback) => {
+    const matched = liveProducts.value.filter((p) => {
+      const name = (p.name || '').toLowerCase();
+      const cat = (p.category || '').toLowerCase();
+      return pattern.test(name) || catFallback.some((c) => cat.includes(c));
+    });
+    return matched;
+  };
+
+  if (key === 'Wedding') {
+    return byPattern(/wedding|vanilla|red velvet|strawberry|white|tier|celebration/, ['cake']);
+  }
+  if (key === 'Birthday') {
+    return byPattern(/birthday|chocolate|fudge|truffle|cupcake|celebration|cake/, ['cake', 'cupcake']);
+  }
+  if (key === 'Sourdough') {
+    return byPattern(/sourdough|bread|loaf|baguette|wheat|roll/, ['bread']);
+  }
+  if (key === 'Pastries') {
+    return byPattern(/pastry|croissant|cookie|danish|cupcake|muffin|donut/, ['pastr', 'cupcake', 'cookie']);
+  }
+  return liveProducts.value.slice(0, 10);
 });
 
 // Watch selected branch changes to reload dynamic branch inventory prices

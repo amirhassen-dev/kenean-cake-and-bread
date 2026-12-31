@@ -9,7 +9,7 @@
   >
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-3 sm:p-6 font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54]"
+      class="fixed inset-0 z-[60] overflow-y-auto flex items-end md:items-center justify-center p-0 md:p-6 font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54]"
       role="dialog"
       aria-modal="true"
     >
@@ -19,10 +19,14 @@
         @click="close"
       ></div>
 
-      <!-- Modal Card -->
+      <!-- Modal Card (Slide-Up Bottom Sheet on Mobile < 768px, Centered Modal on md+) -->
       <div
-        class="relative w-full max-w-2xl bg-white dark:bg-[#1E120B] rounded-3xl shadow-2xl border border-gray-200 dark:border-[#382318] overflow-hidden flex flex-col max-h-[90vh] z-10"
+        class="relative w-full md:max-w-2xl bg-white dark:bg-[#1E120B] rounded-t-3xl md:rounded-3xl shadow-2xl border-t md:border border-[#EAE0D5] dark:border-[#382318] overflow-hidden flex flex-col max-h-[86dvh] md:max-h-[90vh] z-10"
       >
+        <!-- Mobile Sheet Handle -->
+        <div class="md:hidden flex justify-center pt-2.5 pb-1 bg-[#FAF7F2] dark:bg-[#2A1810]">
+          <span class="w-10 h-1 rounded-full bg-[#D8CCC0] dark:bg-[#5C3B28]" aria-hidden="true"></span>
+        </div>
         <!-- Modal Header -->
         <div class="px-5 sm:px-7 py-4 bg-[#FAF7F5] dark:bg-[#2A1810] border-b border-gray-100 dark:border-[#382318] flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
@@ -232,7 +236,7 @@
         </div>
 
         <!-- Modal Footer: Help / Notice -->
-        <div class="px-5 sm:px-7 py-3 bg-[#FAF7F5] dark:bg-[#2A1810] border-t border-gray-100 dark:border-[#382318] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#786B60] dark:text-[#C5B7AF] gap-2">
+        <div class="px-5 sm:px-7 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] md:pb-3 bg-[#FAF7F5] dark:bg-[#2A1810] border-t border-gray-100 dark:border-[#382318] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#786B60] dark:text-[#C5B7AF] gap-2">
           <div class="flex items-center space-x-1.5">
             <SvgIcon name="info" class="w-3.5 h-3.5 text-amber-500 shrink-0" />
             <span>{{ localeStore.isAmharic ? 'ቅርንጫፍ መቀየር የምርቶችን ዋጋ እና ክምችት በራስ-ሰር ያድሳል::' : 'Switching branches automatically revalidates all prices and live kitchen stock.' }}</span>
@@ -251,7 +255,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useBranchStore } from '../stores/branch';
 import { useLocaleStore } from '../stores/locale';
 import { useToastStore } from '../stores/toast';
@@ -305,9 +309,24 @@ function chooseAllBranches() {
   toastStore.info(localeStore.isAmharic ? 'የሁሉንም ቅርንጫፎች ካታሎግ እያዩ ነው::' : 'Browsing products from all branches.');
 }
 
+function handleKeyDown(e) {
+  if (e.key === 'Escape' && isOpen.value) {
+    close();
+  }
+}
+
 onMounted(async () => {
+  if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', handleKeyDown);
+  }
   if (!branchStore.branches || branchStore.branches.length === 0) {
     await branchStore.fetchBranches();
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('keydown', handleKeyDown);
   }
 });
 </script>

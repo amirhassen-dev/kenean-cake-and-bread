@@ -7,8 +7,8 @@
     >
       {{ localeStore.isAmharic ? 'ወደ ዋናው ይዘት ይዝለሉ' : 'Skip to main content' }}
     </a>
-    <!-- Top Bar: Dark Charcoal #1A1412 -->
-    <div class="bg-[#1A1412] text-[#E8DED8] text-xs py-1.5 sm:py-2 border-b border-[#281E19] print:hidden">
+    <!-- Top Bar: Dark Charcoal #1A1412 (Desktop & Tablet Only) -->
+    <div class="hidden md:block bg-[#1A1412] text-[#E8DED8] text-xs py-1.5 sm:py-2 border-b border-[#281E19] print:hidden">
       <div class="sweetbakes-container flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2">
         <!-- Left: Phone & Email -->
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#D8CDC5] w-full sm:w-auto">
@@ -62,9 +62,81 @@
       </div>
     </div>
 
-    <!-- Main Navigation Bar: Half-Transparent Glass Style (Consistent with Homepage) -->
-    <header ref="headerRef" class="sticky top-0 z-40 bg-white/85 dark:bg-[#1C110C]/85 backdrop-blur-md border-b border-white/40 dark:border-[#352117]/60 shadow-xs supports-[backdrop-filter]:bg-white/80 transition-colors print:hidden">
-      <div class="sweetbakes-container h-16 sm:h-20 flex items-center justify-between gap-1 xs:gap-2 sm:gap-4">
+    <!-- Main Navigation Bar: Compact 56px Mobile Top Bar (<768px) + Desktop/Tablet Glass Header (>=768px) -->
+    <header ref="headerRef" class="sticky top-0 z-40 pt-[env(safe-area-inset-top)] md:pt-0 bg-[#FAF7F2]/95 md:bg-white/85 dark:bg-[#170E0A]/95 md:dark:bg-[#1C110C]/85 backdrop-blur-md border-b border-[#EAE0D5]/80 md:border-white/40 dark:border-[#382318]/80 md:dark:border-[#352117]/60 shadow-xs supports-[backdrop-filter]:bg-[#FAF7F2]/90 md:supports-[backdrop-filter]:bg-white/80 transition-colors print:hidden">
+      <!-- Compact 56px Native-App Mobile Top Bar (< 768px Only) -->
+      <div class="md:hidden h-14 px-4 flex items-center justify-between gap-2">
+        <router-link to="/" class="flex items-center gap-2.5 min-w-0 shrink">
+          <div class="w-9 h-9 rounded-full bg-[#FAF5EE] dark:bg-[#2B1B14] p-0.5 border border-[#DEBE92] dark:border-[#5C3B28] shadow-2xs flex items-center justify-center shrink-0">
+            <img
+              src="/images/kenean-logo.png"
+              alt="Kenean Cake & Bread Logo"
+              class="w-full h-full object-contain rounded-full"
+              loading="eager"
+            />
+          </div>
+          <div class="flex flex-col leading-none min-w-0">
+            <span class="font-brand font-black text-[19px] text-[#2B1B17] dark:text-[#FBF4EE] tracking-tight leading-none truncate">
+              {{ localeStore.isAmharic ? 'ከነአን' : 'Kenean' }}
+            </span>
+            <span class="font-serif italic text-[11px] font-semibold text-[#E11D48] dark:text-[#FF6B93] leading-tight mt-0.5 truncate">
+              {{ localeStore.isAmharic ? 'ኬክ እና ዳቦ' : 'Cake & Bread' }}
+            </span>
+          </div>
+        </router-link>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- EN | አማ Pill Toggle -->
+          <button
+            type="button"
+            @click="localeStore.toggleLocale()"
+            data-testid="mobile-header-lang-toggle"
+            class="h-9 min-w-[66px] px-2.5 rounded-full bg-white dark:bg-[#1E120B] border border-[#E5D9CC] dark:border-[#382318] text-[11px] font-bold flex items-center justify-center shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap"
+            :title="localeStore.isAmharic ? 'Switch to English' : 'ወደ አማርኛ ቀይር'"
+            aria-label="Language Switcher"
+          >
+            <span :class="!localeStore.isAmharic ? 'text-[#2B1B17] dark:text-white font-black' : 'text-[#8C7E77] dark:text-gray-500'">EN</span>
+            <span class="mx-1 text-[#D8CCC0] dark:text-gray-600">|</span>
+            <span :class="localeStore.isAmharic ? 'text-[#2B1B17] dark:text-white font-black' : 'text-[#8C7E77] dark:text-gray-500'">አማ</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button
+            type="button"
+            @click="themeStore.toggleTheme()"
+            data-testid="mobile-header-theme-toggle"
+            class="w-9 h-9 rounded-full bg-white dark:bg-[#1E120B] border border-[#E5D9CC] dark:border-[#382318] flex items-center justify-center shadow-2xs active:scale-95 transition cursor-pointer shrink-0"
+            :title="themeStore.isDark ? (localeStore.isAmharic ? 'ወደ ብሩህ ገጽታ ቀይር' : 'Switch to Light Mode') : (localeStore.isAmharic ? 'ወደ ጨለማ ገጽታ ቀይር' : 'Switch to Dark Mode')"
+            aria-label="Theme Toggle"
+          >
+            <SvgIcon v-if="themeStore.isDark" name="sun" class="w-4 h-4 text-amber-400" />
+            <SvgIcon v-else name="moon" class="w-4 h-4 text-[#2B1B17] dark:text-gray-200" />
+          </button>
+
+          <!-- Circular #E11D48 Cart Button with Live Badge -->
+          <button
+            type="button"
+            @click="handleMobileCartClick"
+            data-testid="mobile-header-cart-btn"
+            class="relative w-9 h-9 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white flex items-center justify-center shadow-sm active:scale-95 transition cursor-pointer shrink-0"
+            :aria-label="localeStore.isAmharic ? 'ቅርጫት' : 'Shopping Cart'"
+          >
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span
+              v-if="cartStore.totalItems > 0"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2B1B17] dark:bg-white text-white dark:text-[#E11D48] text-[10px] font-black flex items-center justify-center ring-2 ring-[#FAF7F2] dark:ring-[#170E0A] leading-none transition-transform duration-300"
+              :class="cartBadgePop ? 'scale-125' : 'scale-100'"
+            >
+              {{ cartStore.totalItems }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop & Tablet Navigation Bar (>= 768px Unchanged) -->
+      <div class="sweetbakes-container h-16 sm:h-20 hidden md:flex items-center justify-between gap-1 xs:gap-2 sm:gap-4">
         <!-- Kenean Cake & Bread Official Logo & Brand Header -->
         <router-link to="/" class="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1 overflow-hidden lg:flex-initial lg:max-w-[225px] xl:max-w-[350px] 2xl:max-w-none group">
           <!-- Official Circular Logo Emblem -->
@@ -626,12 +698,12 @@
         </div>
       </div>
 
-      <!-- Mobile Navigation Drawer (Warm Kenean Bakery Edition) -->
+      <!-- Tablet Navigation Drawer (768px - 1023px Only; hidden on mobile < 768px) -->
       <Transition name="sweet-mobile-drawer">
         <div
           v-if="mobileNavOpen"
           data-testid="mobile-nav-drawer"
-          class="lg:hidden bg-[#FAF7F5] dark:bg-[#170E0A] border-t border-b border-[#E6DED3] dark:border-[#382318] rounded-b-3xl px-4 sm:px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-[0_24px_48px_rgba(41,35,31,0.18)] dark:shadow-[0_24px_48px_rgba(0,0,0,0.65)] max-h-[84dvh] overflow-y-auto overscroll-contain"
+          class="hidden md:block lg:hidden bg-[#FAF7F5] dark:bg-[#170E0A] border-t border-b border-[#E6DED3] dark:border-[#382318] rounded-b-3xl px-4 sm:px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-[0_24px_48px_rgba(41,35,31,0.18)] dark:shadow-[0_24px_48px_rgba(0,0,0,0.65)] max-h-[84dvh] overflow-y-auto overscroll-contain"
         >
           <!-- 1. Mobile Search Input (< 768px) -->
           <div class="md:hidden">
@@ -1067,18 +1139,67 @@
       </Transition>
     </header>
 
-    <!-- Soft Backdrop Overlay Behind Mobile Drawer -->
+    <!-- Soft Backdrop Overlay Behind Tablet Drawer (768px - 1023px Only) -->
     <Transition name="sweet-dropdown">
       <div
         v-if="mobileNavOpen"
         @click="mobileNavOpen = false"
-        class="fixed inset-0 z-30 bg-[#1A0E08]/30 backdrop-blur-[2px] lg:hidden print:hidden"
+        class="hidden md:block fixed inset-0 z-30 bg-[#1A0E08]/30 backdrop-blur-[2px] lg:hidden print:hidden"
         aria-hidden="true"
       ></div>
     </Transition>
 
+    <!-- Mobile Utility Strip (Search + Filter + Branch Pill, < 768px Directly Under Header) -->
+    <div
+      v-if="showMobileUtilityStrip"
+      class="md:hidden px-4 pt-3 pb-2 bg-[#FAF7F2] dark:bg-[#170E0A] space-y-2.5 print:hidden"
+    >
+      <div class="relative w-full">
+        <SvgIcon
+          name="search"
+          class="w-[18px] h-[18px] text-[#786B60] dark:text-[#C5B7AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+        />
+        <input
+          v-model="searchKeyword"
+          id="mobile-utility-search"
+          name="mobile_utility_search"
+          @keyup.enter="handleSearch"
+          type="search"
+          enterkeyhint="search"
+          :placeholder="localeStore.isAmharic ? 'ኬክ፣ ዳቦ ወይም ፓስትሪ ይፈልጉ...' : 'Search for cakes, bread...'"
+          class="w-full h-11 rounded-full bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] focus:border-[#E11D48] pl-10 pr-11 text-[13.5px] text-[#2B1B17] dark:text-[#FAF3EE] placeholder:text-[#8C7E77] dark:placeholder:text-[#9A8A80] focus:outline-none shadow-[0_2px_10px_rgba(43,27,23,0.04)] transition-colors"
+        />
+        <button
+          type="button"
+          @click="handleMobileFilterClick"
+          class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#5C4D46] dark:text-[#C5B7AF] hover:text-[#E11D48] hover:bg-[#FFF1F4] dark:hover:bg-[#341822] active:scale-95 transition cursor-pointer"
+          :aria-label="localeStore.isAmharic ? 'ማጣሪያ እና ፍለጋ' : 'Filter menu'"
+        >
+          <SvgIcon name="sliders-horizontal" class="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        @click="branchStore.openPicker()"
+        data-testid="mobile-branch-selector-pill"
+        class="inline-flex items-center gap-1.5 h-9 max-w-full px-3.5 rounded-full bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] hover:border-[#E11D48]/50 text-xs shadow-[0_2px_8px_rgba(43,27,23,0.04)] active:scale-95 transition cursor-pointer"
+      >
+        <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#E11D48] shrink-0" aria-hidden="true" />
+        <span class="font-bold text-[#2B1B17] dark:text-[#FAF3EE] truncate">{{ activeBranchLabelShort }}</span>
+        <span class="text-[#B5A59B] dark:text-[#6E5D53] shrink-0" aria-hidden="true">&bull;</span>
+        <span class="text-[#5C4D46] dark:text-[#C5B7AF] font-medium whitespace-nowrap shrink-0">
+          {{ localeStore.isAmharic
+            ? `${branchStore.branches?.length || 5} ቅርንጫፎች`
+            : `${branchStore.branches?.length || 5} locations` }}
+        </span>
+        <SvgIcon name="chevron-down" class="w-3.5 h-3.5 text-[#786B60] dark:text-[#C5B7AF] shrink-0 ml-0.5" aria-hidden="true" />
+      </button>
+    </div>
+
     <!-- Main View Slot with Smooth Reusable Page Transition -->
-    <main id="main-content" tabindex="-1" class="flex-1 w-full min-h-[75vh] bg-[#FAF7F5] dark:bg-[#170E0A] focus:outline-none">
+    <main id="main-content" tabindex="-1" class="flex-1 w-full min-h-[75vh] bg-[#FAF7F2] md:bg-[#FAF7F5] dark:bg-[#170E0A] pb-24 md:pb-0 focus:outline-none">
       <router-view v-slot="{ Component, route: currentRoute }">
         <PageTransition :component="Component" :transition-key="currentRoute.path" />
       </router-view>
@@ -1107,7 +1228,7 @@
     </div>
 
     <!-- Mobile-First Velvet Espresso Footer -->
-    <footer class="kenean-footer w-full pt-8 sm:pt-12 lg:pt-14 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] md:pb-8 print:hidden">
+    <footer class="kenean-footer w-full pt-8 sm:pt-12 lg:pt-14 pb-[max(6.25rem,calc(env(safe-area-inset-bottom)+5.25rem))] md:pb-8 print:hidden">
       <div class="sweetbakes-container relative z-10">
         <!-- Main Responsive Grid: Mobile Stacked -> Tablet Balanced -> Desktop 12-Col -->
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-5 md:gap-8 lg:gap-8 xl:gap-10">
@@ -1422,11 +1543,11 @@
         </div>
       </div>
 
-      <!-- Floating Scroll to Top Button (Appears after scrolling, 44x44px touch target) -->
+      <!-- Floating Scroll to Top Button (Desktop & Tablet Only; removed on mobile so thumb nav stays unobstructed) -->
       <button
         type="button"
         @click="scrollToTop"
-        class="kenean-back-to-top fixed bottom-4 right-3 sm:bottom-6 sm:right-6 mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)] z-30 w-11 h-11 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-xl shadow-black/35 flex items-center justify-center active:scale-95 cursor-pointer ring-2 ring-[#E4C396]/35"
+        class="kenean-back-to-top hidden md:flex fixed bottom-6 right-6 mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)] z-30 w-11 h-11 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-xl shadow-black/35 items-center justify-center active:scale-95 cursor-pointer ring-2 ring-[#E4C396]/35"
         :class="showBackToTop ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none'"
         :tabindex="showBackToTop ? 0 : -1"
         title="Back to Top"
@@ -1435,6 +1556,337 @@
         <span class="text-lg font-bold leading-none" aria-hidden="true">&uarr;</span>
       </button>
     </footer>
+
+    <!-- Fixed Mobile Bottom Navigation Bar (< 768px Native-App Experience) -->
+    <nav
+      aria-label="Mobile Primary Navigation"
+      data-testid="mobile-bottom-nav"
+      class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-[#1C110C]/95 backdrop-blur-md border-t border-[#EFE6DC] dark:border-[#382318] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(43,27,23,0.06)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)] print:hidden"
+    >
+      <div class="grid grid-cols-5 items-end h-[66px] px-1">
+        <!-- 1. Home -->
+        <router-link
+          to="/"
+          :aria-current="mobileTabKey === 'home' ? 'page' : undefined"
+          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
+          :class="mobileTabKey === 'home' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
+        >
+          <span
+            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
+            :class="mobileTabKey === 'home' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          >
+            <svg class="w-5 h-5" :fill="mobileTabKey === 'home' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </span>
+          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
+            {{ localeStore.isAmharic ? 'መነሻ' : 'Home' }}
+          </span>
+        </router-link>
+
+        <!-- 2. Shop -->
+        <router-link
+          to="/shop"
+          :aria-current="mobileTabKey === 'shop' ? 'page' : undefined"
+          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
+          :class="mobileTabKey === 'shop' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
+        >
+          <span
+            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
+            :class="mobileTabKey === 'shop' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          >
+            <SvgIcon name="shopping-bag" class="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
+            {{ localeStore.isAmharic ? 'መደብር' : 'Shop' }}
+          </span>
+        </router-link>
+
+        <!-- 3. 3D Studio (Raised Floating Center Action) -->
+        <router-link
+          to="/custom-cake"
+          :aria-current="mobileTabKey === 'studio' ? 'page' : undefined"
+          class="flex flex-col items-center justify-end gap-1 min-w-[48px] min-h-[48px] pb-1.5 active:scale-95 transition-transform"
+        >
+          <span
+            class="w-14 h-14 -mt-6 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[0_8px_20px_rgba(225,29,72,0.38)] ring-4 ring-white dark:ring-[#1C110C] flex items-center justify-center transition-transform"
+            :class="mobileTabKey === 'studio' ? 'scale-105' : ''"
+          >
+            <SvgIcon name="sparkles" class="w-6 h-6" aria-hidden="true" />
+          </span>
+          <span
+            class="text-[10.5px] font-semibold leading-none whitespace-nowrap"
+            :class="mobileTabKey === 'studio' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
+          >
+            {{ localeStore.isAmharic ? '3D ስቱዲዮ' : '3D Studio' }}
+          </span>
+        </router-link>
+
+        <!-- 4. Branches -->
+        <router-link
+          to="/branches"
+          :aria-current="mobileTabKey === 'branches' ? 'page' : undefined"
+          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all"
+          :class="mobileTabKey === 'branches' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
+        >
+          <span
+            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
+            :class="mobileTabKey === 'branches' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          >
+            <SvgIcon name="map-pin" class="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
+            {{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}
+          </span>
+        </router-link>
+
+        <!-- 5. More (Opens Slide-Up Bottom Sheet) -->
+        <button
+          type="button"
+          @click="mobileMoreSheetOpen = !mobileMoreSheetOpen"
+          :aria-expanded="mobileMoreSheetOpen"
+          aria-controls="mobile-more-sheet"
+          data-testid="mobile-more-btn"
+          class="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] py-1.5 rounded-2xl active:scale-95 transition-all cursor-pointer"
+          :class="mobileMoreSheetOpen || mobileTabKey === 'more' ? 'text-[#E11D48] dark:text-[#FF6B93]' : 'text-[#5C4D46] dark:text-[#C5B7AF]'"
+        >
+          <span
+            class="w-12 h-8 rounded-full flex items-center justify-center transition-colors"
+            :class="mobileMoreSheetOpen || mobileTabKey === 'more' ? 'bg-[#FFF1F4] dark:bg-[#341822]' : ''"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </span>
+          <span class="text-[10.5px] font-semibold leading-none whitespace-nowrap">
+            {{ localeStore.isAmharic ? 'ተጨማሪ' : 'More' }}
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile "More" Slide-Up Bottom Sheet Drawer (< 768px Only) -->
+    <Transition name="mobile-sheet-backdrop">
+      <div
+        v-if="mobileMoreSheetOpen"
+        class="md:hidden fixed inset-0 z-[55] bg-[#1A0E08]/45 backdrop-blur-[2px] print:hidden"
+        @click="mobileMoreSheetOpen = false"
+        aria-hidden="true"
+      ></div>
+    </Transition>
+
+    <Transition name="mobile-sheet-panel">
+      <section
+        v-if="mobileMoreSheetOpen"
+        id="mobile-more-sheet"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="localeStore.isAmharic ? 'ተጨማሪ አማራጮች' : 'More Menu'"
+        data-testid="mobile-more-sheet"
+        class="md:hidden fixed inset-x-0 bottom-0 z-[56] bg-white dark:bg-[#1E120B] rounded-t-3xl border-t border-[#EAE0D5] dark:border-[#382318] shadow-[0_-12px_40px_rgba(26,14,8,0.22)] max-h-[85dvh] flex flex-col print:hidden"
+        :style="sheetDragOffset > 0 ? { transform: `translateY(${sheetDragOffset}px)`, transition: 'none' } : undefined"
+        @touchstart="onSheetTouchStart"
+        @touchmove="onSheetTouchMove"
+        @touchend="onSheetTouchEnd"
+      >
+        <!-- Drag Handle -->
+        <div class="flex justify-center pt-2.5 pb-1 shrink-0">
+          <span class="w-10 h-1 rounded-full bg-[#D8CCC0] dark:bg-[#5C3B28]" aria-hidden="true"></span>
+        </div>
+
+        <!-- Sheet Header -->
+        <div class="px-5 py-2.5 border-b border-[#EFE6DC] dark:border-[#382318] flex items-center justify-between shrink-0">
+          <h2 class="font-serif font-bold text-lg text-[#2B1B17] dark:text-[#FBF4EE]">
+            {{ localeStore.isAmharic ? 'ተጨማሪ' : 'More' }}
+          </h2>
+          <button
+            type="button"
+            @click="mobileMoreSheetOpen = false"
+            class="w-9 h-9 rounded-full bg-[#FAF7F2] dark:bg-[#2A1810] border border-[#EAE0D5] dark:border-[#382318] text-[#5C4D46] dark:text-[#C5B7AF] flex items-center justify-center active:scale-95 transition cursor-pointer"
+            :aria-label="localeStore.isAmharic ? 'ዝጋ' : 'Close'"
+          >
+            <SvgIcon name="x" class="w-4 h-4" />
+          </button>
+        </div>
+
+        <!-- Scrollable Sheet Content -->
+        <div class="overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4">
+          <!-- Authenticated User Card -->
+          <div v-if="authStore.user" class="rounded-2xl bg-[#FAF7F2] dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] p-3 space-y-1.5">
+            <router-link
+              :to="authStore.isStaff ? '/admin/my-account' : '/account'"
+              @click="mobileMoreSheetOpen = false"
+              class="flex items-center justify-between gap-3 p-1.5 rounded-xl"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-[#E11D48] text-white flex items-center justify-center text-sm font-black shrink-0">
+                  <img
+                    v-if="authStore.user.avatar_url"
+                    :src="authStore.user.avatar_url"
+                    alt="Avatar"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else>{{ authStore.user.full_name ? authStore.user.full_name.charAt(0).toUpperCase() : 'K' }}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[#2B1B17] dark:text-[#FBF4EE] truncate">{{ authStore.user.full_name }}</div>
+                  <div class="text-xs text-[#5C4D46] dark:text-[#C5B7AF] truncate">
+                    {{ authStore.isStaff ? (localeStore.isAmharic ? 'የሰራተኛ ፕሮፋይል' : 'My Staff Account') : (localeStore.isAmharic ? 'ትዕዛዞቼ እና ደረሰኞች' : 'My Orders & Receipts') }}
+                  </div>
+                </div>
+              </div>
+              <SvgIcon name="chevron-right" class="w-4 h-4 text-[#8C7E77] shrink-0" />
+            </router-link>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <router-link
+                v-if="!authStore.isStaff"
+                to="/account?tab=custom-cakes"
+                @click="mobileMoreSheetOpen = false"
+                class="flex-1 min-w-[120px] min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-between text-xs font-semibold text-[#2B1B17] dark:text-[#FAF3EE]"
+              >
+                <span>{{ localeStore.isAmharic ? 'ልዩ ኬኮች' : 'Custom Quotes' }}</span>
+                <span v-if="pendingCustomQuotesCount > 0" class="px-1.5 py-0.5 rounded-full bg-[#E11D48] text-white text-[10px] font-bold">{{ pendingCustomQuotesCount }}</span>
+              </router-link>
+              <router-link
+                v-if="!authStore.isStaff"
+                to="/account?tab=wishlist"
+                @click="mobileMoreSheetOpen = false"
+                class="flex-1 min-w-[120px] min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-between text-xs font-semibold text-[#2B1B17] dark:text-[#FAF3EE]"
+              >
+                <span>{{ localeStore.isAmharic ? 'የምኞት ዝርዝር' : 'Wishlist' }}</span>
+                <span v-if="wishlistStore.count > 0" class="px-1.5 py-0.5 rounded-full bg-[#FFF1F4] text-[#E11D48] text-[10px] font-bold">{{ wishlistStore.count }}</span>
+              </router-link>
+              <router-link
+                v-if="authStore.isStaff"
+                to="/admin/overview"
+                @click="mobileMoreSheetOpen = false"
+                class="flex-1 min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-center gap-2 text-xs font-semibold text-[#E11D48]"
+              >
+                <SvgIcon name="settings" class="w-4 h-4" />
+                <span>{{ localeStore.t('staff_portal') }}</span>
+              </router-link>
+            </div>
+          </div>
+
+          <!-- Primary Quick Navigation Rows -->
+          <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] divide-y divide-[#EAE0D5] dark:divide-[#382318] overflow-hidden">
+            <router-link
+              to="/track-order"
+              @click="mobileMoreSheetOpen = false"
+              class="flex items-center justify-between px-4 min-h-[52px] text-sm font-semibold text-[#2B1B17] dark:text-[#FBF4EE] active:bg-[#FFF1F4] dark:active:bg-[#341822] transition"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-center text-[#E11D48]">
+                  <SvgIcon name="package" class="w-4 h-4" />
+                </span>
+                <span>{{ localeStore.isAmharic ? 'ትዕዛዝ ይከታተሉ' : 'Track Order' }}</span>
+              </span>
+              <SvgIcon name="chevron-right" class="w-4 h-4 text-[#8C7E77]" />
+            </router-link>
+
+            <router-link
+              to="/about"
+              @click="mobileMoreSheetOpen = false"
+              class="flex items-center justify-between px-4 min-h-[52px] text-sm font-semibold text-[#2B1B17] dark:text-[#FBF4EE] active:bg-[#FFF1F4] dark:active:bg-[#341822] transition"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-center text-[#5C4D46] dark:text-[#E4C396]">
+                  <SvgIcon name="info" class="w-4 h-4" />
+                </span>
+                <span>{{ localeStore.t('about') }}</span>
+              </span>
+              <SvgIcon name="chevron-right" class="w-4 h-4 text-[#8C7E77]" />
+            </router-link>
+
+            <router-link
+              to="/contact"
+              @click="mobileMoreSheetOpen = false"
+              class="flex items-center justify-between px-4 min-h-[52px] text-sm font-semibold text-[#2B1B17] dark:text-[#FBF4EE] active:bg-[#FFF1F4] dark:active:bg-[#341822] transition"
+            >
+              <span class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-white dark:bg-[#1E120B] border border-[#EAE0D5] dark:border-[#382318] flex items-center justify-center text-[#E11D48]">
+                  <SvgIcon name="phone" class="w-4 h-4" />
+                </span>
+                <span>{{ localeStore.t('contact') }}</span>
+              </span>
+              <SvgIcon name="chevron-right" class="w-4 h-4 text-[#8C7E77]" />
+            </router-link>
+          </div>
+
+          <!-- Tap-to-Call & Email Direct Links -->
+          <div class="grid grid-cols-1 gap-2">
+            <a
+              :href="'tel:' + (businessInfo?.phone || '+251911223344')"
+              class="flex items-center gap-3 px-4 min-h-[48px] rounded-2xl bg-white dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] text-sm font-semibold text-[#2B1B17] dark:text-[#FBF4EE] active:scale-[0.99] transition"
+            >
+              <SvgIcon name="phone" class="w-4 h-4 text-[#E11D48] shrink-0" />
+              <span>{{ businessInfo?.phone || '+251 91 122 3344' }}</span>
+            </a>
+            <a
+              :href="'mailto:' + (businessInfo?.email || 'info@keneanbakery.com')"
+              class="flex items-center gap-3 px-4 min-h-[48px] rounded-2xl bg-white dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] text-sm font-semibold text-[#2B1B17] dark:text-[#FBF4EE] active:scale-[0.99] transition min-w-0"
+            >
+              <SvgIcon name="mail" class="w-4 h-4 text-[#E11D48] shrink-0" />
+              <span class="truncate">{{ businessInfo?.email || 'info@keneanbakery.com' }}</span>
+            </a>
+          </div>
+
+          <!-- Guest Auth CTAs -->
+          <div v-if="!authStore.user" class="grid grid-cols-2 gap-3 pt-1">
+            <router-link
+              to="/login"
+              @click="mobileMoreSheetOpen = false"
+              class="h-11 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition"
+            >
+              {{ localeStore.t('sign_in') }}
+            </router-link>
+            <router-link
+              to="/register"
+              @click="mobileMoreSheetOpen = false"
+              class="h-11 rounded-full bg-[#F5ECE2] dark:bg-[#2A1810] border border-[#E5D9CC] dark:border-[#382318] text-[#2B1B17] dark:text-[#FBF4EE] text-sm font-bold flex items-center justify-center active:scale-95 transition"
+            >
+              {{ localeStore.t('create_account') }}
+            </router-link>
+          </div>
+
+          <!-- Log Out Button (Signed In) -->
+          <button
+            v-else
+            type="button"
+            @click="mobileMoreSheetOpen = false; handleLogout()"
+            class="w-full h-11 rounded-full bg-[#FFF1F4] dark:bg-[#341822] border border-[#F8C8D4] dark:border-[#58263A] text-[#E11D48] dark:text-[#FF6B93] text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
+          >
+            <SvgIcon name="log-out" class="w-4 h-4" />
+            <span>{{ localeStore.t('logout') }}</span>
+          </button>
+
+          <!-- Social Links (Facebook & TikTok) -->
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <a
+              :href="businessInfo?.social?.facebook || 'https://facebook.com'"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              class="flex-1 min-h-[44px] rounded-full bg-[#FAF7F2] dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] text-[#2B1B17] dark:text-[#FAF3EE] text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition"
+            >
+              <svg class="w-4 h-4 fill-current text-[#E11D48]" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>
+              <span>Facebook</span>
+            </a>
+            <a
+              :href="businessInfo?.social?.tiktok || 'https://tiktok.com'"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+              class="flex-1 min-h-[44px] rounded-full bg-[#FAF7F2] dark:bg-[#26160F] border border-[#EAE0D5] dark:border-[#382318] text-[#2B1B17] dark:text-[#FAF3EE] text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition"
+            >
+              <svg class="w-4 h-4 fill-current text-[#E11D48]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
+              <span>TikTok</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </Transition>
 
     <!-- Slide-Out Quick Cart Drawer (Mini-Cart, logged-in customers only) -->
     <CartDrawer v-if="authStore.isAuthenticated && !authStore.isStaff" class="print:hidden" />
@@ -1484,6 +1936,9 @@ const accountMenuOpen = ref(false);
 const branchMenuOpen = ref(false);
 const mobileNavOpen = ref(false);
 const mobileShopOpen = ref(false);
+const mobileMoreSheetOpen = ref(false);
+const sheetDragStartY = ref(null);
+const sheetDragOffset = ref(0);
 const footerOpenSection = ref(null);
 const showBackToTop = ref(false);
 const shopDropdownOpen = ref(false);
@@ -1686,7 +2141,68 @@ function handleGlobalKeyDown(event) {
     closeBranchDropdownImmediate();
     headerSearchOpen.value = false;
     mobileNavOpen.value = false;
+    mobileMoreSheetOpen.value = false;
   }
+}
+
+const showMobileUtilityStrip = computed(() => {
+  return route.path === '/' || route.path === '/home' || route.path === '/shop';
+});
+
+const mobileTabKey = computed(() => {
+  if (route.path === '/' || route.path === '/home') return 'home';
+  if (route.path.startsWith('/shop') || route.path.startsWith('/product')) return 'shop';
+  if (route.path.startsWith('/custom-cake')) return 'studio';
+  if (route.path.startsWith('/branches')) return 'branches';
+  if (['/about', '/contact', '/track-order', '/account', '/login', '/register', '/faq'].some((p) => route.path.startsWith(p))) {
+    return 'more';
+  }
+  return null;
+});
+
+function handleMobileCartClick() {
+  if (authStore.isAuthenticated && !authStore.isStaff) {
+    cartStore.toggleDrawer();
+    return;
+  }
+  if (authStore.isStaff) {
+    router.push('/admin/overview');
+    return;
+  }
+  toastStore.info(
+    localeStore.isAmharic
+      ? 'ቅርጫትዎን ለመመልከት እባክዎ ይግቡ።'
+      : 'Please sign in to view your cart.'
+  );
+  router.push({ path: '/login', query: { redirect: '/cart' } });
+}
+
+function handleMobileFilterClick() {
+  const q = searchKeyword.value.trim();
+  if (q) {
+    router.push({ path: '/shop', query: { search: q } });
+  } else {
+    router.push('/shop');
+  }
+}
+
+function onSheetTouchStart(event) {
+  sheetDragStartY.value = event.touches?.[0]?.clientY ?? null;
+  sheetDragOffset.value = 0;
+}
+
+function onSheetTouchMove(event) {
+  if (sheetDragStartY.value === null) return;
+  const delta = (event.touches?.[0]?.clientY ?? sheetDragStartY.value) - sheetDragStartY.value;
+  sheetDragOffset.value = delta > 0 ? delta : 0;
+}
+
+function onSheetTouchEnd() {
+  if (sheetDragOffset.value > 72) {
+    mobileMoreSheetOpen.value = false;
+  }
+  sheetDragStartY.value = null;
+  sheetDragOffset.value = 0;
 }
 
 watch([activeNavKey, () => localeStore.currentLocale], async () => {
@@ -1707,6 +2223,9 @@ function handleWindowScroll() {
 watch(() => route.fullPath, () => {
   mobileNavOpen.value = false;
   mobileShopOpen.value = false;
+  mobileMoreSheetOpen.value = false;
+  sheetDragStartY.value = null;
+  sheetDragOffset.value = 0;
   mobileBranchAccordionOpen.value = false;
   footerOpenSection.value = null;
   accountMenuOpen.value = false;
