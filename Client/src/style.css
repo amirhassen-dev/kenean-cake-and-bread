@@ -1601,3 +1601,176 @@ body,
   background-color: #4D3224;
 }
 
+/* ========================================================================== */
+/* EDITORIAL IMAGE QUALITY, LAZY RENDERING & HOVER SYSTEM (PURE CSS)          */
+/* Harmonizes product cards & 3D Cake Studio banner with Hero / Contact Us    */
+/* ========================================================================== */
+
+.product-card-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 360px;
+}
+
+.product-img-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: #F3ECE3;
+  box-shadow: inset 0 0 0 1px rgba(42, 24, 16, 0.05);
+}
+
+html.dark .product-img-frame {
+  background-color: #25150E;
+  box-shadow: inset 0 0 0 1px rgba(250, 243, 238, 0.06);
+}
+
+.product-img-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(42, 24, 16, 0) 62%, rgba(42, 24, 16, 0.16) 100%);
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .product-img-frame::after {
+  opacity: 1;
+}
+
+.product-img-hd {
+  image-rendering: auto;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  filter: contrast(1.05) saturate(1.08) brightness(1.01);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+html.dark .product-img-hd {
+  filter: contrast(1.04) saturate(1.06) brightness(0.96);
+}
+
+.group:hover .product-img-hd {
+  transform: scale(1.07) translateZ(0);
+  filter: contrast(1.08) saturate(1.14) brightness(1.03);
+}
+
+html.dark .group:hover .product-img-hd {
+  filter: contrast(1.07) saturate(1.12) brightness(1.02);
+}
+
+/* Unified 3D Cake Studio Banner Card (Matches Hero, Popular Products & Contact Us) */
+.studio-banner-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 540px;
+  background-color: #FAF7F5;
+  border: 1px solid #EFE5DB;
+  box-shadow: 0 12px 36px -14px rgba(42, 24, 16, 0.12), 0 4px 16px -8px rgba(222, 27, 84, 0.08);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-banner-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(222, 27, 84, 0.38);
+  box-shadow: 0 22px 50px -18px rgba(42, 24, 16, 0.18), 0 10px 28px -12px rgba(222, 27, 84, 0.16);
+}
+
+html.dark .studio-banner-card {
+  background-color: #1E120B;
+  border-color: #382318;
+  box-shadow: 0 16px 44px -16px rgba(0, 0, 0, 0.65);
+}
+
+html.dark .studio-banner-card:hover {
+  border-color: rgba(222, 27, 84, 0.5);
+  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.78), 0 8px 24px -12px rgba(222, 27, 84, 0.22);
+}
+
+.studio-banner-img {
+  image-rendering: auto;
+  backface-visibility: hidden;
+  transform: scale(1.01) translateZ(0);
+  filter: contrast(1.04) saturate(1.06);
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.5s ease;
+  will-change: transform;
+}
+
+.studio-banner-card:hover .studio-banner-img {
+  transform: scale(1.055) translateZ(0);
+  filter: contrast(1.07) saturate(1.12);
+}
+
+/* Soft diagonal sheen sweep on banner hover */
+.studio-banner-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.studio-banner-sheen::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 38%;
+  height: 140%;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg) translateX(-140%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-banner-card:hover .studio-banner-sheen::before {
+  transform: skewX(-18deg) translateX(460%);
+}
+
+html.dark .studio-banner-sheen::before {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 224, 234, 0.12) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Smooth hover lift for Cake Studio preview */
+.studio-preview-frame {
+  overflow: hidden;
+  box-shadow: 0 8px 24px -10px rgba(42, 24, 16, 0.18);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.studio-banner-card:hover .studio-preview-frame {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px rgba(222, 27, 84, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-img-hd,
+  .product-img-frame::after,
+  .studio-banner-card,
+  .studio-banner-img,
+  .studio-banner-sheen::before,
+  .studio-preview-frame {
+    transition: none !important;
+    transform: none !important;
+  }
+  .studio-banner-sheen::before {
+    display: none;
+  }
+}
+
+

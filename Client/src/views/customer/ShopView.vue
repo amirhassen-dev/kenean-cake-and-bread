@@ -392,20 +392,21 @@
             <div
               v-for="p in paginatedProducts"
               :key="p.product_id"
-              class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group p-3.5 space-y-3"
+              class="product-card-lazy bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group p-3.5 space-y-3"
             >
               <!-- Clean Product Frame -->
               <div
                 @click="goToProduct(p.product_id)"
-                class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E] cursor-pointer"
+                class="product-img-frame relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E] cursor-pointer"
                 :class="{ 'shimmer-wave': !shopLoadedImages[p.product_id] }"
               >
                 <img
                   :src="getProductImage(p)"
                   :alt="p.product_name"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                  class="product-img-hd w-full h-full object-cover"
                   :class="shopLoadedImages[p.product_id] ? 'opacity-100 scale-100' : 'opacity-0 scale-95'"
                   loading="lazy"
+                  decoding="async"
                   @load="shopLoadedImages[p.product_id] = true"
                   @error="shopLoadedImages[p.product_id] = true"
                 />
@@ -484,11 +485,15 @@
               class="bg-white dark:bg-[#1E120B] rounded-2xl border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54]/40 transition p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
             >
               <div @click="goToProduct(p.product_id)" class="flex items-center gap-4 w-full sm:w-auto cursor-pointer group min-w-0">
-                <img
-                  :src="getProductImage(p)"
-                  :alt="p.product_name"
-                  class="w-20 h-20 rounded-xl object-cover shrink-0 bg-[#F8F3EA]"
-                />
+                <div class="product-img-frame shimmer-wave w-20 h-20 rounded-xl shrink-0">
+                  <img
+                    :src="getProductImage(p)"
+                    :alt="p.product_name"
+                    loading="lazy"
+                    decoding="async"
+                    class="product-img-hd w-full h-full object-cover"
+                  />
+                </div>
                 <div class="min-w-0">
                   <h3 class="font-product font-bold text-base sm:text-lg text-[#29231F] dark:text-[#FAF3EE] group-hover:text-[#DE1B54] transition truncate">
                     {{ localeStore.tProduct(p.product_name) }}

@@ -188,17 +188,18 @@
         <div
           v-for="product in displayedProducts"
           :key="product.id"
-          class="bg-white dark:bg-[#1E120B] rounded-2xl border border-[#EFE8E1] dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group p-3.5 sm:p-4 space-y-3.5 cursor-pointer h-full"
+          class="product-card-lazy bg-white dark:bg-[#1E120B] rounded-2xl border border-[#EFE8E1] dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group p-3.5 sm:p-4 space-y-3.5 cursor-pointer h-full"
           @click="goToProduct(product.productId)"
         >
           <!-- Image Container with Heart Button (Proportioned 5:4 & Shimmer) -->
-          <div class="relative aspect-[5/4] rounded-xl overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E]" :class="{ 'shimmer-wave': !loadedImages[product.id] }">
+          <div class="product-img-frame relative aspect-[5/4] rounded-xl overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E]" :class="{ 'shimmer-wave': !loadedImages[product.id] }">
             <img
               :src="product.image"
               :alt="product.name"
-              class="w-full h-full object-cover group-hover:scale-106 transition-all duration-500"
+              class="product-img-hd w-full h-full object-cover"
               :class="loadedImages[product.id] ? 'opacity-100 scale-100' : 'opacity-0 scale-95'"
               loading="lazy"
+              decoding="async"
               @load="loadedImages[product.id] = true"
               @error="loadedImages[product.id] = true"
             />
@@ -282,37 +283,41 @@
       </div>
     </section>
 
-    <!-- 3. BESPOKE 3D CAKE STUDIO: Interactive Experience Banner (Proportioned Studio Showcase) -->
+    <!-- 3. BESPOKE 3D CAKE STUDIO: Interactive Experience Banner (Unified Editorial CSS Styling) -->
     <section class="sweetbakes-container" v-reveal>
-      <div class="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2.25rem] min-h-[400px] sm:min-h-[480px] md:min-h-[520px] lg:min-h-[560px] xl:min-h-[600px] max-h-[660px] flex items-center border border-[#F5D2DC]/80 dark:border-[#3E231A] shadow-[0_14px_45px_rgba(222,27,84,0.1)] dark:shadow-[0_14px_45px_rgba(0,0,0,0.55)] hover:shadow-[0_20px_55px_rgba(222,27,84,0.16)] transition-all duration-500 group">
-        <!-- Full-Bleed Ultra-HD Studio Background Image -->
-        <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+      <div class="studio-banner-card relative w-full mx-auto overflow-hidden rounded-2xl sm:rounded-3xl min-h-[390px] sm:min-h-[450px] md:min-h-[490px] lg:min-h-[530px] xl:min-h-[560px] flex items-center group">
+        <!-- Full-Bleed Studio Background Image with Shimmer Placeholder & Hover Zoom -->
+        <div class="shimmer-wave absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
           <img
             src="/mockup/cake_studio_hero_bg.jpg"
             alt="Kenean 3D Cake Studio Masterpiece"
-            class="w-full h-full object-cover object-[76%_center] sm:object-right lg:object-center group-hover:scale-102 transition-transform duration-700"
+            class="studio-banner-img w-full h-full object-cover object-[78%_center] sm:object-[88%_center] lg:object-[center_45%]"
             loading="lazy"
+            decoding="async"
           />
-          <!-- Mobile Readability Veil (< 640px) + Tablet Left Gradient + Desktop Exact Glow -->
-          <div class="absolute inset-0 bg-gradient-to-b from-[#FFF9FA]/96 via-[#FFF9FA]/90 to-[#FFF9FA]/96 sm:bg-gradient-to-r sm:from-[#FFF9FA]/92 sm:via-[#FFF9FA]/65 sm:via-50% sm:to-transparent lg:from-[#FFF9FA]/35 lg:via-transparent lg:to-transparent dark:from-[#170E0A]/96 dark:via-[#170E0A]/88 dark:to-[#170E0A]/94 sm:dark:via-[#170E0A]/80 sm:dark:to-[#170E0A]/25 pointer-events-none"></div>
+          <!-- Warm Cream Editorial Gradient Scrim (Matches Hero & Contact Us palette) -->
+          <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F5]/95 via-[#FAF7F5]/88 to-[#FAF7F5]/95 sm:bg-gradient-to-r sm:from-[#FAF7F5]/96 sm:via-[#FAF7F5]/78 sm:via-46% sm:to-transparent lg:from-[#FAF7F5]/88 lg:via-[#FAF7F5]/50 lg:via-44% lg:to-transparent dark:from-[#1E120B]/95 dark:via-[#1E120B]/88 dark:to-[#1E120B]/95 sm:dark:via-[#1E120B]/78 sm:dark:to-transparent pointer-events-none"></div>
         </div>
 
-        <!-- Content Container Positioned Over Left Studio Glow -->
-        <div class="relative z-10 w-full p-6 sm:px-12 sm:py-14 lg:px-16 lg:py-16 xl:px-20">
-          <div class="max-w-md lg:max-w-lg xl:max-w-xl space-y-4 sm:space-y-5 lg:space-y-6 text-center sm:text-left mx-auto sm:mx-0">
+        <!-- Subtle Hover Light Sheen -->
+        <div class="studio-banner-sheen"></div>
+
+        <!-- Content Container Aligned with Editorial Sections Above & Below -->
+        <div class="relative z-10 w-full p-6 sm:px-10 sm:py-12 md:px-12 lg:px-16 lg:py-14 xl:px-20">
+          <div class="max-w-md lg:max-w-lg xl:max-w-xl space-y-4 sm:space-y-5 text-center sm:text-left mx-auto sm:mx-0">
             <!-- Pill Badge: Cake Studio -->
-            <div class="inline-flex items-center space-x-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/95 dark:bg-[#2A151B]/95 backdrop-blur-md text-[#26150F] dark:text-[#FAF3EE] border border-[#F5CAD8] dark:border-rose-900/60 font-bold text-xs sm:text-sm shadow-2xs">
+            <div class="inline-flex items-center space-x-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/95 dark:bg-[#2A151B]/95 backdrop-blur-xs text-[#2A1810] dark:text-[#FAF3EE] border border-[#E6DED3] dark:border-rose-900/60 font-bold text-xs sm:text-sm shadow-2xs transition-transform duration-300 group-hover:scale-103">
               <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" />
               <span>{{ localeStore.isAmharic ? 'ኬክ ስቱዲዮ' : 'Cake Studio' }}</span>
             </div>
 
-            <!-- Big Bold Title with Radiating Pink Sparkle Lines on "Dream Masterpiece" -->
-            <h2 class="text-[22px] min-[360px]:text-[25px] xs:text-[27px] sm:text-4xl md:text-[42px] lg:text-[48px] xl:text-[56px] font-sans font-black text-[#22120D] dark:text-[#FAF3EE] tracking-tight leading-[1.12]">
+            <!-- Unified Editorial Serif Heading (Matches Hero, Popular Products & Contact Us) -->
+            <h2 class="text-[24px] min-[360px]:text-[27px] xs:text-[29px] sm:text-4xl md:text-[42px] lg:text-[48px] xl:text-[54px] font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] tracking-tight leading-[1.12] drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)] dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
               <template v-if="localeStore.isAmharic">
                 <span>የህልምዎን ኬክ</span><br />
-                <span class="text-[#E61960] dark:text-rose-400 relative inline-block">
+                <span class="text-[#DE1B54] dark:text-rose-400 relative inline-block">
                   በ3D ይንደፉ
-                  <svg class="absolute -top-2.5 -right-5 sm:-top-3.5 sm:-right-8 w-5 h-5 sm:w-7 sm:h-7 text-[#E61960]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                  <svg class="absolute -top-2.5 -right-5 sm:-top-3.5 sm:-right-8 w-5 h-5 sm:w-7 sm:h-7 text-[#DE1B54] transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
                     <path d="M5 17L9 13" />
                     <path d="M13 10L16 4" />
                     <path d="M21 14L27 11" />
@@ -322,9 +327,9 @@
               </template>
               <template v-else>
                 <span>Create Your</span><br />
-                <span class="text-[#E61960] dark:text-rose-400 relative inline-block sm:whitespace-nowrap">
+                <span class="text-[#DE1B54] dark:text-rose-400 relative inline-block sm:whitespace-nowrap">
                   Dream Masterpiece
-                  <svg class="absolute -top-2.5 -right-5 sm:-top-3.5 sm:-right-8 w-5 h-5 sm:w-7 sm:h-7 text-[#E61960]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                  <svg class="absolute -top-2.5 -right-5 sm:-top-3.5 sm:-right-8 w-5 h-5 sm:w-7 sm:h-7 text-[#DE1B54] transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
                     <path d="M5 17L9 13" />
                     <path d="M13 10L16 4" />
                     <path d="M21 14L27 11" />
@@ -335,18 +340,18 @@
             </h2>
 
             <!-- Clean 2-Line Subtitle Paragraph -->
-            <p class="text-sm sm:text-base lg:text-[17px] text-[#3A2720] dark:text-[#E5D7CE] font-medium leading-snug max-w-sm sm:max-w-md mx-auto sm:mx-0 whitespace-pre-line">
+            <p class="text-sm sm:text-base lg:text-[17px] text-[#553C2E] dark:text-[#D4C5BB] font-medium leading-relaxed max-w-sm sm:max-w-md mx-auto sm:mx-0 whitespace-pre-line">
               {{ localeStore.isAmharic
                 ? 'አስደናቂ ኬኮችን በቀላሉ ይንደፉ።\nሃሳብዎን ወደ እውነት ይለውጡ!'
                 : 'Design stunning cakes with ease.\nMake your ideas come to life!'
               }}
             </p>
 
-            <!-- Rocket Launch CTA Button -->
+            <!-- Unified Brand Rose Pill CTA Button -->
             <div class="pt-1 sm:pt-2">
               <router-link
                 to="/custom-cake"
-                class="w-full sm:w-auto justify-center inline-flex items-center space-x-2 px-5 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-full bg-gradient-to-r from-[#EE1D62] to-[#DE1B54] hover:from-[#D81656] hover:to-[#C51345] text-white font-bold text-sm sm:text-base shadow-[0_10px_25px_rgba(222,27,84,0.35)] hover:shadow-[0_14px_30px_rgba(222,27,84,0.48)] hover:scale-105 active:scale-95 transition-all cursor-pointer group/btn text-center leading-snug"
+                class="btn-sweet-primary w-full sm:w-auto justify-center inline-flex items-center space-x-2 px-6 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-xl active:scale-95 transition-all cursor-pointer group/btn text-center leading-snug"
               >
                 <SvgIcon name="sparkles" class="w-4 h-4 text-white" />
                 <span>{{ localeStore.isAmharic ? 'የ3D ኬክ ስቱዲዮውን ይክፈቱ' : 'Launch 3D Cake Studio' }}</span>
@@ -354,14 +359,15 @@
               </router-link>
             </div>
 
-            <!-- Mobile Framed Studio Cake Preview (< 640px so text and artwork never compete) -->
+            <!-- Mobile Framed Studio Cake Preview (< 640px) -->
             <div class="sm:hidden pt-3">
-              <div class="rounded-2xl overflow-hidden shadow-md border border-[#F5CAD8]/80 dark:border-[#4A2632] aspect-[16/10]">
+              <div class="studio-preview-frame shimmer-wave rounded-2xl border border-[#EFE5DB] dark:border-[#382318] aspect-[16/10]">
                 <img
                   src="/mockup/cake_studio_hero_bg.jpg"
                   alt="Kenean 3D Cake Preview"
-                  class="w-full h-full object-cover object-[80%_center]"
+                  class="studio-banner-img w-full h-full object-cover object-[80%_center]"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>

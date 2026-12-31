@@ -1,11 +1,11 @@
 <template>
-  <div class="group bg-white dark:bg-[#1C120C] rounded-2xl border border-[#E6DED3] dark:border-[#3D2619] overflow-hidden hover:shadow-xl hover:shadow-rose-950/5 dark:hover:shadow-black/40 hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full hover:border-[#DE1B54]/50">
+  <div class="product-card-lazy group bg-white dark:bg-[#1C120C] rounded-2xl border border-[#E6DED3] dark:border-[#3D2619] overflow-hidden hover:shadow-xl hover:shadow-rose-950/5 dark:hover:shadow-black/40 hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full hover:border-[#DE1B54]/50">
     <!-- Image Container with Hover Zoom & Shimmer Placeholder -->
-    <div class="relative aspect-4/3 overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E]" :class="{ 'shimmer-wave': !imageLoaded }">
+    <div class="product-img-frame relative aspect-4/3 overflow-hidden bg-[#F0E8DF] dark:bg-[#25150E]" :class="{ 'shimmer-wave': !imageLoaded }">
       <img
         :src="productImage"
         :alt="product.product_name"
-        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-108 will-change-transform"
+        class="product-img-hd w-full h-full object-cover"
         :class="imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'"
         loading="lazy"
         decoding="async"
