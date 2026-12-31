@@ -225,7 +225,7 @@
 
                 <!-- Screenshot Proof -->
                 <td class="py-3.5 px-4">
-                  <div v-if="v.payment_screenshot" class="flex items-center space-x-2">
+                  <div v-if="v.receipt_url || v.payment_screenshot" class="flex items-center space-x-2">
                     <button
                       type="button"
                       @click="openLightbox(v)"
@@ -233,7 +233,7 @@
                       title="Click to view full receipt"
                     >
                       <img
-                        :src="v.payment_screenshot"
+                        :src="v.receipt_url || v.payment_screenshot"
                         alt="Receipt"
                         class="w-full h-full object-cover"
                       />
@@ -632,7 +632,7 @@
           <!-- Image Container with Zoom -->
           <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-stone-900/90 min-h-[300px]">
             <img
-              :src="lightboxItem.payment_screenshot"
+              :src="lightboxItem.receipt_url || lightboxItem.payment_screenshot"
               alt="Payment receipt proof"
               class="max-w-full max-h-[65vh] object-contain rounded-xl shadow-lg transition-transform duration-200"
               :style="{ transform: `scale(${zoomScale})` }"
@@ -670,7 +670,7 @@
 
             <div class="flex items-center space-x-2">
               <a
-                :href="lightboxItem.payment_screenshot"
+                :href="lightboxItem.receipt_url || lightboxItem.payment_screenshot"
                 target="_blank"
                 download
                 class="dash-btn-secondary text-xs px-3 py-1.5 cursor-pointer flex items-center space-x-1"

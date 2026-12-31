@@ -308,7 +308,9 @@ class OrderService
             };
             $txRef = $txPrefix . strtoupper(bin2hex(random_bytes(3)));
 
-            $screenshotUrl = $validated['payment_screenshot'] ?? null;
+            $screenshotUrl = app(\App\Services\MediaStorageService::class)->normalizeReceiptPath(
+                $validated['payment_screenshot'] ?? null
+            );
             $paymentStatus = in_array($validated['payment_method'], ['CBE Birr', 'Telebirr']) 
                 ? 'Pending Verification' 
                 : 'Pending Collection';

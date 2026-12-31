@@ -109,6 +109,13 @@ Route::post('/promotions/validate', [PromotionController::class, 'validatePromo'
 Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
 Route::post('/payments/simulate', [PaymentController::class, 'simulatePayment']);
 Route::post('/payments/upload-screenshot', [PaymentController::class, 'uploadScreenshot']);
+Route::get('/payments/receipt-preview', [PaymentController::class, 'previewReceipt'])
+    ->name('payments.receipt.preview')
+    ->middleware('signed:relative');
+Route::get('/payments/{payment}/receipt', [PaymentController::class, 'showReceipt'])
+    ->name('payments.receipt')
+    ->whereNumber('payment')
+    ->middleware('signed:relative');
 Route::post('/orders/{id}/reupload-proof', [PaymentController::class, 'reuploadProof']);
 
 // Core application endpoints

@@ -738,6 +738,8 @@ class AuthController extends Controller
 
         $avatarUrl = null;
 
+        $mediaStorage = app(\App\Services\MediaStorageService::class);
+
         if ($photoFile) {
             $request->validate([
                 'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
@@ -746,40 +748,19 @@ class AuthController extends Controller
                 'file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             ]);
 
-            $uploadDir = public_path('uploads/avatars');
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            // Remove old local avatar if present
-            if ($user->avatar_url && str_starts_with($user->avatar_url, '/uploads/avatars/')) {
-                $oldFile = public_path(ltrim($user->avatar_url, '/'));
-                if (file_exists($oldFile)) {
-                    @unlink($oldFile);
-                }
-            }
-
-            $ext = $photoFile->getClientOriginalExtension() ?: 'jpg';
-            $fileName = 'avatar_' . $user->user_id . '_' . time() . '_' . substr(bin2hex(random_bytes(4)), 0, 8) . '.' . $ext;
-            $photoFile->move($uploadDir, $fileName);
-            $avatarUrl = '/uploads/avatars/' . $fileName;
+            $mediaStorage->deletePublicByUrl($user->avatar_url, ['avatars']);
+            $stored = $mediaStorage->storePublicImage($photoFile, 'avatars', 'avatar_' . $user->user_id);
+            $avatarUrl = $stored['url'];
         } elseif ($request->filled('avatar_url') || $request->filled('photo')) {
             // Support direct URL or base64 data string
             $rawInput = $request->input('avatar_url') ?: $request->input('photo');
-            if (preg_match('/^data:image\/(\w+);base64,/', $rawInput, $type)) {
-                $uploadDir = public_path('uploads/avatars');
-                if (!file_exists($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
-                $data = substr($rawInput, strpos($rawInput, ',') + 1);
-                $decoded = base64_decode($data);
-                if ($decoded === false) {
+            if (is_string($rawInput) && str_starts_with($rawInput, 'data:image/')) {
+                $stored = $mediaStorage->storePublicBase64Image($rawInput, 'avatars', 'avatar_' . $user->user_id);
+                if (!$stored) {
                     return response()->json(['message' => 'Invalid base64 image data.'], 422);
                 }
-                $ext = strtolower($type[1]);
-                $fileName = 'avatar_' . $user->user_id . '_' . time() . '_' . substr(bin2hex(random_bytes(4)), 0, 8) . '.' . $ext;
-                file_put_contents($uploadDir . '/' . $fileName, $decoded);
-                $avatarUrl = '/uploads/avatars/' . $fileName;
+                $mediaStorage->deletePublicByUrl($user->avatar_url, ['avatars']);
+                $avatarUrl = $stored['url'];
             } else {
                 $avatarUrl = $rawInput;
             }
@@ -821,12 +802,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        if ($user->avatar_url && str_starts_with($user->avatar_url, '/uploads/avatars/')) {
-            $oldFile = public_path(ltrim($user->avatar_url, '/'));
-            if (file_exists($oldFile)) {
-                @unlink($oldFile);
-            }
-        }
+        app(\App\Services\MediaStorageService::class)->deletePublicByUrl($user->avatar_url, ['avatars']);
 
         $oldAvatar = $user->avatar_url;
         $user->avatar_url = null;

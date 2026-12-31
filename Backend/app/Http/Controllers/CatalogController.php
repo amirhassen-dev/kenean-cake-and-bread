@@ -648,21 +648,17 @@ class CatalogController extends Controller
             'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
-        $file = $request->file('image');
-        $safeExtension = in_array(strtolower($file->extension()), ['jpeg', 'png', 'jpg', 'webp']) ? $file->extension() : 'jpg';
-        $filename = 'product_' . time() . '_' . uniqid() . '.' . $safeExtension;
-        $targetDir = public_path('uploads/products');
-
-        if (!file_exists($targetDir)) {
-            mkdir($targetDir, 0755, true);
-        }
-
-        $file->move($targetDir, $filename);
-        $imageUrl = '/uploads/products/' . $filename;
+        $stored = app(\App\Services\MediaStorageService::class)->storePublicImage(
+            $request->file('image'),
+            'products',
+            'product',
+            ['jpeg', 'png', 'jpg', 'webp']
+        );
 
         return response()->json([
             'message' => 'Image uploaded successfully',
-            'image_url' => $imageUrl,
+            'image_url' => $stored['url'],
+            'path' => $stored['path'],
         ]);
     }
 

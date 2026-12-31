@@ -267,12 +267,18 @@ class BranchPaymentVerificationTest extends TestCase
         ], ['Accept' => 'application/json']);
 
         $uploadRes->assertStatus(201);
-        $uploadedUrl = $uploadRes->json('url');
-        $this->assertStringStartsWith('/uploads/payment_screenshots/', $uploadedUrl);
-        $savedPath = public_path(ltrim($uploadedUrl, '/'));
+        $uploadedPreviewUrl = $uploadRes->json('url');
+        $uploadedPath = $uploadRes->json('path');
+        $this->assertStringStartsWith('payment_screenshots/', $uploadedPath);
+        $this->assertStringStartsWith('/api/payments/receipt-preview?', $uploadedPreviewUrl);
+        $savedPath = storage_path('app/private/' . $uploadedPath);
         $this->assertFileExists($savedPath);
 
-        $reuploadedUrl = null;
+        // Preview URL works with valid signature, fails without signature
+        $this->get($uploadedPreviewUrl)->assertStatus(200);
+        $this->get('/api/payments/receipt-preview?path=' . urlencode($uploadedPath))->assertStatus(403);
+
+        $reuploadedPath = null;
         try {
             // 3. Ensure inventory exists for branch1 product1
             BranchInventory::updateOrCreate(
@@ -289,7 +295,7 @@ class BranchPaymentVerificationTest extends TestCase
                 'preferred_time_slot' => 'Afternoon (2:00–5:00 PM)',
                 'order_notes' => 'Write Happy Birthday on the box please',
                 'payment_method' => 'cbe_birr',
-                'payment_screenshot' => $uploadedUrl,
+                'payment_screenshot' => $uploadedPath,
                 'items' => [
                     ['product_id' => $this->product1->product_id, 'quantity' => 1],
                 ],
@@ -299,7 +305,13 @@ class BranchPaymentVerificationTest extends TestCase
             $this->assertEquals('Afternoon (2:00–5:00 PM)', $orderRes->json('preferred_time_slot'));
             $this->assertEquals('Write Happy Birthday on the box please', $orderRes->json('order_notes'));
             $this->assertEquals('CBE Birr', $orderRes->json('payment.payment_method'));
-            $this->assertEquals($uploadedUrl, $orderRes->json('payment.payment_screenshot'));
+            $this->assertEquals($uploadedPath, $orderRes->json('payment.payment_screenshot'));
+
+            $paymentId = $orderRes->json('payment.payment_id');
+            $signedReceiptUrl = $orderRes->json('payment.receipt_url');
+            $this->assertStringStartsWith("/api/payments/{$paymentId}/receipt?", $signedReceiptUrl);
+            $this->get($signedReceiptUrl)->assertStatus(200);
+            $this->get("/api/payments/{$paymentId}/receipt")->assertStatus(403);
 
             // 5. Also verify multipart file reupload-proof works (matching OrderStatusView)
             $orderNumber = $orderRes->json('order_number');
@@ -309,15 +321,17 @@ class BranchPaymentVerificationTest extends TestCase
             ], ['Accept' => 'application/json']);
 
             $reuploadRes->assertStatus(200);
-            $reuploadedUrl = $reuploadRes->json('payment.payment_screenshot');
-            $this->assertStringStartsWith('/uploads/payment_screenshots/', $reuploadedUrl);
-            $this->assertFileExists(public_path(ltrim($reuploadedUrl, '/')));
+            $reuploadedPath = $reuploadRes->json('payment.payment_screenshot');
+            $this->assertStringStartsWith('payment_screenshots/', $reuploadedPath);
+            $this->assertFileExists(storage_path('app/private/' . $reuploadedPath));
+            // Previous private receipt should have been replaced cleanly
+            $this->assertFileDoesNotExist($savedPath);
         } finally {
             if (file_exists($savedPath)) {
                 @unlink($savedPath);
             }
-            if ($reuploadedUrl) {
-                $reupPath = public_path(ltrim($reuploadedUrl, '/'));
+            if ($reuploadedPath) {
+                $reupPath = storage_path('app/private/' . $reuploadedPath);
                 if (file_exists($reupPath)) {
                     @unlink($reupPath);
                 }

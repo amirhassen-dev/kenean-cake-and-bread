@@ -821,10 +821,14 @@ class CustomCakeController extends Controller
         ]);
 
         $file = $request->file('image');
-        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        
-        $path = $file->storeAs('custom_cakes', $fileName, 'public');
-        $url = '/storage/' . $path;
+        $stored = app(\App\Services\MediaStorageService::class)->storePublicImage(
+            $file,
+            'custom_cakes',
+            'cake',
+            ['jpeg', 'png', 'jpg', 'webp']
+        );
+        $url = $stored['url'];
+        $fileName = $stored['filename'];
 
         AuditLog::create([
             'user_id' => $request->user()?->user_id,
@@ -855,21 +859,13 @@ class CustomCakeController extends Controller
             return $dataUrl;
         }
 
-        if (preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $type)) {
-            $data = substr($dataUrl, strpos($dataUrl, ',') + 1);
-            $data = base64_decode($data);
-            if ($data !== false) {
-                $ext = strtolower($type[1]);
-                if ($ext === 'jpeg') $ext = 'jpg';
-                if (!in_array($ext, ['jpg', 'png', 'webp'])) {
-                    $ext = 'jpg';
-                }
-                $filename = 'snap_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                \Illuminate\Support\Facades\Storage::disk('public')->put($subdir . '/' . $filename, $data);
-                return '/storage/' . $subdir . '/' . $filename;
-            }
-        }
+        $stored = app(\App\Services\MediaStorageService::class)->storePublicBase64Image(
+            $dataUrl,
+            $subdir,
+            'snap',
+            ['jpg', 'jpeg', 'png', 'webp']
+        );
 
-        return $dataUrl;
+        return $stored ? $stored['url'] : $dataUrl;
     }
 }

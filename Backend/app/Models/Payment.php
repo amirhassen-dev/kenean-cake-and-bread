@@ -36,6 +36,18 @@ class Payment extends Model
         'verified_at' => 'datetime',
     ];
 
+    protected $appends = [
+        'receipt_url',
+    ];
+
+    public function getReceiptUrlAttribute(): ?string
+    {
+        return app(\App\Services\MediaStorageService::class)->signedReceiptUrl(
+            $this->payment_id ? (int) $this->payment_id : null,
+            $this->payment_screenshot
+        );
+    }
+
     public function order()
     {
         return $this->belongsTo(Order::class, 'order_id', 'order_id');
