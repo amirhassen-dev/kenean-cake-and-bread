@@ -6,6 +6,7 @@ use App\Mail\NotificationAlertMail;
 use App\Models\AppSetting;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -42,7 +43,6 @@ class MailConfigService
 
             if ($mailer !== '') {
                 Config::set('mail.default', $mailer);
-                // Reset cached mailer instance so new runtime settings take effect immediately
                 Mail::purge($mailer);
             }
 
@@ -75,6 +75,7 @@ class MailConfigService
 
     /**
      * Best-effort mailable delivery that logs errors instead of crashing checkout or auth flows.
+     * Supports Brevo & Resend HTTPS APIs (port 443, works on Render Free where SMTP ports are blocked).
      */
     public static function send(?string $to, Mailable $mailable): bool
     {
@@ -82,12 +83,20 @@ class MailConfigService
             return false;
         }
 
+        $recipient = trim($to);
+
         try {
             self::applyRuntimeMailConfig();
-            Mail::to(trim($to))->send($mailable);
+
+            $httpResult = self::tryHttpApiSend($recipient, $mailable, strict: false);
+            if ($httpResult !== null) {
+                return $httpResult;
+            }
+
+            Mail::to($recipient)->send($mailable);
             return true;
         } catch (\Throwable $e) {
-            Log::error('Mail dispatch failed to [' . $to . ']: ' . $e->getMessage());
+            Log::error('Mail dispatch failed to [' . $recipient . ']: ' . $e->getMessage());
             return false;
         }
     }
@@ -97,8 +106,91 @@ class MailConfigService
      */
     public static function sendStrict(string $to, Mailable $mailable): void
     {
+        $recipient = trim($to);
         self::applyRuntimeMailConfig();
-        Mail::to(trim($to))->send($mailable);
+
+        $httpResult = self::tryHttpApiSend($recipient, $mailable, strict: true);
+        if ($httpResult !== null) {
+            return;
+        }
+
+        Mail::to($recipient)->send($mailable);
+    }
+
+    /**
+     * Send via Brevo or Resend REST API over HTTPS (port 443) when an API key is configured.
+     * Skipped during unit tests so Mail::fake() assertions remain unaffected.
+     */
+    private static function tryHttpApiSend(string $to, Mailable $mailable, bool $strict): ?bool
+    {
+        if (app()->runningUnitTests()) {
+            return null;
+        }
+
+        $brevoKey = trim((string) (config('services.brevo.key') ?: env('BREVO_API_KEY', '')));
+        $resendKey = trim((string) (config('services.resend.key') ?: env('RESEND_API_KEY', '')));
+
+        if ($brevoKey === '' && $resendKey === '') {
+            return null;
+        }
+
+        $fromAddress = trim((string) config('mail.from.address', 'hello@example.com'));
+        $fromName = trim((string) config('mail.from.name', config('app.name', 'Kenean Cake & Bread')));
+        $subject = (string) ($mailable->envelope()->subject ?? 'Notification from ' . $fromName);
+        $html = $mailable->render();
+
+        if ($brevoKey !== '') {
+            $response = Http::timeout(15)
+                ->withHeaders([
+                    'api-key' => $brevoKey,
+                    'accept' => 'application/json',
+                    'content-type' => 'application/json',
+                ])
+                ->post('https://api.brevo.com/v3/smtp/email', [
+                    'sender' => [
+                        'name' => $fromName,
+                        'email' => $fromAddress,
+                    ],
+                    'to' => [
+                        ['email' => $to],
+                    ],
+                    'subject' => $subject,
+                    'htmlContent' => $html,
+                ]);
+
+            if ($response->successful()) {
+                return true;
+            }
+
+            $message = 'Brevo API error (' . $response->status() . '): ' . $response->body();
+            if ($strict) {
+                throw new \RuntimeException($message);
+            }
+            Log::error('Mail dispatch failed to [' . $to . ']: ' . $message);
+            return false;
+        }
+
+        $fromHeader = $fromName !== '' ? "{$fromName} <{$fromAddress}>" : $fromAddress;
+        $response = Http::timeout(15)
+            ->withToken($resendKey)
+            ->acceptJson()
+            ->post('https://api.resend.com/emails', [
+                'from' => $fromHeader,
+                'to' => [$to],
+                'subject' => $subject,
+                'html' => $html,
+            ]);
+
+        if ($response->successful()) {
+            return true;
+        }
+
+        $message = 'Resend API error (' . $response->status() . '): ' . $response->body();
+        if ($strict) {
+            throw new \RuntimeException($message);
+        }
+        Log::error('Mail dispatch failed to [' . $to . ']: ' . $message);
+        return false;
     }
 
     /**
@@ -117,7 +209,7 @@ class MailConfigService
             // Fall through to env/config
         }
 
-        return rtrim((string) env('FRONTEND_URL', config('app.url', 'http://localhost:5173')), '/');
+        return rtrim((string) (config('app.frontend_url') ?: config('app.url', 'http://localhost:5173')), '/');
     }
 
     /**
