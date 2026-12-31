@@ -1795,7 +1795,13 @@ html.dark .studio-banner-sheen::before {
   .studio-banner-card,
   .studio-banner-img,
   .studio-banner-sheen::before,
-  .studio-preview-frame {
+  .studio-preview-frame,
+  .kenean-footer-panel,
+  .kenean-footer-link,
+  .kenean-footer-social,
+  .kenean-footer-action,
+  .kenean-footer-chevron,
+  .kenean-back-to-top {
     transition: none !important;
     transform: none !important;
   }
@@ -1803,5 +1809,252 @@ html.dark .studio-banner-sheen::before {
     display: none;
   }
 }
+
+/* ========================================================================== */
+/* MOBILE-FIRST VELVET ESPRESSO FOOTER SYSTEM                                 */
+/* Palette: Espresso (#1E110C -> #140B07), Warm Ivory (#FBF4EE),              */
+/*          Champagne Gold (#E4C396), Luminous Berry (#FF6B93 / #DE1B54)      */
+/* Contrast: 6.2:1+ berry accents, 8.1:1+ muted oat, 16.7:1 primary ivory     */
+/* ========================================================================== */
+
+.kenean-footer {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 56%, rgba(222, 27, 84, 0.13) 0%, rgba(222, 27, 84, 0) 70%),
+    radial-gradient(ellipse 60% 38% at 90% 100%, rgba(228, 195, 150, 0.08) 0%, rgba(228, 195, 150, 0) 72%),
+    linear-gradient(180deg, #1E110C 0%, #170D09 55%, #120906 100%);
+  color: #DECFC4;
+}
+
+.kenean-footer-wave {
+  color: #1E110C;
+}
+
+.kenean-footer-action {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: transform 180ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kenean-footer-action:active {
+  transform: scale(0.97);
+}
+
+.kenean-footer-action--primary {
+  background-color: #DE1B54;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 107, 147, 0.3);
+  box-shadow: 0 8px 20px -6px rgba(222, 27, 84, 0.45);
+}
+
+.kenean-footer-action--primary:hover {
+  background-color: #C51345;
+  box-shadow: 0 10px 24px -6px rgba(222, 27, 84, 0.58);
+}
+
+.kenean-footer-action--secondary {
+  background-color: rgba(255, 244, 234, 0.06);
+  color: #FBF4EE;
+  border: 1px solid rgba(228, 195, 150, 0.28);
+}
+
+.kenean-footer-action--secondary:hover {
+  background-color: rgba(228, 195, 150, 0.14);
+  border-color: rgba(228, 195, 150, 0.55);
+}
+
+.kenean-footer-social {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 244, 234, 0.05);
+  border: 1px solid rgba(228, 195, 150, 0.22);
+  color: #F2E6DC;
+  transition: transform 180ms ease, background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kenean-footer-social:hover {
+  background-color: #DE1B54;
+  border-color: #DE1B54;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.kenean-footer-social:active {
+  transform: scale(0.94);
+}
+
+.kenean-footer-social:focus-visible,
+.kenean-footer-action:focus-visible,
+.kenean-footer-trigger:focus-visible,
+.kenean-footer-link:focus-visible,
+.kenean-footer-legal-link:focus-visible,
+.kenean-back-to-top:focus-visible {
+  outline: 2px solid #FF6B93;
+  outline-offset: 2px;
+}
+
+/* Mobile Accordion Card -> Clean Open Columns at md (768px+) */
+.kenean-footer-group {
+  background-color: rgba(255, 244, 234, 0.04);
+  border: 1px solid rgba(228, 195, 150, 0.14);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.kenean-footer-group[data-open="true"] {
+  background-color: rgba(255, 244, 234, 0.06);
+  border-color: rgba(228, 195, 150, 0.28);
+}
+
+.kenean-footer-trigger {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #FBF4EE;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kenean-footer-chevron {
+  color: #E4C396;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+}
+
+.kenean-footer-group[data-open="true"] .kenean-footer-chevron {
+  transform: rotate(180deg);
+  color: #FF6B93;
+}
+
+.kenean-footer-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    visibility 280ms ease;
+}
+
+.kenean-footer-panel--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.kenean-footer-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.kenean-footer-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #DECFC4;
+  border-radius: 0.5rem;
+  transition: color 180ms ease, transform 180ms ease, background-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kenean-footer-link:hover {
+  color: #FFFFFF;
+  transform: translateX(3px);
+}
+
+.kenean-footer-link:active {
+  background-color: rgba(255, 107, 147, 0.1);
+}
+
+.kenean-footer-link--accent {
+  color: #FF6B93;
+  font-weight: 600;
+}
+
+.kenean-footer-link--accent:hover {
+  color: #FF9AB6;
+}
+
+.kenean-footer-legal-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: #CDBBAE;
+  transition: color 180ms ease;
+}
+
+.kenean-footer-legal-link:hover {
+  color: #FFFFFF;
+}
+
+@media (min-width: 768px) {
+  .kenean-footer-group {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .kenean-footer-group[data-open="true"] {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .kenean-footer-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .kenean-footer-social {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .kenean-footer-link {
+    min-height: 34px;
+    padding: 0.25rem 0;
+    font-size: 0.85rem;
+  }
+
+  .kenean-footer-legal-link {
+    min-height: 32px;
+    padding: 0;
+  }
+}
+
+.kenean-back-to-top {
+  transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease;
+}
+
 
 
