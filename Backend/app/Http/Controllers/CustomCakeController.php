@@ -9,6 +9,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Services\RealtimeService;
 use Carbon\Carbon;
 
 class CustomCakeController extends Controller
@@ -31,20 +32,19 @@ class CustomCakeController extends Controller
         $userBranchId = $user?->branch_id ?? ($user ? Branch::where('manager_id', $user->user_id)->value('branch_id') : null);
         $query = CustomCakeRequest::with(['branch', 'user', 'images'])->latest('created_at');
 
-        // Scoping rule: Super Admin does not manage custom cake orders; these belong exclusively to Branch Sellers and Branch Managers.
+        // Branch Custom Orders belong exclusively to the branch Seller; Super Admin & Branch Managers excluded
+        if ($user && in_array($user->role, ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json([
+                'data' => [],
+                'requests' => [],
+                'total' => 0,
+                'message' => 'Branch Custom Orders belong exclusively to the branch Seller.',
+            ], 403);
+        }
+
+        // Scoping rule: branch sellers/staff are strictly scoped to their assigned branch
         if ($user && $user->role !== 'Customer') {
-            if ($user->role === 'Super Admin') {
-                return response()->json([
-                    'requests' => [],
-                    'summary' => [
-                        'submitted' => 0,
-                        'quoted' => 0,
-                        'confirmed' => 0,
-                        'ready_this_week' => 0,
-                    ],
-                    'message' => 'Custom cake management belongs exclusively to Branch Sellers and Branch Managers.',
-                ]);
-            } elseif ($userBranchId) {
+            if ($userBranchId) {
                 $query->where('branch_id', $userBranchId);
             } else {
                 $query->whereRaw('1 = 0');
@@ -54,7 +54,9 @@ class CustomCakeController extends Controller
         if ($user && $user->role === 'Customer') {
             $query->where(function ($q) use ($user) {
                 $q->where('user_id', $user->user_id);
-                if (!empty($user->phone)) {
+                if ($user->email_verified_at) {
+                    $q->orWhereRaw('LOWER(customer_email) = ?', [strtolower(trim($user->email))]);
+                } elseif (!empty($user->phone)) {
                     $q->orWhere('customer_phone', $user->phone);
                 }
             });
@@ -103,7 +105,7 @@ class CustomCakeController extends Controller
 
         // Calculate card metrics respecting branch scoping
         $allForMetrics = CustomCakeRequest::query();
-        if ($user && $user->role !== 'Super Admin' && $userBranchId) {
+        if ($userBranchId) {
             $allForMetrics->where('branch_id', $userBranchId);
         }
 
@@ -125,6 +127,11 @@ class CustomCakeController extends Controller
 
     public function show(Request $request, $id)
     {
+        $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'Authentication required to view custom cake details.'], 401);
+        }
+
         $cakeRequest = CustomCakeRequest::with(['branch', 'user', 'images'])
             ->where(function ($q) use ($id) {
                 if (is_numeric($id)) {
@@ -135,16 +142,24 @@ class CustomCakeController extends Controller
             })
             ->firstOrFail();
 
-        $user = $request->user();
-        if ($user && $user->role === 'Super Admin') {
+        if ($user->role === 'Super Admin') {
             return response()->json(['message' => 'Custom cake management belongs exclusively to Branch Sellers and Branch Managers.'], 403);
         }
-        $userBranchId = $user?->branch_id ?? ($user ? Branch::where('manager_id', $user->user_id)->value('branch_id') : null);
-        if ($user && $user->role !== 'Customer' && (!$userBranchId || $cakeRequest->branch_id != $userBranchId)) {
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json(['message' => 'Branch Custom Orders belong exclusively to the branch Seller.'], 403);
+        }
+        $userBranchId = $user->branch_id ?? Branch::where('manager_id', $user->user_id)->value('branch_id');
+        if ($user->role !== 'Customer' && (!$userBranchId || $cakeRequest->branch_id != $userBranchId)) {
             return response()->json(['message' => 'Access denied: You can only view custom cake requests for your assigned branch.'], 403);
         }
-        if ($user && $user->role === 'Customer' && $cakeRequest->user_id && $cakeRequest->user_id != $user->user_id) {
-            if (!$user->phone || $cakeRequest->customer_phone !== $user->phone) {
+        if ($user->role === 'Customer') {
+            $isOwner = ($cakeRequest->user_id && $cakeRequest->user_id == $user->user_id);
+            if (!$isOwner && $user->email_verified_at && !empty($cakeRequest->customer_email) && strcasecmp(trim($cakeRequest->customer_email), trim($user->email)) === 0) {
+                $isOwner = true;
+            } elseif (!$isOwner && !empty($user->phone) && !empty($cakeRequest->customer_phone) && trim($cakeRequest->customer_phone) === trim($user->phone)) {
+                $isOwner = true;
+            }
+            if (!$isOwner) {
                 return response()->json(['message' => 'Access denied: You can only view your own custom cake requests.'], 403);
             }
         }
@@ -154,10 +169,11 @@ class CustomCakeController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user) {
+        $hasContact = $request->filled('customer_phone') || $request->filled('phone') || $request->filled('customer_email') || $request->filled('email');
+        if (!$user && !$hasContact) {
             return response()->json([
-                'message' => 'Authentication required: Please sign in or create an account to submit a custom cake order.'
-            ], 401);
+                'message' => 'Please provide your contact name and email or phone number to submit a custom cake order.'
+            ], 422);
         }
 
         // Harmonize field aliases from frontend
@@ -188,6 +204,7 @@ class CustomCakeController extends Controller
             'branch_id' => 'required|exists:branches,branch_id',
             'customer_name' => 'nullable|string|max:150',
             'customer_phone' => 'nullable|string|max:40',
+            'customer_email' => 'nullable|email|max:150',
             'cake_size' => 'required|string',
             'flavor' => 'required|string',
             'design' => 'nullable|string',
@@ -208,6 +225,7 @@ class CustomCakeController extends Controller
 
         $customerName = trim($request->input('customer_name') ?? $request->input('name') ?? '');
         $customerPhone = trim($request->input('customer_phone') ?? $request->input('phone') ?? '');
+        $customerEmail = trim($request->input('customer_email') ?? $request->input('email') ?? ($user?->email ?? ''));
 
         $cakeUserId = null;
         if ($user && $user->role === 'Customer') {
@@ -262,6 +280,7 @@ class CustomCakeController extends Controller
             'user_id' => $cakeUserId,
             'customer_name' => $customerName,
             'customer_phone' => $customerPhone ?: null,
+            'customer_email' => $customerEmail ?: null,
             'branch_id' => $validated['branch_id'],
             'cake_size' => $validated['cake_size'],
             'flavor' => $validated['flavor'],
@@ -334,6 +353,8 @@ class CustomCakeController extends Controller
             }
         }
 
+        RealtimeService::record('cake.created', 'CustomCakeRequest', $cakeReq->request_id, $cakeReq->branch_id, null, $cakeUserId, null, 'created', ['request_number' => $cakeReq->request_number]);
+
         return response()->json($cakeReq->load(['branch', 'images']), 201);
     }
 
@@ -342,12 +363,16 @@ class CustomCakeController extends Controller
         $cakeReq = CustomCakeRequest::findOrFail($id);
         $user = $request->user();
 
-        // Retail quoting authorization: Branch Sellers / Cashiers and Managers for their branch
+        // Retail quoting authorization: Branch Sellers / Cashiers for their branch
         if ($user && $user->role === 'Super Admin') {
             return response()->json(['message' => 'Super Admin does not manage custom cakes. Custom cake quotation belongs exclusively to Branch Sellers and Branch Managers.'], 403);
         }
 
-        $allowedQuoteRoles = ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Branch Staff'];
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json(['message' => 'Branch Custom Orders quotation belongs exclusively to the branch Seller.'], 403);
+        }
+
+        $allowedQuoteRoles = ['Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Branch Staff'];
         if ($user && !in_array($user->role, $allowedQuoteRoles)) {
             return response()->json(['message' => 'Access denied: You are not authorized to quote custom cakes.'], 403);
         }
@@ -402,6 +427,7 @@ class CustomCakeController extends Controller
             'valid_until' => $validated['valid_until'] ?? now()->addDays(7)->format('M d, Y'),
         ];
 
+        $oldStatus = $cakeReq->status;
         $cakeReq->design_config = $designConfig;
         $cakeReq->quoted_price = $validated['quoted_price'];
         $cakeReq->deposit_required_percentage = $validated['deposit_required_percentage'];
@@ -416,7 +442,7 @@ class CustomCakeController extends Controller
             'record' => $cakeReq->request_number . ($cakeReq->branch ? " · {$cakeReq->branch->branch_name}" : ""),
             'entity_type' => 'CustomCakeRequest',
             'entity_id' => (string) $cakeReq->request_id,
-            'old_value' => 'Submitted',
+            'old_value' => $oldStatus ?: 'Submitted',
             'new_value' => 'Quoted (ETB ' . number_format($validated['quoted_price'], 0) . ')',
             'created_at' => now(),
         ]);
@@ -459,6 +485,8 @@ class CustomCakeController extends Controller
             }
         }
 
+        RealtimeService::record('cake.quoted', 'CustomCakeRequest', $cakeReq->request_id, $cakeReq->branch_id, null, $cakeReq->user_id, null, 'quoted', ['request_number' => $cakeReq->request_number, 'quoted_price' => $validated['quoted_price']]);
+
         return response()->json($cakeReq);
     }
 
@@ -467,11 +495,15 @@ class CustomCakeController extends Controller
         $cakeReq = CustomCakeRequest::findOrFail($id);
         $user = $request->user();
 
-        // Custom cake status management belongs exclusively to Branch Sellers and Branch Managers
+        // Custom cake status management belongs exclusively to Branch Sellers
         if ($user && $user->role === 'Super Admin') {
             return response()->json([
-                'message' => 'Super Admin does not manage custom cakes. Custom cake orders belong exclusively to Branch Sellers and Branch Managers.',
+                'message' => 'Super Admin does not manage custom cakes. Custom cake orders belong exclusively to Branch Sellers.',
             ], 403);
+        }
+
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json(['message' => 'Branch Custom Orders status management belongs exclusively to the branch Seller.'], 403);
         }
 
         // Branch scoping: Branch Managers and staff can only manage their assigned branch
@@ -559,15 +591,25 @@ class CustomCakeController extends Controller
             }
         }
 
+        RealtimeService::record('cake.status_updated', 'CustomCakeRequest', $cakeReq->request_id, $cakeReq->branch_id, null, $cakeReq->user_id, null, 'status_updated', ['request_number' => $cakeReq->request_number, 'status' => $validated['status']]);
+
         return response()->json($cakeReq);
     }
 
     public function acceptQuote(Request $request, $id)
     {
-        $cakeReq = CustomCakeRequest::findOrFail($id);
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'Authentication required to accept a quote.'], 401);
+        }
 
-        if ($user && $cakeReq->user_id && $cakeReq->user_id != $user->user_id && !in_array($user->role, ['Super Admin', 'Main Branch Manager'])) {
+        $cakeReq = CustomCakeRequest::findOrFail($id);
+
+        $isOwner = ($cakeReq->user_id && $cakeReq->user_id == $user->user_id)
+            || ($user->email_verified_at && !empty($cakeReq->customer_email) && strcasecmp(trim($cakeReq->customer_email), trim($user->email)) === 0)
+            || (!empty($user->phone) && !empty($cakeReq->customer_phone) && trim($cakeReq->customer_phone) === trim($user->phone));
+
+        if (!$isOwner) {
             return response()->json(['message' => 'Unauthorized: You can only accept quotes for your own custom cake orders.'], 403);
         }
 
@@ -577,13 +619,31 @@ class CustomCakeController extends Controller
 
         $validated = $request->validate([
             'payment_choice' => 'nullable|in:deposit,full',
-            'payment_method' => 'nullable|string',
+            'payment_method' => 'nullable|string|max:60',
+            'payment_reference' => 'nullable|string|max:120',
+            'payment_proof_url' => 'nullable|string|max:500',
         ]);
 
         $paymentChoice = $validated['payment_choice'] ?? 'deposit';
+        $paymentMethod = trim((string) ($validated['payment_method'] ?? 'Pay at Branch')) ?: 'Pay at Branch';
         $depositPct = (float) ($cakeReq->deposit_required_percentage ?? 50.0);
         $amountPaid = $paymentChoice === 'full' ? (float) $cakeReq->quoted_price : ((float) $cakeReq->quoted_price * ($depositPct / 100.0));
 
+        $designConfig = is_array($cakeReq->design_config)
+            ? $cakeReq->design_config
+            : (json_decode($cakeReq->design_config, true) ?? []);
+
+        $designConfig['customer_payment'] = [
+            'payment_choice' => $paymentChoice,
+            'payment_method' => $paymentMethod,
+            'amount_paid' => round($amountPaid, 2),
+            'remaining_balance' => round(max(0, (float) $cakeReq->quoted_price - $amountPaid), 2),
+            'payment_reference' => !empty($validated['payment_reference']) ? trim((string) $validated['payment_reference']) : null,
+            'payment_proof_url' => !empty($validated['payment_proof_url']) ? trim((string) $validated['payment_proof_url']) : null,
+            'paid_at' => now()->toIso8601String(),
+        ];
+
+        $cakeReq->design_config = $designConfig;
         $cakeReq->status = 'Confirmed';
         $cakeReq->deposit_paid = $amountPaid;
         $cakeReq->save();
@@ -597,7 +657,7 @@ class CustomCakeController extends Controller
             'entity_type' => 'CustomCakeRequest',
             'entity_id' => (string) $cakeReq->request_id,
             'old_value' => 'Quoted',
-            'new_value' => 'Confirmed (ETB ' . number_format($amountPaid, 0) . ' paid)',
+            'new_value' => 'Confirmed (ETB ' . number_format($amountPaid, 0) . ' via ' . $paymentMethod . ')',
             'created_at' => now(),
         ]);
 
@@ -613,8 +673,8 @@ class CustomCakeController extends Controller
                 'user_id' => null,
                 'branch_id' => $cakeReq->branch_id,
                 'category' => 'Orders',
-                'title' => "Quote Accepted: {$cakeReq->customer_name}",
-                'message' => "Customer {$cakeReq->customer_name} accepted quote for {$cakeReq->request_number} (ETB " . number_format($amountPaid, 0) . " paid). Ready for preparation in kitchen.",
+                'title' => "Quote Accepted: {$cakeReq->customer_name} ({$cakeReq->request_number})",
+                'message' => "Customer {$cakeReq->customer_name} confirmed {$cakeReq->request_number} (ETB " . number_format($amountPaid, 0) . " via {$paymentMethod}). Ready for preparation in kitchen.",
                 'link' => '/admin/custom-cakes',
             ]);
         }
@@ -628,32 +688,59 @@ class CustomCakeController extends Controller
                 ->exists();
 
             if (!$alreadyCustAccepted) {
+                $neededDateStr = $cakeReq->needed_by ? \Carbon\Carbon::parse($cakeReq->needed_by)->format('M d, Y') : 'scheduled date';
                 Notification::create([
                     'user_id' => $cakeReq->user_id,
                     'branch_id' => $cakeReq->branch_id,
                     'category' => 'Orders',
                     'title' => "Custom Cake Confirmed: {$cakeReq->request_number}",
-                    'message' => "Your payment of ETB " . number_format($amountPaid, 0) . " is received. Kitchen baking will begin shortly.",
+                    'message' => "Your {$paymentChoice} confirmation of ETB " . number_format($amountPaid, 0) . " ({$paymentMethod}) is recorded. Kitchen baking will begin for {$neededDateStr}.",
                     'link' => '/account?tab=custom-cakes',
                 ]);
             }
         }
+
+        RealtimeService::record('cake.accepted', 'CustomCakeRequest', $cakeReq->request_id, $cakeReq->branch_id, null, $cakeReq->user_id, null, 'accepted', [
+            'request_number' => $cakeReq->request_number,
+            'payment_method' => $paymentMethod,
+            'amount_paid' => round($amountPaid, 2),
+        ]);
 
         return response()->json([
             'message' => 'Custom cake quote accepted and status confirmed.',
             'cake_request' => $cakeReq->load(['branch', 'images']),
             'amount_paid' => $amountPaid,
             'payment_choice' => $paymentChoice,
+            'payment_method' => $paymentMethod,
         ]);
     }
 
     public function cancel(Request $request, $id)
     {
-        $cakeReq = CustomCakeRequest::findOrFail($id);
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'Authentication required to cancel a custom cake request.'], 401);
+        }
 
-        if ($user && $cakeReq->user_id && $cakeReq->user_id != $user->user_id && !in_array($user->role, ['Super Admin', 'Main Branch Manager'])) {
-            return response()->json(['message' => 'Unauthorized: You can only cancel your own custom cake orders.'], 403);
+        $cakeReq = CustomCakeRequest::findOrFail($id);
+
+        if ($user->role === 'Customer') {
+            $isOwner = ($cakeReq->user_id && $cakeReq->user_id == $user->user_id)
+                || ($user->email_verified_at && !empty($cakeReq->customer_email) && strcasecmp(trim($cakeReq->customer_email), trim($user->email)) === 0)
+                || (!empty($user->phone) && !empty($cakeReq->customer_phone) && trim($cakeReq->customer_phone) === trim($user->phone));
+            if (!$isOwner) {
+                return response()->json(['message' => 'Unauthorized: You can only cancel your own custom cake orders.'], 403);
+            }
+        } elseif ($user->role === 'Super Admin') {
+            return response()->json(['message' => 'Custom cake management belongs exclusively to Branch Sellers and Branch Managers.'], 403);
+        } else {
+            if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+                return response()->json(['message' => 'Branch Custom Orders belong exclusively to the branch Seller.'], 403);
+            }
+            $userBranchId = $user->branch_id ?? Branch::where('manager_id', $user->user_id)->value('branch_id');
+            if (!$userBranchId || $cakeReq->branch_id != $userBranchId) {
+                return response()->json(['message' => 'Unauthorized: You can only cancel custom cake requests for your assigned branch.'], 403);
+            }
         }
 
         if (in_array($cakeReq->status, ['Cancelled', 'Rejected', 'Delivered', 'Picked up'])) {
@@ -714,6 +801,8 @@ class CustomCakeController extends Controller
                 'link' => '/admin/custom-cakes',
             ]);
         }
+
+        RealtimeService::record('cake.cancelled', 'CustomCakeRequest', $cakeReq->request_id, $cakeReq->branch_id, null, $cakeReq->user_id, null, 'cancelled', ['request_number' => $cakeReq->request_number]);
 
         return response()->json([
             'message' => 'Custom cake request cancelled.',

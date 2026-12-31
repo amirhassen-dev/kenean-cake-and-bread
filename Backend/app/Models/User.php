@@ -17,11 +17,18 @@ class User extends Authenticatable
         'full_name',
         'full_name_am',
         'email',
+        'email_verified_at',
         'phone',
         'password',
         'role',
+        'avatar_url',
         'branch_id',
         'salary',
+        'bonus',
+        'bank_name',
+        'account_type',
+        'account_holder_name',
+        'account_number',
         'employment_status',
         'status',
         'status_reason',
@@ -36,6 +43,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'salary' => 'decimal:2',
             'hire_date' => 'date',

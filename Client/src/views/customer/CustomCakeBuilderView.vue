@@ -1,782 +1,863 @@
 <template>
-  <div class="bg-white dark:bg-[#170E0A] min-h-screen text-[#29231F] dark:text-[#FAF3EE] font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54] pb-12 animate-fade-in-up">
-    <!-- 1. HERO BANNER: 3D Cake Studio Luxury Landing (Matching Reference) -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#FFF8F7] via-[#FFF3F5] to-[#FCE8EE] dark:from-[#20120D] dark:via-[#1A0E0A] dark:to-[#2B141C] border-b border-[#F6DFE5] dark:border-[#382318] py-8 sm:py-10">
-      <!-- Soft Ambient Organic Pink Curves in Background -->
-      <div class="absolute right-0 top-0 bottom-0 w-full sm:w-[50%] lg:w-[48%] overflow-hidden pointer-events-none">
-        <div class="absolute -right-10 -bottom-10 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full bg-gradient-to-tr from-[#F8B6C7]/45 to-[#FCE3EB]/55 dark:from-[#DE1B54]/20 dark:to-[#DE1B54]/5 blur-xs"></div>
-        <div class="absolute -right-20 -bottom-24 w-[360px] h-[220px] rounded-[100%] bg-[#F59EB5]/35 dark:bg-[#DE1B54]/20"></div>
-      </div>
-
-      <div class="sweetbakes-container relative z-10 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Left Column: Typography & Launch Pill -->
-          <div class="lg:col-span-7 space-y-3 sm:space-y-4 text-center lg:text-left">
-            <!-- Pill Badge: 🍰 Cake Studio -->
-            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#FDE7EC] dark:bg-[#381B26] text-[#2C1810] dark:text-[#FAF3EE] font-bold text-xs sm:text-sm shadow-2xs">
-              <span class="text-base">🍰</span>
-              <span>{{ localeStore.isAmharic ? 'ኬክ ስቱዲዮ' : 'Cake Studio' }}</span>
-            </div>
-
-            <!-- Big Bold Title with Radiating Sparkle Lines -->
-            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-sans font-black text-[#26150F] dark:text-[#FAF3EE] tracking-tight leading-[1.12]">
-              <template v-if="localeStore.isAmharic">
-                <span>የህልምዎን ኬክ</span><br />
-                <span class="text-[#DE1B54] dark:text-rose-400 relative inline-block">
-                  በ3D ይንደፉ
-                  <svg class="absolute -top-3.5 -right-7 sm:-top-4 sm:-right-8 w-6 h-6 sm:w-7 sm:h-7 text-[#DE1B54]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
-                    <path d="M6 18L10 14" />
-                    <path d="M14 11L17 5" />
-                    <path d="M22 15L27 12" />
-                  </svg>
-                </span><br />
-                <span>በቀላሉ ያዘጋጁ</span>
-              </template>
-              <template v-else>
-                <span>Create Your</span><br />
-                <span class="text-[#DE1B54] dark:text-rose-400 relative inline-block">
-                  Dream Masterpiece
-                  <svg class="absolute -top-3.5 -right-7 sm:-top-4.5 sm:-right-8 w-6 h-6 sm:w-7 sm:h-7 text-[#DE1B54]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
-                    <path d="M6 18L10 14" />
-                    <path d="M14 11L17 5" />
-                    <path d="M22 15L27 12" />
-                  </svg>
-                </span><br />
-                <span>in 3D</span>
-              </template>
-            </h1>
-
-            <!-- Clean Subtitle Paragraph -->
-            <p class="text-sm sm:text-base text-[#6E5C54] dark:text-[#C5B7AF] font-medium leading-relaxed max-w-md mx-auto lg:mx-0">
-              {{ localeStore.isAmharic
-                ? 'አስደናቂ ኬኮችን በቀላሉ ይንደፉ። ሃሳብዎን ወደ እውነት ይለውጡ!'
-                : 'Design stunning cakes with ease. Make your ideas come to life!'
-              }}
-            </p>
-          </div>
-
-          <!-- Right Column: Mouthwatering Chocolate Drip Cake & Pedestal -->
-          <div class="lg:col-span-5 flex justify-center items-center relative">
-            <img
-              src="/mockup/custom_studio_cake_pure.png"
-              alt="SweetBakes 3D Cake Studio Masterpiece"
-              class="w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[380px] h-auto object-contain drop-shadow-xl hover:scale-103 transition-transform duration-500"
-              loading="eager"
-            />
-          </div>
+  <div class="bg-[#F8F3EA] dark:bg-[#140C08] min-h-screen text-[#29231F] dark:text-[#FAF3EE] font-sans pb-16">
+    <!-- TOP HEADER: Clean Kenean Warm Bakery Style -->
+    <header class="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E6DED3] dark:border-[#382318] pb-4 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#DE1B54]">
+            {{ localeStore.isAmharic ? 'ከነአን 3D ኬክ ስቱዲዮ' : 'Kenean 3D Cake Studio' }}
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE] mt-0.5">
+            {{ localeStore.isAmharic ? 'ልዩ የኬክ ትዕዛዝ' : 'Custom Cake Order' }}
+          </h1>
+          <p class="text-sm text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
+            {{ localeStore.isAmharic ? 'ኬክዎን በ3D ይንደፉ፣ ከቅርንጫፉ ይፋዊ ዋጋ ይቀበሉ እና ያረጋግጡ።' : 'Design your cake in 3D, receive an official branch quote, and confirm when ready.' }}
+          </p>
         </div>
-      </div>
-    </section>
 
-    <!-- Restored Draft Banner -->
-    <div v-if="hasRestoredDraft" class="sweetbakes-container pt-6">
-      <div class="bg-rose-50/70 dark:bg-[#2A1810] border border-rose-200 dark:border-[#4A2518] px-4 py-2.5 rounded-2xl flex items-center justify-between text-xs text-[#2A1810] dark:text-[#FAF3EE] shadow-2xs">
-        <div class="flex items-center space-x-2">
-          <span>💾</span>
-          <span>{{ localeStore.isAmharic ? 'የቀደመውን የኬክ ንድፍዎን ረቂቅ መልሰነዋል::' : 'We restored your cake design draft from your last session.' }}</span>
-        </div>
-        <button
-          type="button"
-          @click="clearSavedDraft"
-          class="text-xs font-bold text-[#DE1B54] hover:underline cursor-pointer"
-        >
-          {{ localeStore.isAmharic ? 'ቅጹን አጽዳ' : 'Reset form' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. QUICK INSPIRATION PRESET CHIPS -->
-    <div class="sweetbakes-container pt-6 sm:pt-8">
-      <div class="bg-gradient-to-r from-rose-50/50 via-white to-rose-50/50 dark:from-[#25150E] dark:via-[#1E120B] dark:to-[#25150E] border border-rose-100 dark:border-[#382318] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-center space-x-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] font-bold">
-          <span class="text-rose-500 text-base">✨</span>
-          <span>{{ localeStore.isAmharic ? 'ፈጣን የሃሳብ መነሻዎች:' : 'Quick Inspiration Presets:' }}</span>
-        </div>
-        <div class="flex flex-wrap items-center justify-center gap-2">
+        <!-- 3-STEP STEPPER -->
+        <div class="flex flex-wrap items-center gap-y-2 gap-x-1.5 sm:gap-x-3 text-xs sm:text-sm font-semibold">
           <button
-            v-for="preset in inspirationPresets"
-            :key="preset.name"
             type="button"
-            @click="applyPreset(preset)"
-            class="px-3.5 py-1.5 bg-white dark:bg-[#1E120B] hover:bg-[#DE1B54] text-[#2A1810] dark:text-[#FAF3EE] hover:text-white border border-gray-200 dark:border-[#382318] hover:border-[#DE1B54] rounded-full text-xs font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer flex items-center space-x-1.5"
+            @click="goToStep(1)"
+            class="flex items-center space-x-1.5 transition cursor-pointer"
+            :class="activeStep === 1 ? 'text-[#DE1B54] font-bold' : (activeStep > 1 ? 'text-[#387A54] dark:text-emerald-400 font-bold' : 'text-[#786B60]')"
           >
-            <span>{{ preset.icon }}</span>
-            <span>{{ localeStore.isAmharic ? (preset.nameAm || preset.name) : preset.name }}</span>
+            <span
+              class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+              :class="activeStep === 1 ? 'bg-[#DE1B54] text-white' : (activeStep > 1 ? 'bg-[#387A54] text-white' : 'border border-[#D5C9BA] text-[#786B60] bg-white dark:bg-[#1E120B]')"
+            >
+              <template v-if="activeStep === 1">1</template><SvgIcon v-else name="check" class="w-3.5 h-3.5 text-white" />
+            </span>
+            <span>{{ localeStore.isAmharic ? 'ንደፍ' : 'Design' }}</span>
+          </button>
+
+          <span class="text-[#C5B7AF] font-normal">&rarr;</span>
+
+          <button
+            type="button"
+            @click="goToStep(2)"
+            class="flex items-center space-x-1.5 transition cursor-pointer"
+            :class="activeStep === 2 ? 'text-[#DE1B54] font-bold' : (activeStep > 2 ? 'text-[#387A54] dark:text-emerald-400 font-bold' : 'text-[#786B60]')"
+          >
+            <span
+              class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+              :class="activeStep === 2 ? 'bg-[#DE1B54] text-white' : (activeStep > 2 ? 'bg-[#387A54] text-white' : 'border border-[#D5C9BA] text-[#786B60] bg-white dark:bg-[#1E120B]')"
+            >
+              <template v-if="activeStep <= 2">2</template><SvgIcon v-else name="check" class="w-3.5 h-3.5 text-white" />
+            </span>
+            <span>{{ localeStore.isAmharic ? 'ገምግም' : 'Review' }}</span>
+          </button>
+
+          <span class="text-[#C5B7AF] font-normal">&rarr;</span>
+
+          <button
+            type="button"
+            @click="goToStep(3)"
+            class="flex items-center space-x-1.5 transition cursor-pointer"
+            :class="activeStep === 3 ? 'text-[#DE1B54] font-bold' : 'text-[#786B60]'"
+          >
+            <span
+              class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+              :class="activeStep === 3 ? 'bg-[#DE1B54] text-white' : 'border border-[#D5C9BA] text-[#786B60] bg-white dark:bg-[#1E120B]'"
+            >
+              3
+            </span>
+            <span>{{ localeStore.isAmharic ? 'ላክ' : 'Request Quote' }}</span>
           </button>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- 3. INTERACTIVE 3D/LAYERED CAKE CANVAS & TWO-COLUMN BUILDER -->
-    <div class="sweetbakes-container py-8 space-y-8">
-      <!-- Interactive Cake Visualizer Studio (3D WebGL / 2D Graceful Fallback) -->
-      <div class="bg-gradient-to-b from-[#FAF7F5] via-[#FFFBF8] to-white dark:from-[#24150E] dark:via-[#1E110A] dark:to-[#170E0A] rounded-3xl border border-[#EFE8E1] dark:border-[#382318] p-5 sm:p-7 shadow-xs relative overflow-hidden">
+    <!-- MAIN INTERACTIVE SECTION -->
+    <main class="max-w-6xl mx-auto px-4 space-y-6">
+      <!-- STEP 1: CUSTOMIZE YOUR CAKE (2-Column Studio Grid from Image 1) -->
+      <div v-show="activeStep === 1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        <!-- Studio Header with Mode Toggle & Action Toolbar -->
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-4 border-b border-[#F0E6DD] dark:border-[#382318] pb-4 mb-5">
-          <!-- Studio Title & Tech Pill -->
-          <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#DE1B54] to-rose-400 text-white flex items-center justify-center text-sm shadow-xs font-bold">
-              🎂
-            </div>
-            <div>
-              <div class="flex items-center space-x-2">
-                <h2 class="text-base sm:text-lg font-serif font-black text-[#2A1810] dark:text-[#FAF3EE]">
-                  {{ localeStore.isAmharic ? 'የቀጥታ 3D ኬክ ስቱዲዮ' : '3D Interactive Cake Studio' }}
-                </h2>
-                <span
-                  class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider border"
-                  :class="visualizerMode === '3d' && webglSupported 
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300' 
-                    : 'bg-stone-100 text-stone-700 border-stone-300 dark:bg-stone-900 dark:text-stone-300'"
-                >
-                  {{ visualizerMode === '3d' && webglSupported ? 'WebGL 3D Active' : '2D Mode' }}
-                </span>
-              </div>
-              <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF]">
-                {{ localeStore.isAmharic ? 'ኬክዎን በ 3D አሽከርክረው፣ አቅርበው ይመልከቱ እና ቅጽበታዊ ፎቶ ያንሱ!' : 'Rotate, pan, zoom, customize frosting and capture your 3D centerpiece!' }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Studio Toolbar: Mode Switcher & Camera Controls -->
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <!-- Mode Switcher -->
-            <div class="bg-[#F2ECE4] dark:bg-[#2A1810] p-1 rounded-full flex items-center space-x-1 border border-stone-200 dark:border-[#382318]">
+        <!-- LEFT COLUMN: VISUALIZER CONTAINER -->
+        <div class="lg:col-span-6 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-5 shadow-xs flex flex-col justify-between relative overflow-hidden">
+          
+          <!-- Top Bar inside Card -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F7EFE9] dark:border-[#2C1910] mb-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <!-- 3D Studio Pill -->
               <button
                 type="button"
                 @click="switchVisualizerMode('3d')"
                 :disabled="!webglSupported"
-                class="px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center space-x-1"
-                :class="visualizerMode === '3d' 
-                  ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' 
-                  : 'text-[#6E5D53] dark:text-[#C5B7AF] hover:text-[#2A1810]'"
+                class="px-2.5 sm:px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+                :class="visualizerMode === '3d' && webglSupported
+                  ? 'bg-[#DE1B54] text-white' 
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-300'"
               >
-                <span>✨</span>
-                <span>{{ localeStore.isAmharic ? '3D ስቱዲዮ' : '3D Studio' }}</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span>3D Studio</span>
               </button>
+
+              <!-- 2D View Pill -->
               <button
                 type="button"
                 @click="switchVisualizerMode('2d')"
-                class="px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center space-x-1"
-                :class="visualizerMode === '2d' 
-                  ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' 
-                  : 'text-[#6E5D53] dark:text-[#C5B7AF] hover:text-[#2A1810]'"
+                class="px-2.5 sm:px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+                :class="visualizerMode === '2d' || !webglSupported
+                  ? 'bg-[#DE1B54] text-white' 
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-300'"
               >
-                <span>🖼️</span>
-                <span>{{ localeStore.isAmharic ? 'ክላሲክ 2D' : 'Classic 2D' }}</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>2D View</span>
               </button>
             </div>
 
-            <!-- 3D Actions (only active when visualizerMode === '3d') -->
-            <template v-if="visualizerMode === '3d' && webglSupported">
-              <button
-                type="button"
-                @click="autoRotate = !autoRotate"
-                class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer flex items-center space-x-1.5 shadow-2xs"
-                :class="autoRotate 
-                  ? 'bg-rose-50 text-[#DE1B54] border-rose-300 dark:bg-rose-950/40 dark:border-rose-900' 
-                  : 'bg-white text-stone-700 border-stone-200 dark:bg-[#2A1810] dark:text-[#C5B7AF] dark:border-[#382318] hover:bg-stone-50'"
-                :title="autoRotate ? 'Pause auto-spin' : 'Enable auto-spin'"
-              >
-                <span>{{ autoRotate ? '⏸️' : '🔄' }}</span>
-                <span>{{ autoRotate ? (localeStore.isAmharic ? 'እሽክርክሪት አቁም' : 'Spinning') : (localeStore.isAmharic ? 'አሽከርክር' : 'Auto-Spin') }}</span>
-              </button>
-
-              <button
-                type="button"
-                @click="resetCameraView"
-                class="px-3 py-1.5 bg-white dark:bg-[#2A1810] hover:bg-stone-50 dark:hover:bg-[#341822] text-stone-700 dark:text-[#FAF3EE] border border-stone-200 dark:border-[#382318] rounded-full text-xs font-semibold transition cursor-pointer flex items-center space-x-1.5 shadow-2xs"
-                title="Reset camera view"
-              >
-                <span>🎯</span>
-                <span>{{ localeStore.isAmharic ? 'ካሜራ መልስ' : 'Reset View' }}</span>
-              </button>
-
-              <button
-                type="button"
-                @click="take3DSnapshot"
-                class="px-3.5 py-1.5 bg-gradient-to-r from-[#DE1B54] to-[#B31340] hover:from-[#C51345] hover:to-[#960E34] text-white rounded-full text-xs font-bold transition shadow-xs cursor-pointer flex items-center space-x-1.5 active:scale-95"
-                title="Capture high-resolution 3D preview snapshot"
-              >
-                <span>📸</span>
-                <span>{{ localeStore.isAmharic ? '3D ፎቶ አንሳ' : 'Capture 3D Snapshot' }}</span>
-              </button>
-            </template>
-          </div>
-        </div>
-
-        <!-- Viewport Main Grid: Specs, Viewport, Palette -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          
-          <!-- Left Column: Specs Summary (3 cols) -->
-          <div class="lg:col-span-3 space-y-3 text-center lg:text-left order-2 lg:order-1">
-            <div class="bg-white/80 dark:bg-[#1E120B]/80 backdrop-blur-xs p-4 rounded-2xl border border-stone-200 dark:border-[#382318] space-y-2 shadow-2xs">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64] dark:text-[#A8988C]">Configuration Summary</div>
-              <div class="text-base sm:text-lg font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] leading-tight">
-                {{ cakeSize }}
-              </div>
-              <div class="space-y-1 text-xs text-[#6E5D53] dark:text-[#C5B7AF] pt-1 border-t border-stone-100 dark:border-[#382318]">
-                <div><span class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'ጣዕም:' : 'Flavor:' }}</span> {{ flavor }}</div>
-                <div><span class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'ክሬም:' : 'Frosting:' }}</span> {{ filling }}</div>
-                <div><span class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'ዝግጅት:' : 'Occasion:' }}</span> {{ occasion }}</div>
-                <div v-if="message.trim()" class="truncate text-[#DE1B54] font-semibold italic">
-                  &ldquo;{{ message }}&rdquo;
-                </div>
-                <div v-if="isFasting" class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center lg:justify-start space-x-1 pt-1">
-                  <span>🌿</span>
-                  <span>100% Ye'Tsom Fasting Certified</span>
-                </div>
-              </div>
-            </div>
+            <!-- Reset View Button -->
+            <button
+              type="button"
+              @click="resetCameraView"
+              class="px-2.5 sm:px-3 py-1 rounded-full text-xs text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 border border-stone-200 dark:border-stone-800 transition flex items-center space-x-1 cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.03 8.03 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>{{ localeStore.isAmharic ? 'ካሜራ መልስ' : 'Reset View' }}</span>
+            </button>
           </div>
 
-          <!-- Center Column: Viewport Canvas (6 cols) -->
-          <div class="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 relative">
-            
-            <!-- Snapshot Flash Animation Overlay -->
+          <!-- Middle Viewport / Showcase Canvas -->
+          <div class="relative w-full h-[280px] xs:h-[320px] sm:h-[400px] lg:h-[420px] rounded-2xl bg-[#FCF8F5] dark:bg-[#1A100B] border border-[#F0E6DE] dark:border-[#2C1910] flex items-center justify-center overflow-hidden">
+            <!-- Snapshot Flash Animation -->
             <div
               v-if="snapshotFlash"
-              class="absolute inset-0 bg-white/90 z-30 rounded-2xl pointer-events-none transition-opacity duration-300"
+              class="absolute inset-0 bg-white/90 z-30 pointer-events-none transition-opacity duration-300"
             ></div>
 
             <!-- MODE 1: Three.js 3D WebGL Canvas -->
             <div
               v-show="visualizerMode === '3d' && webglSupported"
-              class="w-full relative flex flex-col items-center"
+              class="w-full h-full relative flex items-center justify-center"
             >
-              <div class="w-full h-[280px] sm:h-[340px] lg:h-[380px] rounded-2xl bg-radial from-white via-rose-50/30 to-[#FAF4EE] dark:from-[#26160F] dark:via-[#1E110A] dark:to-[#170E0A] border border-stone-200 dark:border-[#382318] shadow-inner relative overflow-hidden flex items-center justify-center">
-                <canvas
-                  ref="threeCanvasRef"
-                  class="w-full h-full block cursor-grab active:cursor-grabbing touch-none select-none"
-                ></canvas>
+              <canvas
+                ref="threeCanvasRef"
+                class="w-full h-full block cursor-grab active:cursor-grabbing touch-none select-none"
+              ></canvas>
 
-                <!-- Floating Interaction Hint Pill -->
-                <div class="absolute bottom-2.5 inset-x-0 mx-auto w-max px-3 py-1 bg-black/60 backdrop-blur-xs text-white/90 text-[10px] rounded-full pointer-events-none flex items-center space-x-1.5 shadow-md">
-                  <span>🖱️</span>
-                  <span>{{ localeStore.isAmharic ? 'ለመዞር ይጎትቱ • ለማቅረብ ያሸብርቁ' : 'Drag to rotate • Scroll to zoom • Touch friendly' }}</span>
-                </div>
+              <!-- Interaction Hint -->
+              <div class="absolute bottom-2.5 inset-x-0 mx-auto max-w-[calc(100%-1.5rem)] w-fit px-3 py-1 bg-black/60 backdrop-blur-xs text-white text-[10px] rounded-full pointer-events-none flex items-center space-x-1.5 shadow-md">
+                <SvgIcon name="sparkles" class="w-4 h-4 text-rose-500 shrink-0" />
+                <span class="truncate">{{ localeStore.isAmharic ? 'ለመዞር ይጎትቱ • ለማቅረብ ያሸብርቁ' : 'Drag to rotate • Scroll to zoom • Touch friendly' }}</span>
               </div>
             </div>
 
-            <!-- MODE 2: Classic 2D Layered Fallback -->
+            <!-- MODE 2: High-Resolution 2D Showcase (Exact image from Image 1) -->
             <div
               v-if="visualizerMode === '2d' || !webglSupported"
-              class="w-full flex flex-col items-center justify-end min-h-[240px] sm:min-h-[280px] py-4 relative"
+              class="w-full h-full relative flex items-center justify-center p-4"
             >
-              <!-- Occasion Topper -->
-              <div class="text-2xl sm:text-3xl animate-bounce mb-1">
-                {{ occasionTopper }}
-              </div>
-
-              <!-- Top Tier (T3) - Only for 3-Tier -->
+              <img
+                src="/mockup/custom_cake_showcase.png"
+                alt="Custom Cake Showcase"
+                class="max-h-[360px] w-auto object-contain drop-shadow-xl"
+              />
+              <!-- Dedicated Message Overlay in 2D Mode -->
               <div
-                v-if="tierCount >= 3"
-                class="w-24 sm:w-28 h-12 rounded-t-xl border-2 border-white/60 dark:border-black/30 shadow-md relative transition-all duration-500 flex items-center justify-center"
-                :style="{ backgroundColor: cakeColorStyle.primary }"
+                v-if="message.trim()"
+                class="absolute bottom-6 px-4 py-1.5 rounded-full shadow-lg border border-black/10 font-serif font-bold text-sm tracking-wide text-center"
+                :style="{ backgroundColor: selectedCakeColor, color: selectedTextColor }"
               >
-                <div class="absolute inset-x-0 bottom-0 h-2 bg-black/10"></div>
-                <!-- Frosting pearls -->
-                <div class="absolute -bottom-1 inset-x-1 flex justify-around">
-                  <span v-for="p in 5" :key="p" class="w-1.5 h-1.5 rounded-full bg-amber-100 shadow-2xs"></span>
-                </div>
+                &ldquo;{{ message }}&rdquo;
               </div>
-
-              <!-- Middle Tier (T2) - For 2-Tier & 3-Tier -->
-              <div
-                v-if="tierCount >= 2"
-                class="h-14 sm:h-16 rounded-t-xl border-2 border-white/60 dark:border-black/30 shadow-md relative transition-all duration-500 flex items-center justify-center"
-                :class="tierCount === 2 ? 'w-36 sm:w-44' : 'w-36 sm:w-44'"
-                :style="{ backgroundColor: cakeColorStyle.primary }"
-              >
-                <div class="absolute inset-x-0 bottom-0 h-2 bg-black/10"></div>
-                <!-- Frosting pearls -->
-                <div class="absolute -bottom-1 inset-x-1 flex justify-around">
-                  <span v-for="p in 7" :key="p" class="w-1.5 h-1.5 rounded-full bg-amber-100 shadow-2xs"></span>
-                </div>
-              </div>
-
-              <!-- Base Tier (T1) - Always visible -->
-              <div
-                class="h-16 sm:h-20 rounded-t-2xl border-2 border-white/60 dark:border-black/30 shadow-lg relative transition-all duration-500 flex items-center justify-center"
-                :class="tierCount === 1 ? (cakeSize.includes('6') ? 'w-36 sm:w-44' : 'w-48 sm:w-56') : (tierCount === 2 ? 'w-48 sm:w-56' : 'w-52 sm:w-64')"
-                :style="{ backgroundColor: cakeColorStyle.primary }"
-              >
-                <!-- Drip Overlay -->
-                <div class="absolute inset-x-0 top-0 h-3 bg-black/15 rounded-t-2xl"></div>
-
-                <!-- Live Piped Inscription Ribbon on Base Tier -->
-                <div
-                  v-if="message.trim()"
-                  class="px-3 py-1 bg-white/95 dark:bg-[#1E120B]/95 text-[#DE1B54] font-script text-xs sm:text-sm rounded-full shadow-md border border-[#DE1B54]/30 max-w-[85%] truncate transition-all animate-fade-in z-10"
-                >
-                  &ldquo;{{ message }}&rdquo;
-                </div>
-
-                <!-- Frosting border pearls -->
-                <div class="absolute -bottom-1.5 inset-x-2 flex justify-around">
-                  <span v-for="p in 9" :key="p" class="w-2 h-2 rounded-full bg-amber-100 shadow-xs"></span>
-                </div>
-              </div>
-
-              <!-- Silver Pedestal / Cake Board -->
-              <div class="w-64 sm:w-80 h-3.5 bg-gradient-to-r from-gray-300 via-gray-100 to-gray-400 dark:from-gray-700 dark:via-gray-500 dark:to-gray-800 rounded-full shadow-lg mt-0.5 border border-gray-400/30"></div>
             </div>
           </div>
 
-          <!-- Right Column: Palette & Snapshot Thumbnail (3 cols) -->
-          <div class="lg:col-span-3 space-y-3 text-center lg:text-right order-3">
-            <!-- Palette Card -->
-            <div class="bg-white/80 dark:bg-[#1E120B]/80 backdrop-blur-xs p-4 rounded-2xl border border-stone-200 dark:border-[#382318] text-xs space-y-2 shadow-2xs">
-              <div class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'የቀለም ቅንብር:' : 'Palette Preview:' }}</div>
-              <div class="flex items-center justify-center lg:justify-end space-x-2">
-                <span
-                  class="w-6 h-6 rounded-full border-2 border-white shadow-xs inline-block"
-                  :style="{ backgroundColor: cakeColorStyle.primary }"
-                  :title="flavor"
-                ></span>
-                <span
-                  class="w-6 h-6 rounded-full border-2 border-white shadow-xs inline-block"
-                  :style="{ backgroundColor: cakeColorStyle.fillingColor }"
-                  :title="filling"
-                ></span>
-                <span
-                  class="w-6 h-6 rounded-full border-2 border-white shadow-xs inline-block bg-[#DE1B54]"
-                  title="Signature SweetBakes Ribbon"
-                ></span>
-              </div>
-              <div class="text-[10px] text-gray-500 dark:text-gray-400">
-                {{ cakeColorStyle.name }}
-              </div>
-            </div>
-
-            <!-- Captured 3D Snapshot Pill / Thumbnail -->
-            <div
-              v-if="capturedSnapshotUrl"
-              class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 p-3 rounded-2xl space-y-2 shadow-2xs"
+          <!-- Bottom Controls Bar (Image 1 Controls) -->
+          <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 pt-3.5 mt-1 border-t border-[#F7EFE9] dark:border-[#2C1910]">
+            <!-- Rotate -->
+            <button
+              type="button"
+              @click="autoRotate = !autoRotate"
+              class="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white dark:bg-[#25150E] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-stone-50 text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer shadow-2xs whitespace-nowrap"
+              :class="autoRotate ? 'border-[#DE1B54] text-[#DE1B54]' : ''"
             >
-              <div class="flex items-center justify-between text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                <span>3D Snapshot Saved ✓</span>
-                <span class="text-[9px] bg-emerald-200/60 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 px-1.5 py-0.5 rounded">Attached</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.03 8.03 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>{{ localeStore.isAmharic ? 'አሽከርክር' : 'Rotate' }}</span>
+            </button>
+
+            <!-- Zoom -->
+            <button
+              type="button"
+              @click="cycleZoom"
+              class="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white dark:bg-[#25150E] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-stone-50 text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer shadow-2xs whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <line x1="11" y1="8" x2="11" y2="14"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+              <span>{{ localeStore.isAmharic ? 'አቅርብ' : 'Zoom' }}</span>
+            </button>
+
+            <!-- Snapshot -->
+            <button
+              type="button"
+              @click="take3DSnapshot"
+              class="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white dark:bg-[#25150E] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-stone-50 text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer shadow-2xs whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>{{ localeStore.isAmharic ? 'ፎቶ አንሳ' : 'Snapshot' }}</span>
+            </button>
+
+            <!-- Fullscreen -->
+            <button
+              type="button"
+              @click="toggleFullscreen"
+              class="p-1.5 rounded-full bg-white dark:bg-[#25150E] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-stone-50 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              title="Fullscreen"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: OPTIONS SELECTION CARD -->
+        <div class="lg:col-span-6 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-6 shadow-xs space-y-5">
+          
+          <!-- Card Header with flower/gear icon -->
+          <div class="flex items-center space-x-3 pb-3 border-b border-[#F7EFE9] dark:border-[#2C1910]">
+            <div class="w-9 h-9 rounded-xl bg-pink-100 text-[#DE1B54] flex items-center justify-center p-2 border border-pink-200 shadow-2xs">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-serif font-black text-[#2A1D15] dark:text-[#FAF3EE]">
+                {{ localeStore.isAmharic ? 'ኬክዎን ይንደፉ' : 'Customize Your Cake' }}
+              </h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400">
+                {{ localeStore.isAmharic ? 'ምርጫዎችዎን ይምረጡና ለውጦቹን በቀጥታ ይመልከቱ' : 'Choose your options and see the changes instantly' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- 1. Cake Flavor -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የኬክ ጣዕም' : 'Cake Flavor' }}
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="fl in flavorsList"
+                :key="fl.name"
+                type="button"
+                @click="selectFlavor(fl)"
+                class="px-3.5 py-1.5 rounded-full border text-xs font-semibold flex items-center space-x-2 transition cursor-pointer"
+                :class="flavor === fl.name
+                  ? 'bg-rose-50 border-[#DE1B54] text-[#DE1B54] font-bold shadow-2xs' 
+                  : 'bg-white dark:bg-[#25150E] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-300'"
+              >
+                <span class="w-3.5 h-3.5 rounded-full inline-block shrink-0 border border-black/10" :style="{ backgroundColor: fl.color }"></span>
+                <SvgIcon v-if="flavor === fl.name" name="check" class="w-3.5 h-3.5 text-[#DE1B54]" />
+                <span>{{ localeStore.isAmharic ? (fl.nameAm || fl.name) : fl.name }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Frosting Type -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የክሬም አይነት' : 'Frosting Type' }}
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="fr in frostingTypes"
+                :key="fr.name"
+                type="button"
+                @click="frostingType = fr.name"
+                class="px-4 py-1.5 rounded-full border text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
+                :class="frostingType === fr.name
+                  ? 'bg-rose-50 border-[#DE1B54] text-[#DE1B54] font-bold shadow-2xs' 
+                  : 'bg-white dark:bg-[#25150E] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-300'"
+              >
+                <SvgIcon v-if="frostingType === fr.name" name="check" class="w-3.5 h-3.5 text-[#DE1B54]" />
+                <span v-else class="w-3 h-3 rounded-full border border-black/10" :style="{ backgroundColor: fr.color }"></span>
+                <span>{{ localeStore.isAmharic ? (fr.nameAm || fr.name) : fr.name }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Cake Size & Tiers -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የኬክ መጠን እና ፎቆች' : 'Cake Size & Tiers' }}
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="sz in sizePills"
+                :key="sz.name"
+                type="button"
+                @click="selectSize(sz)"
+                class="px-4 py-1.5 rounded-full border text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
+                :class="cakeSize === sz.name
+                  ? 'bg-rose-50 border-[#DE1B54] text-[#DE1B54] font-bold shadow-2xs' 
+                  : 'bg-white dark:bg-[#25150E] border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-300'"
+              >
+                <SvgIcon v-if="cakeSize === sz.name" name="check" class="w-3.5 h-3.5 text-[#DE1B54]" />
+                <span v-else class="w-3 h-3 rounded-full bg-amber-100 border border-amber-300"></span>
+                <span>{{ sz.name }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Cake Color (8 Swatches from Image 1) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የኬክ ቀለም' : 'Cake Color' }}
+            </label>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                v-for="c in cakeColorSwatches"
+                :key="c.hex"
+                type="button"
+                @click="selectedCakeColor = c.hex"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 transition transform hover:scale-110 flex items-center justify-center cursor-pointer shadow-xs"
+                :style="{ backgroundColor: c.hex }"
+                :class="selectedCakeColor === c.hex ? 'ring-2 ring-[#DE1B54] border-white scale-110' : 'border-stone-200'"
+                :title="c.name"
+              >
+                <SvgIcon v-if="selectedCakeColor === c.hex" name="check" class="w-3.5 h-3.5" :class="c.hex === '#FFFDF9' ? 'text-black' : 'text-white'" />
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Custom Message (Max 50 chars with counter) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የኬክ ላይ ጽሁፍ' : 'Custom Message' }}
+            </label>
+            <div class="relative">
+              <input
+                v-model="message"
+                type="text"
+                maxlength="50"
+                placeholder="Happy Birthday!"
+                class="w-full bg-[#FAF7F5] dark:bg-[#25150E] border border-stone-200 dark:border-stone-800 focus:border-[#DE1B54] focus:bg-white rounded-xl px-3.5 py-2 text-xs text-[#2A1D15] dark:text-[#FAF3EE] pr-16 focus:outline-none transition"
+              />
+              <span class="absolute right-3 top-2.5 text-[11px] font-mono text-stone-400">
+                {{ message.length }} / 50
+              </span>
+            </div>
+          </div>
+
+          <!-- 6. Text Color (5 Swatches from Image 1) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የጽሁፍ ቀለም' : 'Text Color' }}
+            </label>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                v-for="tc in textColorSwatches"
+                :key="tc.hex"
+                type="button"
+                @click="selectedTextColor = tc.hex"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 transition transform hover:scale-110 flex items-center justify-center cursor-pointer shadow-xs"
+                :style="{ backgroundColor: tc.hex }"
+                :class="selectedTextColor === tc.hex ? 'ring-2 ring-[#DE1B54] border-white scale-110' : 'border-stone-200'"
+                :title="tc.name"
+              >
+                <SvgIcon v-if="selectedTextColor === tc.hex" name="check" class="w-3.5 h-3.5" :class="tc.hex === '#FFFFFF' ? 'text-black' : 'text-white'" />
+              </button>
+            </div>
+          </div>
+
+          <!-- 7. Font Style Dropdown -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+              {{ localeStore.isAmharic ? 'የጽሁፍ ቅርጸ ቁምፊ' : 'Font Style' }}
+            </label>
+            <select
+              v-model="selectedFontStyle"
+              class="w-full bg-[#FAF7F5] dark:bg-[#25150E] border border-stone-200 dark:border-stone-800 focus:border-[#DE1B54] focus:bg-white rounded-xl px-3.5 py-2 text-xs text-[#2A1D15] dark:text-[#FAF3EE] focus:outline-none transition cursor-pointer"
+            >
+              <option value="Elegant Script">Elegant Script</option>
+              <option value="Bold Modern">Bold Modern</option>
+              <option value="Classic Serif">Classic Serif</option>
+              <option value="Playful Cursive">Playful Cursive</option>
+            </select>
+          </div>
+
+          <!-- 8. Upload Reference Image (Optional) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center space-x-1.5">
+              <SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" />
+              <span>{{ localeStore.isAmharic ? 'የማጣቀሻ ፎቶ ይስቀሉ (አማራጭ)' : 'Upload Reference Image (Optional)' }}</span>
+            </label>
+
+            <div class="flex items-center space-x-3">
+              <!-- Upload Dropzone -->
+              <div
+                @click="triggerUpload"
+                @dragover.prevent="isDragging = true"
+                @dragleave.prevent="isDragging = false"
+                @drop.prevent="onFileDrop"
+                class="flex-1 border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition hover:bg-rose-50/40"
+                :class="isDragging ? 'border-[#DE1B54] bg-rose-50/50' : 'border-pink-200 bg-[#FCF8F5] dark:bg-[#25150E]'"
+              >
+                <input
+                  ref="fileInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  class="hidden"
+                  @change="onFileSelected"
+                />
+                <div class="flex flex-col items-center justify-center space-y-1">
+                  <svg class="w-6 h-6 text-[#DE1B54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  <span class="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                    {{ localeStore.isAmharic ? 'ፎቶ እዚህ ይጎትቱ ወይም ለመምረጥ ይጫኑ' : 'Drag & drop an image or click to upload' }}
+                  </span>
+                  <span class="text-[10px] text-stone-400">
+                    JPG, JPEG, PNG, WEBP (Max 5MB)
+                  </span>
+                </div>
               </div>
-              <div class="w-full aspect-video rounded-xl overflow-hidden border border-emerald-200/60 dark:border-emerald-800/60">
-                <img :src="capturedSnapshotUrl" alt="3D Cake Snapshot" class="w-full h-full object-cover" />
+
+              <!-- Uploaded Thumbnail Preview with Red 'x' Delete Button -->
+              <div v-if="referenceImageUrl" class="relative shrink-0">
+                <img
+                  :src="referenceImageUrl"
+                  alt="Reference Thumbnail"
+                  class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-[#DE1B54]/40 shadow-xs"
+                />
+                <button
+                  type="button"
+                  @click="removeReferenceImage"
+                  class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#DE1B54] text-white flex items-center justify-center text-xs font-black shadow-md hover:bg-[#C51345] cursor-pointer"
+                  title="Remove image"
+                ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Builder Form Grid -->
-      <form @submit.prevent="handleSubmitCustomCake" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- ================= LEFT COLUMN: CAKE ARCHITECTURE & FLAVORS (7 cols) ================= -->
-        <div class="lg:col-span-7 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#EFE8E1] dark:border-[#382318] p-6 sm:p-8 space-y-6 shadow-2xs">
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <div class="flex items-center space-x-2">
-              <span class="w-6 h-6 rounded-full bg-[#DE1B54] text-white flex items-center justify-center text-xs font-bold">1</span>
-              <h2 class="text-base sm:text-lg font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'የኬክ መዋቅር እና ጣዕም' : 'Cake Architecture & Flavors' }}
-              </h2>
-            </div>
-            <span class="text-xs text-[#DE1B54] font-bold">{{ localeStore.isAmharic ? 'ደረጃ 1 ከ 2' : 'Step 1 of 2' }}</span>
-          </div>
-
-          <!-- Preparing Branch Selector -->
-          <div class="space-y-1.5 pb-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.isAmharic ? 'አዘጋጅ ቅርንጫፍ (የአዲስ አበባ ማዕድ ቤት)' : 'Preparing Branch (Addis Ababa Kitchen)' }}
-            </label>
-            <select
-              v-model="preparingBranchId"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition font-semibold cursor-pointer min-h-[42px]"
-            >
-              <option
-                v-for="b in branchStore.branches"
-                :key="b.branch_id"
-                :value="b.branch_id"
-                :disabled="b.is_shopping_enabled === false || b.status !== 'Active'"
-              >
-                {{ localeStore.tBranch(b.branch_name) }} — {{ b.address || b.city }} {{ (b.is_shopping_enabled === false || b.status !== 'Active') ? (localeStore.isAmharic ? '(አገልግሎት አይሰጥም)' : '(Unavailable for Shopping)') : '' }}
-              </option>
-            </select>
-            <div
-              v-if="!isPreparingBranchAvailable"
-              class="p-3 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 rounded-xl text-xs text-[#DE1B54] flex items-center space-x-2 mt-2"
-            >
-              <span class="font-bold">⚠️</span>
-              <span class="font-medium">{{ localeStore.isAmharic ? 'ይቅርታ፣ ይህ ቅርንጫፍ በአሁኑ ጊዜ ለትዕዛዝ ዝግ ነው።' : 'Sorry, this branch is currently unavailable for shopping.' }}</span>
-            </div>
-            <p v-else class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF]">
-              {{ localeStore.isAmharic ? 'በዚህ ቅርንጫፍ የሚገኘው ዋና ኬክ ዲኮሬተር ኬክዎን በእጅ ያዘጋጃል እና ያስጌጣል።' : 'The master pastry decorator at this branch will personally bake and decorate your centerpiece.' }}
+      <!-- STEP 2: REVIEW YOUR DESIGN -->
+      <div v-show="activeStep === 2" class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex items-center justify-between border-b border-[#EFE6DA] dark:border-[#382318] pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.isAmharic ? 'የኬክ ንድፍዎን ይገምግሙ' : 'Review Your Custom Cake Design' }}
+            </h2>
+            <p class="text-sm text-[#786B60] dark:text-[#C5B7AF]">
+              {{ localeStore.isAmharic ? 'እባክዎ ከመላክዎ በፊት ሁሉንም ዝርዝሮች ያረጋግጡ።' : 'Verify your 3D design and specifications before sending to the branch baker.' }}
             </p>
           </div>
-
-          <!-- Size & Tier Selection Cards -->
-          <div class="space-y-2.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.isAmharic ? 'የመጠን እና የፎቅ አቀማመጥ' : 'Size & Tier Configuration' }}
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div
-                v-for="s in sizeOptions"
-                :key="s.name"
-                @click="cakeSize = s.name"
-                class="p-4 rounded-2xl border transition-all duration-200 cursor-pointer text-left flex items-start space-x-3 shadow-2xs hover:shadow-xs group"
-                :class="cakeSize === s.name 
-                  ? 'border-2 border-[#DE1B54] bg-rose-50/40 dark:bg-[#341822]/40 ring-1 ring-[#DE1B54]' 
-                  : 'border-gray-200 dark:border-[#382318] bg-[#FAF7F5] dark:bg-[#2A1810] hover:border-[#DE1B54]/40'"
-              >
-                <span class="text-2xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform">{{ s.icon }}</span>
-                <div>
-                  <div class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] group-hover:text-[#DE1B54] transition-colors">
-                    {{ localeStore.isAmharic ? (s.nameAm || s.name) : s.name }}
-                  </div>
-                  <div class="text-[11px] text-gray-500 dark:text-gray-400">{{ localeStore.isAmharic ? (s.servesAm || s.serves) : s.serves }}</div>
-                  <div class="text-[11px] text-[#DE1B54] font-black mt-0.5">{{ localeStore.isAmharic ? 'ግምት:' : 'Est:' }} {{ localeStore.isAmharic ? (s.baseEstimateAm || s.baseEstimate) : s.baseEstimate }}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Ye'Tsom (Ethiopian Fasting) Toggle -->
-          <div
-            class="p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition"
-            :class="isFasting ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40' : 'border-gray-200 dark:border-[#382318] bg-[#FAF7F5] dark:bg-[#2A1810]'"
-            @click="isFasting = !isFasting"
+          <button
+            type="button"
+            @click="goToStep(1)"
+            class="px-4 py-1.5 text-xs font-bold text-[#DE1B54] hover:bg-rose-50 dark:hover:bg-[#341822] rounded-xl transition cursor-pointer"
           >
-            <div class="flex items-center space-x-2.5">
-              <input
-                type="checkbox"
-                v-model="isFasting"
-                class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer"
+            &larr; {{ localeStore.isAmharic ? 'ንድፍ ቀይር' : 'Edit Design' }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] dark:bg-[#241710] p-4 text-center">
+              <img
+                :src="capturedSnapshotUrl || referenceImageUrl || '/mockup/custom_cake_showcase.png'"
+                alt="Design Review"
+                class="max-h-[280px] mx-auto object-contain rounded-xl"
               />
-              <div>
-                <div class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                  <span>🌿 100% Ye'Tsom Certified (የጾም)</span>
-                  <span class="text-[9px] bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 font-semibold px-2 py-0.2 rounded-full">Vegan &amp; Dairy-Free</span>
-                </div>
-                <div class="text-[10px] text-emerald-700 dark:text-emerald-300">Strictly baked without dairy, butter, honey, or eggs.</div>
+            </div>
+            <div v-if="capturedSnapshotUrl && referenceImageUrl" class="flex items-center gap-3 p-3 rounded-xl bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318]">
+              <img :src="referenceImageUrl" alt="Uploaded Reference" class="w-14 h-14 rounded-lg object-cover border border-[#E6DED3]" />
+              <div class="text-xs">
+                <div class="font-bold text-[#29231F] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'የተጫነ የማጣቀሻ ፎቶ ተያይዟል' : 'Inspiration photo attached' }}</div>
+                <div class="text-[#786B60] dark:text-[#C5B7AF]">{{ localeStore.isAmharic ? 'ጋጋሪው የ3D ንድፍዎን እና ይህን ፎቶ በጋራ ያያል' : 'Our decorator will review this alongside your 3D view' }}</div>
               </div>
             </div>
-            <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300">{{ isFasting ? 'Active ✓' : 'Add' }}</span>
           </div>
 
-          <!-- Sponge Flavor & Filling Selection -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'የስፖንጅ ጣዕም' : 'Sponge Flavor' }}
-              </label>
-              <select
-                v-model="flavor"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition cursor-pointer min-h-[42px]"
-              >
-                <option value="Belgian Dark Chocolate">{{ localeStore.isAmharic ? 'የቤልጂየም ዳርክ ቸኮሌት 🍫' : 'Belgian Dark Chocolate 🍫' }}</option>
-                <option value="Madagascar Bourbon Vanilla">{{ localeStore.isAmharic ? 'የማዳጋስካር ቦርቦን ቫኒላ 🍦' : 'Madagascar Bourbon Vanilla 🍦' }}</option>
-                <option value="Classic Red Velvet">{{ localeStore.isAmharic ? 'ክላሲክ ሬድ ቬልቬት 🍰' : 'Classic Red Velvet 🍰' }}</option>
-                <option value="Ethiopian Mocha Espresso">{{ localeStore.isAmharic ? 'የኢትዮጵያ ሞካ ኤስፕሬሶ ☕' : 'Ethiopian Mocha Espresso ☕' }}</option>
-                <option value="Fresh Strawberry Chiffon">{{ localeStore.isAmharic ? 'ትኩስ ስትሮውቤሪ ሺፎን 🍓' : 'Fresh Strawberry Chiffon 🍓' }}</option>
-                <option value="Spiced Carrot & Walnut">{{ localeStore.isAmharic ? 'ካሮት እና ዋልነት ኬክ 🥕' : 'Spiced Carrot & Walnut 🥕' }}</option>
-                <option v-if="isFasting" value="Ye'Tsom Vegan Chocolate">{{ localeStore.isAmharic ? 'የጾም ቪጋን ቸኮሌት 🌿' : 'Ye\'Tsom Vegan Chocolate 🌿' }}</option>
-                <option v-if="isFasting" value="Ye'Tsom Vegan Vanilla Citrus">{{ localeStore.isAmharic ? 'የጾም ቫኒላ ሲትረስ 🌿' : 'Ye\'Tsom Vegan Vanilla Citrus 🌿' }}</option>
-              </select>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'የኬክ ጣዕም:' : 'Cake Flavor:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ flavor }}</span>
             </div>
-
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'ክሬም እና መሙያ' : 'Filling & Frosting' }}
-              </label>
-              <select
-                v-model="filling"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition cursor-pointer min-h-[42px]"
-              >
-                <option value="Silky Chocolate Ganache">{{ localeStore.isAmharic ? 'የቸኮሌት ጋናሽ' : 'Silky Chocolate Ganache' }}</option>
-                <option value="Whipped Vanilla Buttercream">{{ localeStore.isAmharic ? 'የቫኒላ ቅቤ ክሬም' : 'Whipped Vanilla Buttercream' }}</option>
-                <option value="Wild Berry Compote & Mascarpone">{{ localeStore.isAmharic ? 'የዱር ቤሪ እና ማስካርፖን' : 'Wild Berry Compote & Mascarpone' }}</option>
-                <option value="Salted Caramel Praline">{{ localeStore.isAmharic ? 'ሶልትድ ካራሜል ፕራሊን' : 'Salted Caramel Praline' }}</option>
-                <option value="Cream Cheese Frosting">{{ localeStore.isAmharic ? 'ክሬም ቺዝ ፍሮስቲንግ' : 'Cream Cheese Frosting' }}</option>
-                <option v-if="isFasting" value="Vegan Dark Choco Whip">{{ localeStore.isAmharic ? 'የጾም ዳርክ ቸኮሌት ክሬም 🌿' : 'Vegan Dark Choco Whip 🌿' }}</option>
-                <option v-if="isFasting" value="Whipped Coconut Cream Frosting">{{ localeStore.isAmharic ? 'የኮኮናት ክሬም ፍሮስቲንግ 🌿' : 'Whipped Coconut Cream Frosting 🌿' }}</option>
-              </select>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'የክሬም አይነት:' : 'Frosting Type:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ frostingType }}</span>
+            </div>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'መጠን እና ፎቆች:' : 'Size & Tiers:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ cakeSize }}</span>
+            </div>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'የኬክ ላይ ጽሁፍ:' : 'Custom Message:' }}</span>
+              <span class="font-bold text-[#DE1B54] italic text-right min-w-0 break-words">&ldquo;{{ message || '—' }}&rdquo;</span>
+            </div>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'የጽሁፍ ቀለም:' : 'Text Color:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ textColorName }}</span>
+            </div>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'ቅርጸ ቁምፊ:' : 'Font Style:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ selectedFontStyle }}</span>
+            </div>
+            <div class="flex justify-between gap-3 py-2 border-b border-[#EFE6DA] dark:border-[#382318]">
+              <span class="text-[#786B60] shrink-0">{{ localeStore.isAmharic ? 'አዘጋጅ ቅርንጫፍ:' : 'Bakery Branch:' }}</span>
+              <span class="font-bold text-right min-w-0 break-words">{{ chosenBranchName }}</span>
             </div>
           </div>
+        </div>
 
-          <!-- Occasion & Date Needed -->
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-3">
+          <button
+            type="button"
+            @click="goToStep(1)"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#E6DED3] dark:border-[#382318] font-bold text-sm text-center cursor-pointer"
+          >
+            &larr; {{ localeStore.isAmharic ? 'ተመለስ' : 'Back to Studio' }}
+          </button>
+          <button
+            type="button"
+            @click="goToStep(3)"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#DE1B54] hover:bg-[#C51345] text-white font-bold text-sm text-center shadow-xs cursor-pointer"
+          >
+            {{ localeStore.isAmharic ? 'ቀጣይ፡ የዋጋ ጥያቄ አስገባ' : 'Continue to Request Quote' }} &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: REQUEST QUOTE (Branch, Date Needed & Account Auto-Tracking) -->
+      <div v-show="activeStep === 3" class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE6DA] dark:border-[#382318] pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.isAmharic ? 'ትዕዛዝዎን ይላኩ' : 'Confirm Branch & Event Date' }}
+            </h2>
+            <p class="text-sm text-[#786B60] dark:text-[#C5B7AF]">
+              {{ localeStore.isAmharic ? 'ክፍያ አሁን አይጠየቅም — መጀመሪያ የቅርንጫፉ ጋጋሪ ይፋዊ ዋጋ ይልክልዎታል።' : 'No payment required yet — your chosen Dessie branch will send an official quote for confirmation.' }}
+            </p>
+          </div>
+          <button
+            type="button"
+            @click="goToStep(2)"
+            class="px-4 py-1.5 text-xs font-bold text-[#DE1B54] hover:bg-rose-50 dark:hover:bg-[#341822] rounded-xl transition cursor-pointer shrink-0 self-start sm:self-auto"
+          >
+            &larr; {{ localeStore.isAmharic ? 'ንድፍ ገምግም' : 'Review Design' }}
+          </button>
+        </div>
+
+        <form @submit.prevent="handleSubmitCustomCake" class="space-y-4 max-w-xl mx-auto text-sm">
+          <!-- Logged-in Customer Auto-Tracking Summary Card -->
+          <div
+            v-if="hasSavedAccountContact && !useCustomContact"
+            class="p-4 rounded-2xl bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div class="space-y-0.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#387A54] dark:text-emerald-400">
+                <SvgIcon name="check" class="w-3.5 h-3.5" />
+                <span>{{ localeStore.isAmharic ? 'ከመለያዎ የተወሰደ መረጃ' : 'Ordering with your Kenean account' }}</span>
+              </div>
+              <div class="font-bold text-[#29231F] dark:text-[#FAF3EE]">{{ customerName }}</div>
+              <div class="text-xs text-[#786B60] dark:text-[#C5B7AF]">
+                {{ customerPhone }}<template v-if="customerEmail"> &middot; {{ customerEmail }}</template>
+              </div>
+            </div>
+            <button
+              type="button"
+              @click="useCustomContact = true"
+              class="text-xs font-bold text-[#DE1B54] hover:underline cursor-pointer self-start sm:self-center"
+            >
+              {{ localeStore.isAmharic ? 'ሌላ ስም/ስልክ ተጠቀም' : 'Use different contact' }}
+            </button>
+          </div>
+
+          <template v-else>
+            <div v-if="hasSavedAccountContact" class="flex justify-end">
+              <button
+                type="button"
+                @click="restoreAccountContact"
+                class="text-xs font-bold text-[#387A54] hover:underline cursor-pointer"
+              >
+                &larr; {{ localeStore.isAmharic ? 'የመለያዬን መረጃ መልስ' : 'Use my account contact details' }}
+              </button>
+            </div>
+
+            <div>
+              <label class="block font-bold mb-1">
+                {{ localeStore.isAmharic ? 'ሙሉ ስም' : 'Full Name' }} *
+              </label>
+              <input
+                v-model="customerName"
+                type="text"
+                required
+                placeholder="e.g. Tigist Haile"
+                class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="block font-bold mb-1">
+                {{ localeStore.isAmharic ? 'ስልክ ቁጥር (የኢትዮጵያ)' : 'Phone Number (Ethiopian)' }} *
+              </label>
+              <input
+                v-model="customerPhone"
+                type="tel"
+                required
+                placeholder="09XX XXX XXX or 07XX XXX XXX"
+                class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="block font-bold mb-1">
+                {{ localeStore.isAmharic ? 'ኢሜይል (አማራጭ)' : 'Email Address (Optional)' }}
+              </label>
+              <input
+                v-model="customerEmail"
+                type="email"
+                placeholder="you@example.com"
+                class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none"
+              />
+            </div>
+          </template>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'የበዓሉ አይነት' : 'Celebration Occasion' }}
+            <div>
+              <label class="block font-bold mb-1">
+                {{ localeStore.isAmharic ? 'የሚያዘጋጀው ቅርንጫፍ' : 'Preparing Dessie Branch' }} *
               </label>
               <select
-                v-model="occasion"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition cursor-pointer min-h-[42px]"
+                v-model="preparingBranchId"
+                required
+                class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none cursor-pointer"
               >
-                <option value="Birthday">{{ localeStore.isAmharic ? 'የልደት በዓል 🎂' : 'Birthday Celebration 🎂' }}</option>
-                <option value="Wedding">{{ localeStore.isAmharic ? 'የሰርግ ኬክ 💍' : 'Wedding Centerpiece 💍' }}</option>
-                <option value="Anniversary">{{ localeStore.isAmharic ? 'የጋብቻ/የፍቅር ዓመት 🥂' : 'Anniversary Celebration 🥂' }}</option>
-                <option value="Corporate Event">{{ localeStore.isAmharic ? 'የድርጅት ዝግጅት 🏢' : 'Corporate / Office Gala 🏢' }}</option>
-                <option value="Graduation">{{ localeStore.isAmharic ? 'የምረቃ በዓል 🎓' : 'Graduation Ceremony 🎓' }}</option>
-                <option value="Baby Shower">{{ localeStore.isAmharic ? 'የህፃን መወለድ (ቤቢ ሻወር) 🍼' : 'Baby Shower / Gender Reveal 🍼' }}</option>
-                <option value="Other">{{ localeStore.isAmharic ? 'ልዩ ክብረ በዓል 🎉' : 'Special Celebration 🎉' }}</option>
+                <option v-for="b in activeBranches" :key="b.branch_id" :value="b.branch_id">
+                  {{ localeStore.tBranch(b.branch_name) }}
+                </option>
               </select>
             </div>
 
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'የሚያስፈልግበት ቀን' : 'Event Date Needed' }}
+            <div>
+              <label class="block font-bold mb-1">
+                {{ localeStore.isAmharic ? 'የሚፈለግበት ቀን' : 'Date Needed By' }} *
               </label>
               <input
                 v-model="neededBy"
                 type="date"
                 :min="minDate"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition font-medium min-h-[42px]"
                 required
+                class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none"
               />
-              <span class="text-[10px] text-gray-400 dark:text-gray-500">{{ localeStore.isAmharic ? 'ለእጅ ጥበብ ፎቆች ቢያንስ የ48 ሰዓት ቅድመ ማስታወቂያ ያስፈልጋል።' : 'Requires min. 48 hours notice for handcrafted tiers.' }}</span>
             </div>
           </div>
 
-          <!-- Piped Inscription Message & Live Ribbon Preview -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'በኬኩ ላይ የሚጻፍ መልእክት' : 'Inscription on Cake (Piped Writing)' }}
-              </label>
-              <span class="text-[10px] text-[#DE1B54] font-semibold">{{ localeStore.isAmharic ? 'ነፃ' : 'Complimentary' }}</span>
-            </div>
-
-            <input
-              v-model="message"
-              type="text"
-              maxlength="45"
-              :placeholder="localeStore.isAmharic ? 'ለምሳሌ: መልካም ልደት ሳራ! 🎉' : 'e.g. Happy 30th Birthday Sara! 🎉'"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition min-h-[42px]"
-            />
-          </div>
-
-          <!-- Detailed Theme Instructions -->
-          <div class="space-y-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.isAmharic ? 'የዲዛይን እና የማስዋቢያ ዝርዝር' : 'Theme & Decoration Details' }}
+          <div>
+            <label class="block font-bold mb-1">
+              {{ localeStore.isAmharic ? 'ተጨማሪ ማብራሪያ (አማራጭ)' : 'Special Instructions / Notes (Optional)' }}
             </label>
             <textarea
               v-model="description"
-              rows="3"
-              :placeholder="localeStore.isAmharic ? 'የቀለም ምርጫዎን፣ የተፈጥሮ ወይም የስኳር አበባ፣ የቸኮሌት ጠብታ ወይም ሌላ የፈለጉትን እዚህ ይግለጹ...' : 'Describe color palette (e.g. blush pink & gold leaf), edible floral style, custom fondant toppers, chocolate drip...'"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl p-3 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition"
+              rows="2"
+              placeholder="Any specific decorations, dietary requests, or pickup/delivery notes..."
+              class="w-full bg-[#FAF7F3] dark:bg-[#25150E] border border-[#E6DED3] dark:border-[#382318] rounded-xl px-3.5 py-2.5 focus:border-[#DE1B54] focus:outline-none"
             ></textarea>
           </div>
+
+          <div class="pt-2">
+            <button
+              type="submit"
+              :disabled="isSubmitting"
+              class="w-full py-3.5 bg-[#DE1B54] hover:bg-[#C51345] text-white font-bold rounded-2xl shadow-sm transition disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-2"
+            >
+              <SvgIcon name="sparkles" class="w-4 h-4 text-white" />
+              <span>{{ isSubmitting ? (localeStore.isAmharic ? 'በመላክ ላይ...' : 'Submitting Request...') : (localeStore.isAmharic ? 'የዋጋ ጥያቄ አስገባ' : 'Submit for Official Quote →') }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BOTTOM ORDER SUMMARY CARD -->
+      <section class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-5 sm:p-6 shadow-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          
+          <!-- Left: Order Summary Spec List (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-5">
+            <!-- Thumbnail Image -->
+            <div class="shrink-0">
+              <img
+                :src="capturedSnapshotUrl || referenceImageUrl || '/mockup/custom_cake_sample_thumb.jpg'"
+                alt="Order Thumbnail"
+                class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3]"
+              />
+            </div>
+
+            <!-- Specs Table -->
+            <div class="space-y-1 text-xs text-[#553B2D] dark:text-stone-300 w-full">
+              <div class="flex items-center space-x-2 font-heading font-bold text-sm text-[#29231F] dark:text-[#FAF3EE] pb-1 border-b border-[#EFE6DA] dark:border-[#382318]">
+                <svg class="w-4 h-4 text-[#DE1B54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>{{ localeStore.isAmharic ? 'የትዕዛዝ ማጠቃለያ' : 'Design Summary' }}</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1 pt-1">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'የኬክ ጣዕም' : 'Cake Flavor' }}</span>
+                <span class="col-span-2 font-semibold">: {{ flavor }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'የክሬም አይነት' : 'Frosting Type' }}</span>
+                <span class="col-span-2 font-semibold">: {{ frostingType }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'መጠን እና ፎቆች' : 'Size & Tiers' }}</span>
+                <span class="col-span-2 font-semibold">: {{ cakeSize }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'የኬክ ላይ ጽሁፍ' : 'Message' }}</span>
+                <span class="col-span-2 font-semibold text-[#DE1B54] truncate">: {{ message || '—' }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'የጽሁፍ ቀለም' : 'Text Color' }}</span>
+                <span class="col-span-2 font-semibold">: {{ textColorName }}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 items-center">
+                <span class="text-[#786B60]">{{ localeStore.isAmharic ? 'ቅርንጫፍ' : 'Branch' }}</span>
+                <div class="col-span-2 flex items-center space-x-1 min-w-0">
+                  <span class="font-semibold text-xs shrink-0">:</span>
+                  <select
+                    v-model="preparingBranchId"
+                    class="w-full min-w-0 truncate bg-transparent font-semibold text-xs text-[#29231F] dark:text-[#FAF3EE] border-b border-dashed border-[#D5C9BA] focus:outline-none cursor-pointer"
+                  >
+                    <option v-for="b in activeBranches" :key="b.branch_id" :value="b.branch_id">
+                      {{ localeStore.tBranch(b.branch_name) }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Estimated Starting Price (2 cols) -->
+          <div class="lg:col-span-2 text-center lg:border-l lg:border-[#EFE6DA] dark:lg:border-[#382318] lg:pl-4 py-2">
+            <span class="text-[11px] text-[#786B60] uppercase tracking-wider block font-semibold">
+              {{ localeStore.isAmharic ? 'ግምታዊ መነሻ ዋጋ' : 'Est. Starting Price' }}
+            </span>
+            <div class="text-2xl sm:text-3xl font-bold text-[#DE1B54] font-heading pt-1">
+              ETB {{ Number(estimatedPrice).toLocaleString() }}
+            </div>
+            <span class="text-[11px] text-[#786B60] block mt-0.5">
+              {{ localeStore.isAmharic ? 'ዋጋው በቅርንጫፍ ይረጋገጣል' : 'Final quote by branch' }}
+            </span>
+          </div>
+
+          <!-- Right: Advance CTA (3 cols) -->
+          <div class="lg:col-span-3 flex flex-col items-center justify-center space-y-2">
+            <button
+              type="button"
+              @click="handleAdvanceStep"
+              :disabled="isSubmitting"
+              class="w-full py-3 px-5 rounded-2xl bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center space-x-2"
+            >
+              <span>{{ activeStep === 3 ? (localeStore.isAmharic ? 'የዋጋ ጥያቄ ላክ' : 'Submit for Quote') : (activeStep === 2 ? (localeStore.isAmharic ? 'ወደ ማረጋገጫ ቀጥል' : 'Continue to Branch & Date') : (localeStore.isAmharic ? 'ንድፍ ገምግም' : 'Review Design')) }} &rarr;</span>
+            </button>
+
+            <div class="flex items-center space-x-1.5 text-xs text-[#786B60] font-medium">
+              <SvgIcon name="check" class="w-4 h-4 text-[#387A54]" />
+              <span>{{ localeStore.isAmharic ? 'ቅድመ ክፍያ ዋጋው ሲጸድቅ ብቻ' : 'Pay only after quote approval' }}</span>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <!-- ================= RIGHT COLUMN: DESIGN INSPIRATION & QUOTE (5 cols) ================= -->
-        <div class="lg:col-span-5 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#EFE8E1] dark:border-[#382318] p-6 sm:p-8 space-y-6 shadow-2xs">
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <div class="flex items-center space-x-2">
-              <span class="w-6 h-6 rounded-full bg-[#DE1B54] text-white flex items-center justify-center text-xs font-bold">2</span>
-              <h2 class="text-base sm:text-lg font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.isAmharic ? 'የምሳሌ ፎቶዎች እና ግምታዊ ዋጋ' : 'Inspiration Photos & Quote' }}
-              </h2>
+      <!-- VALUE PROPOSITION BOTTOM STRIP -->
+      <footer class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] py-5 px-6 shadow-xs">
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#EFE6DA] dark:divide-[#382318] gap-4 md:gap-0">
+          <div class="flex items-center space-x-3.5 px-4 py-2 justify-center sm:justify-start">
+            <div class="w-10 h-10 rounded-xl bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] flex items-center justify-center border border-[#F5C6D4] dark:border-[#58263A] shrink-0">
+              <SvgIcon name="cake" class="w-5 h-5" />
             </div>
-            <span class="text-xs text-[#DE1B54] font-bold">{{ localeStore.isAmharic ? 'ደረጃ 2 ከ 2' : 'Step 2 of 2' }}</span>
-          </div>
-
-          <!-- Drag-and-drop Image Upload Dropzone -->
-          <div
-            @click="triggerUpload"
-            @dragover.prevent="isDragging = true"
-            @dragleave.prevent="isDragging = false"
-            @drop.prevent="onFileDrop"
-            class="border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all space-y-2 group"
-            :class="isDragging 
-              ? 'border-[#DE1B54] bg-rose-50/50 dark:bg-[#341822]/60 scale-99' 
-              : 'border-[#DE1B54]/40 hover:border-[#DE1B54] bg-[#FAF7F5] dark:bg-[#2A1810] hover:bg-rose-50/20 dark:hover:bg-[#341822]/40'"
-          >
-            <input ref="fileInput" type="file" multiple accept="image/*" class="hidden" @change="onFileChange" />
-            <div v-if="isUploadingImage" class="space-y-2 py-2">
-              <div class="w-8 h-8 border-3 border-[#DE1B54] border-t-transparent rounded-full animate-spin mx-auto"></div>
-              <div class="text-xs font-bold text-[#DE1B54]">{{ localeStore.isAmharic ? 'ፎቶዎችን በመጫን እና በማረጋገጥ ላይ...' : 'Uploading & validating photo(s)...' }}</div>
-            </div>
-            <template v-else>
-              <div class="w-12 h-12 rounded-full bg-rose-50 dark:bg-[#341822] text-[#DE1B54] flex items-center justify-center mx-auto text-xl shadow-2xs group-hover:scale-110 transition-transform">
-                📸
-              </div>
-              <div class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'የምሳሌ ፎቶዎችን ይስቀሉ ወይም ጎትተው ያስቀምጡ' : 'Upload Reference Photos or Drag & Drop' }}</div>
-              <div class="text-[10px] text-gray-500 dark:text-gray-400">{{ localeStore.isAmharic ? 'PNG, JPG, WebP እስከ 5MB (ከPinterest፣ Instagram ወይም ንድፍ)' : 'PNG, JPG, WebP up to 5MB (Pinterest, Instagram, or sketches)' }}</div>
-            </template>
-          </div>
-
-          <!-- Attached Photo Gallery -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-              <span>{{ localeStore.isAmharic ? 'የተያያዙ ምሳሌዎች' : 'Inspiration References' }} ({{ referenceSamples.length }}):</span>
-              <span v-if="referenceSamples.length > 0" class="text-[10px] text-gray-400 dark:text-gray-500">{{ localeStore.isAmharic ? 'በትልቁ ለማየት ይጫኑ' : 'Click photo to zoom' }}</span>
-            </div>
-            <div v-if="referenceSamples.length > 0" class="grid grid-cols-3 gap-2.5">
-              <div
-                v-for="(img, idx) in referenceSamples"
-                :key="idx"
-                class="aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-[#382318] shadow-2xs relative group cursor-pointer"
-                @click="previewImage(img)"
-              >
-                <img :src="img" alt="Reference Cake" class="w-full h-full object-cover group-hover:scale-110 transition duration-300" loading="lazy" />
-                <button
-                  type="button"
-                  @click.stop="removeReference(idx)"
-                  class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 hover:bg-[#DE1B54] text-white text-[10px] font-bold flex items-center justify-center transition opacity-0 group-hover:opacity-100"
-                  title="Remove reference"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-            <div v-else class="p-3 bg-[#FAF7F5] dark:bg-[#2A1810] rounded-xl border border-dashed border-gray-200 dark:border-[#382318] text-[11px] text-[#786B60] dark:text-[#C5B7AF] text-center">
-              {{ localeStore.isAmharic ? 'አስገዳጅ አይደለም: የምሳሌ ፎቶዎችን ይስቀሉ ወይም በዝርዝር መግለጫው ውስጥ ይጻፉ።' : 'Optional: Upload inspiration images, or describe your theme in the details field.' }}
+            <div>
+              <div class="text-sm font-bold">{{ localeStore.isAmharic ? 'በደሴ ትኩስ የተጋገረ' : 'Baked Fresh in Dessie' }}</div>
+              <div class="text-xs text-[#786B60]">{{ localeStore.isAmharic ? 'ለበዓልዎ በጥንቃቄ የተዘጋጀ' : 'Crafted to order at your branch' }}</div>
             </div>
           </div>
 
-          <!-- Real-Time Itemized Price Breakdown & 50% Deposit Estimator -->
-          <div class="p-5 bg-gradient-to-br from-rose-50/80 to-[#FAF7F5] dark:from-[#2A1810] dark:to-[#1E120B] rounded-2xl border border-rose-100 dark:border-[#382318] space-y-3 shadow-2xs">
-            <div class="flex items-center justify-between border-b border-rose-200/40 dark:border-[#382318] pb-2 text-xs">
-              <span class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'ግምታዊ የዋጋ ዝርዝር:' : 'Estimated Price Breakdown:' }}</span>
-              <span class="font-black text-[#DE1B54] text-base">{{ estimatedPriceRange }}</span>
+          <div class="flex items-center space-x-3.5 px-4 py-2 justify-center sm:justify-start">
+            <div class="w-10 h-10 rounded-xl bg-[#EEF6F1] dark:bg-[#13281C] text-[#387A54] flex items-center justify-center border border-[#C5DFCF] dark:border-[#254D34] shrink-0">
+              <SvgIcon name="file-text" class="w-5 h-5" />
             </div>
-
-            <!-- Itemized breakdown lines -->
-            <div class="space-y-1.5 text-xs text-[#6E5D53] dark:text-[#C5B7AF]">
-              <div class="flex justify-between items-center">
-                <span>{{ localeStore.isAmharic ? 'የፎቆች አሰራር' : 'Tier Construction' }} ({{ cakeSize }})</span>
-                <span class="font-medium text-[#2A1810] dark:text-[#FAF3EE]">{{ baseTierPriceText }}</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>{{ localeStore.isAmharic ? 'የጣዕም እና ክሬም ዝግጅት' : 'Flavor & Filling Handcrafting' }}</span>
-                <span class="font-medium text-[#2A1810] dark:text-[#FAF3EE]">{{ flavorPriceText }}</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>{{ localeStore.isAmharic ? 'የኬክ ላይ ጽሁፍ' : 'Custom Piped Inscription' }}</span>
-                <span class="font-bold text-[#387A54] dark:text-emerald-400">{{ localeStore.isAmharic ? 'በነፃ (0 ብር)' : 'Complimentary (ETB 0)' }}</span>
-              </div>
-              <div class="pt-2 border-t border-rose-200/40 dark:border-[#382318] flex justify-between items-center text-xs">
-                <span>{{ localeStore.isAmharic ? 'የ 50% ቅድመ ክፍያ (ግምታዊ):' : '50% Kitchen Booking Deposit (Est.):' }}</span>
-                <span class="font-black text-[#DE1B54]">{{ estimatedDepositText }}</span>
-              </div>
-            </div>
-
-            <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF] leading-snug pt-1">
-              {{ localeStore.isAmharic ? `ትክክለኛው ዋጋ በ ${chosenBranchName} ዋና ኬክ ዲኮሬተር በ 2–4 ሰዓታት ውስጥ ይሰላል። የ 50% ቅድመ ክፍያ ቀጠሮዎን ያረጋግጣል።` : `Final quotation is tailored by the head pastry decorator at ${chosenBranchName} within 2–4 hours. 50% deposit locks in your kitchen oven date.` }}
-            </p>
-          </div>
-
-          <!-- Contact Information (Autofilled for Authenticated Users) -->
-          <div class="p-4 rounded-2xl bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-100 dark:border-[#382318] space-y-3">
-            <div class="font-bold text-[#2A1810] dark:text-[#FAF3EE] text-xs flex items-center space-x-1.5">
-              <span>👤</span>
-              <span>{{ localeStore.isAmharic ? 'የመገኛ አድራሻ (ለዋጋ መረጃ)' : 'Contact Information (For Quotation Updates)' }}</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-[#2A1810] dark:text-[#FAF3EE] mb-1">{{ localeStore.isAmharic ? 'ሙሉ ስምዎ *' : 'Your Full Name *' }}</label>
-                <input
-                  v-model="customerName"
-                  type="text"
-                  required
-                  :placeholder="localeStore.isAmharic ? 'ሙሉ ስምዎን ያስገቡ' : 'Enter your full name'"
-                  class="w-full bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none min-h-[40px]"
-                />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-[#2A1810] dark:text-[#FAF3EE] mb-1">{{ localeStore.isAmharic ? 'ስልክ ቁጥር *' : 'Phone Number *' }}</label>
-                <input
-                  v-model="customerPhone"
-                  type="tel"
-                  required
-                  placeholder="+251 9XX XXX XXX"
-                  class="w-full bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none min-h-[40px]"
-                />
-              </div>
+            <div>
+              <div class="text-sm font-bold">{{ localeStore.isAmharic ? 'ግልጽ የቅርንጫፍ ዋጋ' : 'Clear Branch Quotation' }}</div>
+              <div class="text-xs text-[#786B60]">{{ localeStore.isAmharic ? 'ከስራ በፊት የተረጋገጠ ዋጋ' : 'Review & confirm before baking' }}</div>
             </div>
           </div>
 
-          <!-- Submit Request Button -->
-          <button
-            type="submit"
-            :disabled="isSubmitting || !isPreparingBranchAvailable"
-            class="w-full py-4 min-h-[48px] bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            <span>{{ isSubmitting ? (localeStore.isAmharic ? 'ጥያቄውን በመላክ ላይ...' : 'Transmitting Design Brief...') : (localeStore.isAmharic ? 'የኬክ ጥያቄውን ላክ →' : 'Submit Design Request →') }}</span>
-          </button>
+          <div class="flex items-center space-x-3.5 px-4 py-2 justify-center sm:justify-start">
+            <div class="w-10 h-10 rounded-xl bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] flex items-center justify-center border border-[#E6DED3] dark:border-[#382318] shrink-0">
+              <SvgIcon name="heart" class="w-5 h-5 text-[#DE1B54]" />
+            </div>
+            <div>
+              <div class="text-sm font-bold">{{ localeStore.isAmharic ? 'ቀላል ክፍያ' : 'Telebirr, CBE & Cash' }}</div>
+              <div class="text-xs text-[#786B60]">{{ localeStore.isAmharic ? '50% ቅድመ ክፍያ ወይም ሙሉ' : '50% deposit or full confirmation' }}</div>
+            </div>
+          </div>
         </div>
-      </form>
-    </div>
+      </footer>
+    </main>
 
-    <!-- 4. SUCCESS SUBMISSION MODAL -->
+    <!-- SUBMITTED SUCCESS MODAL -->
     <div
       v-if="submittedModal"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4 cursor-pointer"
-      @click="submittedModal = false"
+      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div
-        class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-100 dark:border-[#382318] max-w-md w-full p-6 sm:p-8 text-center space-y-4 shadow-2xl relative cursor-default"
-        @click.stop
-      >
-        <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto text-2xl font-bold shadow-xs">
-          ✓
+      <div class="bg-white dark:bg-[#1E120B] rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 border border-[#E6DED3] dark:border-[#382318] shadow-2xl text-center">
+        <div class="w-14 h-14 rounded-full bg-[#EEF6F1] text-[#387A54] flex items-center justify-center mx-auto">
+          <SvgIcon name="check" class="w-7 h-7" />
         </div>
-        <div class="space-y-1">
-          <h3 class="font-serif font-black text-2xl text-[#2A1810] dark:text-[#FAF3EE]">
-            {{ localeStore.isAmharic ? 'ጥያቄዎ ደርሶናል!' : 'Brief Received!' }}
-          </h3>
-          <p class="text-xs text-[#2A1810] dark:text-[#FAF3EE] leading-relaxed">
-            {{ localeStore.isAmharic ? `የኬክ ንድፍ ጥያቄዎ ` : 'Your custom cake brief ' }}<strong class="text-[#DE1B54]">#{{ requestNumber }}</strong>{{ localeStore.isAmharic ? ` ለ ${chosenBranchName} ዋና ኬክ አዘጋጅ ተላልፏል።` : ` has been forwarded to the head pastry decorator at ${chosenBranchName}.` }}
-          </p>
-        </div>
-        <p class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
-          {{ localeStore.isAmharic ? 'የዲዛይን ሃሳብዎን ተመልክተን በ 2–4 ሰዓታት ውስጥ ይፋዊ የዋጋ ዝርዝር በመለያዎ ውስጥ እንልካለን።' : 'We will review your design brief and post an official quotation to your account within 2–4 hours.' }}
+        <h3 class="text-xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+          {{ localeStore.isAmharic ? 'የልዩ ኬክ ጥያቄዎ ተልኳል!' : 'Custom Cake Request Sent!' }}
+        </h3>
+        <p class="text-sm text-[#786B60] dark:text-[#C5B7AF]">
+          {{ localeStore.isAmharic
+            ? `የጥያቄ ቁጥርዎ #${requestNumber} ነው።`
+            : `Your request reference is #${requestNumber}.` }}
         </p>
-        <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-          <router-link
-            to="/account?tab=custom-cakes"
-            class="w-full sm:w-auto px-6 py-3 bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
-          >
-            {{ localeStore.isAmharic ? 'በመለያዬ ውስጥ ተከታተል →' : 'Track in My Account →' }}
-          </router-link>
-          <router-link
-            to="/shop"
-            class="w-full sm:w-auto px-6 py-3 bg-gray-50 dark:bg-[#2A1810] hover:bg-gray-100 dark:hover:bg-[#341822] border border-gray-200 dark:border-[#382318] text-gray-700 dark:text-[#FAF3EE] text-xs font-bold rounded-xl transition cursor-pointer"
-          >
-            {{ localeStore.isAmharic ? 'የዛሬ ኬኮች' : "Shop Today's Bakes" }}
-          </router-link>
+        <div class="p-3.5 bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] rounded-2xl text-xs space-y-1.5 text-left">
+          <div class="font-bold text-[#29231F] dark:text-[#FAF3EE] uppercase tracking-wider text-[10px]">{{ localeStore.isAmharic ? 'ቀጣይ እርምጃዎች' : 'What Happens Next' }}</div>
+          <div>1. {{ localeStore.isAmharic ? `${chosenBranchName} ጋጋሪ ንድፍዎን ይገመግማል።` : `${chosenBranchName} baker reviews your 3D design.` }}</div>
+          <div>2. {{ localeStore.isAmharic ? 'ይፋዊ የETB ዋጋ በመለያዎ ውስጥ ይደርስዎታል።' : 'You receive the official ETB quote in Custom Cakes & Quotes.' }}</div>
+          <div>3. {{ localeStore.isAmharic ? 'በቴሌብር፣ በሲቢኢ ብር ወይም በቅርንጫፍ አረጋግጠው ስራ ይጀመራል።' : 'Confirm via Telebirr, CBE Birr, or branch counter to start baking.' }}</div>
         </div>
-      </div>
-    </div>
-
-    <!-- 5. ZOOM PREVIEW MODAL -->
-    <div
-      v-if="previewZoomImg"
-      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
-      @click="previewZoomImg = null"
-    >
-      <div class="relative max-w-xl w-full flex items-center justify-center" @click.stop>
-        <img :src="previewZoomImg" alt="Inspiration Preview" class="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl" />
-        <button
-          type="button"
-          @click="previewZoomImg = null"
-          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-black font-bold flex items-center justify-center shadow-lg cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-    </div>
-
-    <!-- 6. DECORATIVE WAVE RIBBON ABOVE FOOTER -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-rose-50 via-rose-100/60 to-rose-50 dark:from-[#25150E] dark:via-[#20110A] dark:to-[#170E0A] border-t border-rose-200/60 dark:border-[#382318] py-4 mt-8">
-      <div class="sweetbakes-container flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <div class="flex items-center space-x-1.5 font-script text-2xl text-[#DE1B54]">
-          <span class="font-bold">SweetBakes</span>
-          <span>♡</span>
-        </div>
-        <div class="font-script text-lg sm:text-xl text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-          <span class="italic">Because life is sweeter with cake!</span>
-          <span class="text-[#DE1B54] not-italic">♡</span>
+        <div class="pt-2 flex flex-col sm:flex-row items-center gap-2">
+          <router-link
+            :to="authStore.user ? '/account?tab=custom-cakes' : '/track-order'"
+            @click="submittedModal = false"
+            class="w-full sm:flex-1 py-2.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold rounded-xl transition text-center"
+          >
+            {{ authStore.user ? (localeStore.isAmharic ? 'ዋጋ እና ክፍያ ይከታተሉ' : 'Track Quote & Pay') : (localeStore.isAmharic ? 'ትዕዛዝ ይከታተሉ' : 'Track Request') }}
+          </router-link>
+          <button
+            type="button"
+            @click="submittedModal = false; activeStep = 1"
+            class="w-full sm:flex-1 py-2.5 bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] text-xs font-bold rounded-xl transition cursor-pointer"
+          >
+            {{ localeStore.isAmharic ? 'ተጨማሪ ኬክ ይንደፉ' : 'Design Another Cake' }}
+          </button>
         </div>
       </div>
     </div>
@@ -784,114 +865,180 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import * as THREE from 'three';
-import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { useBranchStore } from '../../stores/branch';
 import { useAuthStore } from '../../stores/auth';
-import { useToastStore } from '../../stores/toast';
+import { useBranchStore } from '../../stores/branch';
 import { useLocaleStore } from '../../stores/locale';
+import { useToastStore } from '../../stores/toast';
 import api from '../../api';
 
-const router = useRouter();
-const branchStore = useBranchStore();
 const authStore = useAuthStore();
-const toast = useToastStore();
+const branchStore = useBranchStore();
 const localeStore = useLocaleStore();
+const toast = useToastStore();
 
-// 3D Visualizer State
-const visualizerMode = ref('3d'); // '3d' or '2d'
+// Step State: 1 = Customize, 2 = Review, 3 = Place Order
+const activeStep = ref(1);
+
+// Mode: 3d vs 2d
+const visualizerMode = ref('3d');
 const webglSupported = ref(true);
-const threeCanvasRef = ref(null);
 const autoRotate = ref(true);
 const snapshotFlash = ref(false);
 const capturedSnapshotUrl = ref(null);
 
-// Three.js internal references
+// Three.js References & State
+const threeCanvasRef = ref(null);
 let scene = null;
 let camera = null;
 let renderer = null;
-let animationFrameId = null;
 let cakeGroup = null;
+let animationFrameId = null;
 let resizeObserver = null;
+let currentRotation = { x: 0.2, y: 0 };
 let isDraggingOrbit = false;
-let currentRotation = { x: 0.28, y: -0.45 };
 let targetZoom = 8.5;
-let currentZoom = 8.5;
 
+// Selection Options Matching Image 1
+const flavor = ref('Red Velvet');
+const frostingType = ref('Cream Cheese');
+const cakeSize = ref('Medium (8")');
+const selectedCakeColor = ref('#DE1B54');
+const message = ref('Happy Birthday!');
+const selectedTextColor = ref('#D4AF37');
+const selectedFontStyle = ref('Elegant Script');
+
+// Reference Image Upload State
+const referenceImageUrl = ref(null);
+const referenceImageFile = ref(null);
 const fileInput = ref(null);
-const isSubmitting = ref(false);
-const isUploadingImage = ref(false);
 const isDragging = ref(false);
-const submittedModal = ref(false);
-const previewZoomImg = ref(null);
-const isFasting = ref(false);
-const requestNumber = ref('CC-0840');
-const hasRestoredDraft = ref(false);
 
+// Customer & Order Submission State
+const preparingBranchId = ref(1);
 const customerName = ref(authStore.user?.full_name || '');
 const customerPhone = ref(authStore.user?.phone || '');
-
-const preparingBranchId = ref(2); // Bole Flagship default
-const cakeSize = ref('Single Tier 8"');
-const flavor = ref('Belgian Dark Chocolate');
-const filling = ref('Silky Chocolate Ganache');
-const occasion = ref('Birthday');
+const customerEmail = ref(authStore.user?.email || '');
+const useCustomContact = ref(false);
+const hasSavedAccountContact = computed(() => Boolean(authStore.user?.full_name && authStore.user?.phone));
+const activeBranches = computed(() =>
+  (branchStore.branches || []).filter((b) => (!b.status || b.status === 'Active') && b.is_shopping_enabled !== false)
+);
 const neededBy = ref(new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0]);
-const message = ref('Happy Birthday! 🎉');
-const description = ref('Warm ivory buttercream with blush rose accents, 24k edible gold leaf, and fresh berries.');
-const referenceSamples = ref([]);
+const description = ref('');
+const isSubmitting = ref(false);
+const submittedModal = ref(false);
+const requestNumber = ref('CC-0840');
 
-const DRAFT_KEY = 'sweetbakes_custom_cake_draft';
+function restoreAccountContact() {
+  useCustomContact.value = false;
+  if (authStore.user) {
+    customerName.value = authStore.user.full_name || '';
+    customerPhone.value = authStore.user.phone || '';
+    customerEmail.value = authStore.user.email || '';
+  }
+}
 
 const minDate = computed(() => {
   const d = new Date(Date.now() + 86400000 * 2);
   return d.toISOString().split('T')[0];
 });
 
-// Interactive Tier Count
-const tierCount = computed(() => {
-  if (cakeSize.value.includes('Three-Tier')) return 3;
-  if (cakeSize.value.includes('Two-Tier')) return 2;
-  return 1;
+// Flavors List with Dot Colors from Image 1
+const flavorsList = [
+  { name: 'Red Velvet', nameAm: 'ሬድ ቬልቬት', color: '#DE1B54' },
+  { name: 'Chocolate', nameAm: 'ቸኮሌት', color: '#4A2C1D' },
+  { name: 'Vanilla', nameAm: 'ቫኒላ', color: '#F5E6D3' },
+  { name: 'Strawberry', nameAm: 'እንጆሪ', color: '#F472B6' },
+];
+
+// Frosting Types from Image 1
+const frostingTypes = [
+  { name: 'Cream Cheese', nameAm: 'ክሬም ቺዝ', color: '#FFF8F2' },
+  { name: 'Buttercream', nameAm: 'ባተርክሬም', color: '#FDF0CD' },
+];
+
+// Size Pills with Tier and Price Mapping from Image 1
+const sizePills = [
+  { name: 'Small (6")', tiers: 1, price: 1800 },
+  { name: 'Medium (8")', tiers: 1, price: 3200 },
+  { name: 'Large (10")', tiers: 2, price: 4500 },
+];
+
+// 8 Cake Color Swatches from Image 1
+const cakeColorSwatches = [
+  { name: 'Rose Red Velvet', hex: '#DE1B54' },
+  { name: 'Blush Pink', hex: '#F472B6' },
+  { name: 'Mint Green', hex: '#22C55E' },
+  { name: 'Sky Blue', hex: '#2563EB' },
+  { name: 'Chocolate Brown', hex: '#4A2C1D' },
+  { name: 'Pure Vanilla', hex: '#FFFDF9' },
+  { name: 'Lavender Purple', hex: '#8B5CF6' },
+  { name: 'Royal Gold', hex: '#D4AF37' },
+];
+
+// 4 Text Color Swatches matching Reference Image 1
+const textColorSwatches = [
+  { name: 'Royal Gold', hex: '#D4AF37' },
+  { name: 'Blush Pink', hex: '#F472B6' },
+  { name: 'Dark Charcoal', hex: '#1C1917' },
+  { name: 'Amethyst Violet', hex: '#8B5CF6' },
+];
+
+// Calculated Estimated Price (Default ETB 3,200 as shown in Image 1)
+const estimatedPrice = computed(() => {
+  const selected = sizePills.find(s => s.name === cakeSize.value);
+  return selected ? selected.price : 3200;
 });
 
-// Occasion Topper Icon
-const occasionTopper = computed(() => {
-  switch (occasion.value) {
-    case 'Birthday': return '🕯️';
-    case 'Wedding': return '💍';
-    case 'Anniversary': return '🥂';
-    case 'Graduation': return '🎓';
-    case 'Baby Shower': return '🍼';
-    case 'Corporate Event': return '🏢';
-    default: return '✨';
-  }
+const textColorName = computed(() => {
+  const match = textColorSwatches.find(t => t.hex === selectedTextColor.value);
+  return match ? match.name : 'Gold';
 });
 
-// Cake Visualizer Colors based on Flavor
-const cakeColorStyle = computed(() => {
-  switch (flavor.value) {
-    case 'Belgian Dark Chocolate':
-      return { primary: '#3B2219', fillingColor: '#281710', name: 'Dark Cocoa & Ganache' };
-    case 'Madagascar Bourbon Vanilla':
-      return { primary: '#FFF8E7', fillingColor: '#E8D5B5', name: 'Warm Cream & Vanilla' };
-    case 'Classic Red Velvet':
-      return { primary: '#7C1C28', fillingColor: '#FFFDF9', name: 'Crimson Velvet & Cream' };
-    case 'Ethiopian Mocha Espresso':
-      return { primary: '#593D2A', fillingColor: '#3E291B', name: 'Espresso Latte' };
-    case 'Fresh Strawberry Chiffon':
-      return { primary: '#E8869B', fillingColor: '#F7C6D0', name: 'Strawberry Rose' };
-    case 'Spiced Carrot & Walnut':
-      return { primary: '#B86B33', fillingColor: '#FFF9ED', name: 'Carrot Amber' };
-    case 'Ye\'Tsom Vegan Chocolate':
-      return { primary: '#2D1B13', fillingColor: '#1F120D', name: 'Ye\'Tsom Pure Cacao' };
-    case 'Ye\'Tsom Vegan Vanilla Citrus':
-      return { primary: '#FAF2D3', fillingColor: '#E6D79E', name: 'Ye\'Tsom Citrus Velvet' };
-    default:
-      return { primary: '#FFF8E7', fillingColor: '#DE1B54', name: 'Signature SweetBakes' };
-  }
+const chosenBranchName = computed(() => {
+  const b = branchStore.branches.find(br => br.branch_id === preparingBranchId.value);
+  return b ? (localeStore.tBranch(b.branch_name) || b.branch_name) : 'Kenean Main Branch';
 });
+
+function selectFlavor(fl) {
+  flavor.value = fl.name;
+  if (fl.name === 'Red Velvet') selectedCakeColor.value = '#DE1B54';
+  else if (fl.name === 'Chocolate') selectedCakeColor.value = '#4A2C1D';
+  else if (fl.name === 'Vanilla') selectedCakeColor.value = '#FFFDF9';
+  else if (fl.name === 'Strawberry') selectedCakeColor.value = '#F472B6';
+}
+
+function selectSize(sz) {
+  cakeSize.value = sz.name;
+}
+
+function captureSilentSnapshot() {
+  if (visualizerMode.value === '3d' && renderer && scene && camera) {
+    try {
+      renderer.render(scene, camera);
+      capturedSnapshotUrl.value = renderer.domElement.toDataURL('image/jpeg', 0.9);
+    } catch (e) {}
+  }
+}
+
+function goToStep(step) {
+  if (activeStep.value === 1 && step > 1) {
+    captureSilentSnapshot();
+  }
+  activeStep.value = step;
+}
+
+function handleAdvanceStep() {
+  if (activeStep.value === 1) {
+    goToStep(2);
+  } else if (activeStep.value === 2) {
+    goToStep(3);
+  } else {
+    handleSubmitCustomCake();
+  }
+}
 
 // =========================================================================
 // THREE.JS 3D CAKE STUDIO ENGINE
@@ -912,70 +1059,70 @@ function initThree() {
   try {
     const canvas = threeCanvasRef.value;
     const width = canvas.parentElement?.clientWidth || canvas.clientWidth || 460;
-    const height = canvas.parentElement?.clientHeight || canvas.clientHeight || 360;
+    const height = canvas.parentElement?.clientHeight || canvas.clientHeight || 380;
 
-    // Dispose old renderer if exists
     if (renderer) {
       destroyThree();
     }
 
-    // 1. Scene
     scene = new THREE.Scene();
-
-    // 2. Camera
     camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 3.0, targetZoom);
+    camera.position.set(0, 3.2, targetZoom);
 
-    // 3. Renderer with preserveDrawingBuffer for snapshot capture
     renderer = new THREE.WebGLRenderer({
-      canvas: canvas,
+      canvas,
       antialias: true,
       alpha: true,
       preserveDrawingBuffer: true,
     });
     renderer.setSize(width, height, false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
 
-    // 4. Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0xfff5ea, 1.4);
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(6, 9, 6);
-    scene.add(keyLight);
+    const dirLight = new THREE.DirectionalLight(0xfff8ee, 1.35);
+    dirLight.position.set(5, 10, 7);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffe2d8, 0.9);
-    rimLight.position.set(-6, 4, -5);
-    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight(0xffe4e8, 0.55);
+    fillLight.position.set(-5, 4, -4);
+    scene.add(fillLight);
 
-    const accentPoint = new THREE.PointLight(0xffb3c6, 1.2, 12);
-    accentPoint.position.set(0, 6, 4);
-    scene.add(accentPoint);
-
-    // 5. Cake Root Group
     cakeGroup = new THREE.Group();
-    cakeGroup.position.set(0, -1.0, 0);
-    cakeGroup.rotation.x = currentRotation.x;
-    cakeGroup.rotation.y = currentRotation.y;
     scene.add(cakeGroup);
 
-    // 6. Build initial 3D Cake Meshes
     build3DCake();
-
-    // 7. Setup Orbit Interaction Listeners
     setupCanvasControls(canvas);
 
-    // 8. Start Animation Loop
-    startAnimationLoop();
+    // Render loop
+    const animate = () => {
+      animationFrameId = requestAnimationFrame(animate);
 
-    // 9. Resize Handling
+      if (autoRotate.value && !isDraggingOrbit && cakeGroup) {
+        currentRotation.y += 0.007;
+        cakeGroup.rotation.y = currentRotation.y;
+      }
+
+      if (camera) {
+        camera.position.z += (targetZoom - camera.position.z) * 0.1;
+        camera.lookAt(0, 1.4, 0);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    };
+    animate();
+
     if (window.ResizeObserver && canvas.parentElement) {
-      resizeObserver = new ResizeObserver(() => {
-        if (!renderer || !camera || !canvas.parentElement) return;
-        const newW = canvas.parentElement.clientWidth;
-        const newH = canvas.parentElement.clientHeight;
+      resizeObserver = new ResizeObserver((entries) => {
+        if (!entries[0]) return;
+        const newW = entries[0].contentRect.width;
+        const newH = entries[0].contentRect.height;
         if (newW > 0 && newH > 0) {
           camera.aspect = newW / newH;
           camera.updateProjectionMatrix();
@@ -987,7 +1134,7 @@ function initThree() {
 
     webglSupported.value = true;
   } catch (err) {
-    console.warn('WebGL initialization failed, falling back to 2D view', err);
+    console.warn('WebGL init fallback', err);
     webglSupported.value = false;
     visualizerMode.value = '2d';
   }
@@ -996,7 +1143,6 @@ function initThree() {
 function build3DCake() {
   if (!cakeGroup) return;
 
-  // Clear existing meshes
   while (cakeGroup.children.length > 0) {
     const obj = cakeGroup.children[0];
     if (obj.geometry) obj.geometry.dispose();
@@ -1007,41 +1153,36 @@ function build3DCake() {
     cakeGroup.remove(obj);
   }
 
-  const primaryColor = new THREE.Color(cakeColorStyle.value.primary);
-  const fillingColor = new THREE.Color(cakeColorStyle.value.fillingColor);
+  const primaryColor = new THREE.Color(selectedCakeColor.value || '#DE1B54');
+  const dripColor = new THREE.Color(0x3B2219); // chocolate drip
 
-  // Frosting Material (Silky Buttercream Sheen)
   const frostingMat = new THREE.MeshStandardMaterial({
     color: primaryColor,
-    roughness: 0.35,
+    roughness: 0.32,
     metalness: 0.04,
   });
 
-  const fillingMat = new THREE.MeshStandardMaterial({
-    color: fillingColor,
-    roughness: 0.25,
+  const dripMat = new THREE.MeshStandardMaterial({
+    color: dripColor,
+    roughness: 0.22,
     metalness: 0.08,
   });
 
-  // Silver Cake Stand / Board
+  // Cake Stand
   const standGeo = new THREE.CylinderGeometry(2.9, 3.1, 0.2, 48);
   const standMat = new THREE.MeshStandardMaterial({
-    color: 0xdedede,
-    metalness: 0.85,
-    roughness: 0.25,
+    color: 0xd4af37, // golden plate
+    metalness: 0.88,
+    roughness: 0.2,
   });
   const standMesh = new THREE.Mesh(standGeo, standMat);
   standMesh.position.y = 0.1;
   cakeGroup.add(standMesh);
 
-  // Helper: pearl border ring
+  // Pearl Ring Helper
   function addPearlRing(radius, y, count) {
     const pearlGeo = new THREE.SphereGeometry(0.075, 12, 12);
-    const pearlMat = new THREE.MeshStandardMaterial({
-      color: 0xfffaea,
-      metalness: 0.3,
-      roughness: 0.15,
-    });
+    const pearlMat = new THREE.MeshStandardMaterial({ color: 0xfffaea, roughness: 0.15 });
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
       const pearl = new THREE.Mesh(pearlGeo, pearlMat);
@@ -1050,9 +1191,9 @@ function build3DCake() {
     }
   }
 
-  const tiers = tierCount.value;
+  const tiers = cakeSize.value.includes('Large') ? 2 : 1;
 
-  // BASE TIER (Tier 1) - Always present
+  // Base Tier
   const baseH = tiers === 1 ? 1.8 : 1.35;
   const baseR = 2.2;
   const baseY = 0.2 + baseH / 2;
@@ -1061,17 +1202,28 @@ function build3DCake() {
   baseMesh.position.y = baseY;
   cakeGroup.add(baseMesh);
 
-  // Drip collar on Base tier
-  const drip1Geo = new THREE.CylinderGeometry(baseR + 0.03, baseR + 0.03, 0.15, 64);
-  const drip1 = new THREE.Mesh(drip1Geo, fillingMat);
-  drip1.position.y = baseY + baseH / 2 - 0.07;
+  // Chocolate Drip Collar on Base with Varied Drops
+  const drip1Geo = new THREE.CylinderGeometry(baseR + 0.03, baseR + 0.03, 0.16, 64);
+  const drip1 = new THREE.Mesh(drip1Geo, dripMat);
+  drip1.position.y = baseY + baseH / 2 - 0.08;
   cakeGroup.add(drip1);
+
+  // Varied vertical chocolate drips cascading down the sides
+  for (let i = 0; i < 20; i++) {
+    const angle = (i / 20) * Math.PI * 2;
+    const dripLen = 0.18 + ((i * 7) % 5) * 0.09;
+    const dripDropGeo = new THREE.CylinderGeometry(0.06, 0.02, dripLen, 8);
+    const dripDrop = new THREE.Mesh(dripDropGeo, dripMat);
+    const dripR = baseR + 0.03;
+    dripDrop.position.set(Math.cos(angle) * dripR, baseY + baseH / 2 - dripLen / 2, Math.sin(angle) * dripR);
+    cakeGroup.add(dripDrop);
+  }
 
   addPearlRing(baseR + 0.02, 0.25, 28);
 
   let currentTopY = 0.2 + baseH;
 
-  // MIDDLE TIER (Tier 2)
+  // Tier 2 if Large
   if (tiers >= 2) {
     const midH = 1.25;
     const midR = 1.55;
@@ -1082,7 +1234,7 @@ function build3DCake() {
     cakeGroup.add(midMesh);
 
     const drip2Geo = new THREE.CylinderGeometry(midR + 0.03, midR + 0.03, 0.12, 64);
-    const drip2 = new THREE.Mesh(drip2Geo, fillingMat);
+    const drip2 = new THREE.Mesh(drip2Geo, dripMat);
     drip2.position.y = midY + midH / 2 - 0.06;
     cakeGroup.add(drip2);
 
@@ -1090,86 +1242,78 @@ function build3DCake() {
     currentTopY += midH;
   }
 
-  // TOP TIER (Tier 3)
-  if (tiers >= 3) {
-    const topH = 1.15;
-    const topR = 1.0;
-    const topY = currentTopY + topH / 2;
-    const topGeo = new THREE.CylinderGeometry(topR, topR, topH, 64);
-    const topMesh = new THREE.Mesh(topGeo, frostingMat);
-    topMesh.position.y = topY;
-    cakeGroup.add(topMesh);
+  // Topper Strawberries and Berries
+  addFruitToppings(currentTopY);
 
-    const drip3Geo = new THREE.CylinderGeometry(topR + 0.03, topR + 0.03, 0.1, 64);
-    const drip3 = new THREE.Mesh(drip3Geo, fillingMat);
-    drip3.position.y = topY + topH / 2 - 0.05;
-    cakeGroup.add(drip3);
-
-    addPearlRing(topR + 0.02, currentTopY + 0.05, 14);
-    currentTopY += topH;
-  }
-
-  // OCCASION TOPPER
-  buildOccasionTopper(currentTopY);
-
-  // PIPED INSCRIPTION RIBBON / PLAQUE
+  // Inscription Plaque with User's Chosen Text, Color, and Font
   buildDedicationRibbon(baseR, baseY);
 }
 
-function buildOccasionTopper(topY) {
-  const occ = occasion.value;
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xf5b83d,
-    metalness: 0.9,
-    roughness: 0.2,
-  });
+function addFruitToppings(topY) {
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xc41230, roughness: 0.3 }); // strawberry red
+  const blueberryMat = new THREE.MeshStandardMaterial({ color: 0x223366, roughness: 0.2 });
 
-  if (occ === 'Birthday') {
-    // 3D Birthday Candle with flame
-    const candleGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.9, 16);
-    const candleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
-    const candle = new THREE.Mesh(candleGeo, candleMat);
-    candle.position.set(0, topY + 0.45, 0);
-    cakeGroup.add(candle);
-
-    // Wick
-    const wickGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.15, 8);
-    const wickMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
-    const wick = new THREE.Mesh(wickGeo, wickMat);
-    wick.position.set(0, topY + 0.95, 0);
-    cakeGroup.add(wick);
-
-    // Flame
-    const flameGeo = new THREE.ConeGeometry(0.12, 0.35, 16);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9900 });
-    const flame = new THREE.Mesh(flameGeo, flameMat);
-    flame.position.set(0, topY + 1.15, 0);
-    cakeGroup.add(flame);
-  } else if (occ === 'Wedding') {
-    // Interlocking Golden Rings
-    const ringGeo = new THREE.TorusGeometry(0.35, 0.06, 16, 32);
-    const ring1 = new THREE.Mesh(ringGeo, goldMat);
-    ring1.position.set(-0.2, topY + 0.45, 0);
-    ring1.rotation.y = 0.4;
-    const ring2 = new THREE.Mesh(ringGeo, goldMat);
-    ring2.position.set(0.2, topY + 0.45, 0);
-    ring2.rotation.y = -0.4;
-    cakeGroup.add(ring1);
-    cakeGroup.add(ring2);
-  } else {
-    // Golden Celebration Star / Disc Emblem
-    const discGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.08, 32);
-    const disc = new THREE.Mesh(discGeo, goldMat);
-    disc.position.set(0, topY + 0.4, 0);
-    disc.rotation.x = Math.PI / 2;
-    cakeGroup.add(disc);
-
-    // Golden sphere crown
-    const starGeo = new THREE.SphereGeometry(0.2, 16, 16);
-    const star = new THREE.Mesh(starGeo, goldMat);
-    star.position.set(0, topY + 0.8, 0);
-    cakeGroup.add(star);
+  // 5 Strawberries on top
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2;
+    const r = 0.9;
+    const berryGeo = new THREE.ConeGeometry(0.24, 0.45, 12);
+    const berry = new THREE.Mesh(berryGeo, berryMat);
+    berry.position.set(Math.cos(angle) * r, topY + 0.22, Math.sin(angle) * r);
+    berry.rotation.z = (Math.random() - 0.5) * 0.3;
+    cakeGroup.add(berry);
   }
+
+  // Blueberries
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + 0.3;
+    const r = 1.4;
+    const bGeo = new THREE.SphereGeometry(0.12, 10, 10);
+    const bMesh = new THREE.Mesh(bGeo, blueberryMat);
+    bMesh.position.set(Math.cos(angle) * r, topY + 0.1, Math.sin(angle) * r);
+    cakeGroup.add(bMesh);
+  }
+
+  // White Daisy Flowers with Gold Centers (from Reference Image)
+  const petalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const centerMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 });
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + 0.8;
+    const r = 1.15;
+    const petalGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.03, 16);
+    const flower = new THREE.Mesh(petalGeo, petalMat);
+    flower.position.set(Math.cos(angle) * r, topY + 0.05, Math.sin(angle) * r);
+    cakeGroup.add(flower);
+
+    const cGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
+    const center = new THREE.Mesh(cGeo, centerMat);
+    center.position.set(Math.cos(angle) * r, topY + 0.06, Math.sin(angle) * r);
+    cakeGroup.add(center);
+  }
+
+  // Chocolate Wafer Rolls / Sticks (from Reference Image)
+  const waferMat = new THREE.MeshStandardMaterial({ color: 0x3d2314, roughness: 0.4 });
+  for (let i = 0; i < 2; i++) {
+    const waferGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.9, 12);
+    const wafer = new THREE.Mesh(waferGeo, waferMat);
+    wafer.position.set(-0.35 + i * 0.25, topY + 0.38, -0.4);
+    wafer.rotation.z = 0.5 - i * 0.3;
+    wafer.rotation.x = -0.3;
+    cakeGroup.add(wafer);
+  }
+
+  // Acrylic Gold Cake Topper ("Happy Birthday")
+  const topperMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.2 });
+  const topperStemGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8);
+  const topperStem = new THREE.Mesh(topperStemGeo, topperMat);
+  topperStem.position.set(0, topY + 0.45, 0);
+  cakeGroup.add(topperStem);
+
+  const topperArcGeo = new THREE.TorusGeometry(0.55, 0.04, 8, 32, Math.PI);
+  const topperArc = new THREE.Mesh(topperArcGeo, topperMat);
+  topperArc.position.set(0, topY + 0.85, 0);
+  topperArc.rotation.z = Math.PI;
+  cakeGroup.add(topperArc);
 }
 
 function buildDedicationRibbon(baseR, baseY) {
@@ -1190,14 +1334,23 @@ function buildDedicationRibbon(baseR, baseY) {
   }
   ctx.fill();
 
-  // Border
+  // Border matching user's selected text color
   ctx.lineWidth = 5;
-  ctx.strokeStyle = '#DE1B54';
+  ctx.strokeStyle = selectedTextColor.value || '#D4AF37';
   ctx.stroke();
 
-  // Text
-  ctx.fillStyle = '#DE1B54';
-  ctx.font = 'bold 26px "Playfair Display", Georgia, serif';
+  // Typography font mapping
+  let fontFam = '"Playfair Display", Georgia, serif';
+  if (selectedFontStyle.value === 'Elegant Script') {
+    fontFam = '"Dancing Script", "Brush Script MT", cursive';
+  } else if (selectedFontStyle.value === 'Bold Modern') {
+    fontFam = '"Montserrat", "Inter", sans-serif';
+  } else if (selectedFontStyle.value === 'Playful Cursive') {
+    fontFam = '"Pacifico", "Comic Sans MS", cursive';
+  }
+
+  ctx.fillStyle = selectedTextColor.value || '#D4AF37';
+  ctx.font = `bold 28px ${fontFam}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -1214,7 +1367,6 @@ function buildDedicationRibbon(baseR, baseY) {
   });
 
   const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
-  // Position slightly in front of base tier facing the default camera angle
   plaqueMesh.position.set(0, baseY, baseR + 0.05);
   cakeGroup.add(plaqueMesh);
 }
@@ -1223,7 +1375,6 @@ function setupCanvasControls(canvas) {
   let isDown = false;
   let startX = 0;
   let startY = 0;
-  let lastTouchDist = 0;
 
   function onPointerDown(clientX, clientY) {
     isDown = true;
@@ -1254,115 +1405,68 @@ function setupCanvasControls(canvas) {
   window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
   window.addEventListener('mouseup', onPointerUp);
 
-  // Touch
   canvas.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-    } else if (e.touches.length === 2) {
-      lastTouchDist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-    }
+    if (e.touches.length === 1) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-
-  canvas.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1) {
-      onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-    } else if (e.touches.length === 2) {
-      const dist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      const diff = lastTouchDist - dist;
-      lastTouchDist = dist;
-      targetZoom = Math.max(5.5, Math.min(13.0, targetZoom + diff * 0.02));
-    }
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length === 1) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
+  window.addEventListener('touchend', onPointerUp);
 
-  canvas.addEventListener('touchend', onPointerUp, { passive: true });
-
-  // Scroll to zoom
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     targetZoom = Math.max(5.5, Math.min(13.0, targetZoom + e.deltaY * 0.005));
   }, { passive: false });
 }
 
-function startAnimationLoop() {
-  function animate() {
-    animationFrameId = requestAnimationFrame(animate);
-
-    if (autoRotate.value && cakeGroup && !isDraggingOrbit) {
-      currentRotation.y += 0.004;
-      cakeGroup.rotation.y = currentRotation.y;
-    }
-
-    // Smooth camera zoom damping
-    if (camera) {
-      currentZoom += (targetZoom - currentZoom) * 0.1;
-      camera.position.z = currentZoom;
-      camera.lookAt(0, 1.2, 0);
-    }
-
-    if (renderer && scene && camera) {
-      renderer.render(scene, camera);
-    }
+function resetCameraView() {
+  targetZoom = 8.5;
+  currentRotation = { x: 0.2, y: 0 };
+  if (cakeGroup) {
+    cakeGroup.rotation.set(0.2, 0, 0);
   }
-  animate();
 }
 
-function resetCameraView() {
-  currentRotation = { x: 0.28, y: -0.45 };
-  targetZoom = 8.5;
-  if (cakeGroup) {
-    cakeGroup.rotation.x = currentRotation.x;
-    cakeGroup.rotation.y = currentRotation.y;
-  }
+function cycleZoom() {
+  if (targetZoom < 7.0) targetZoom = 8.5;
+  else if (targetZoom < 9.5) targetZoom = 11.0;
+  else targetZoom = 6.0;
 }
 
 function take3DSnapshot() {
-  if (!renderer || !scene || !camera) return;
-
-  // Render high quality frame
-  renderer.render(scene, camera);
-  const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.92);
-  capturedSnapshotUrl.value = dataUrl;
-
-  // Add to inspiration gallery if not already present
-  if (!referenceSamples.value.includes(dataUrl)) {
-    referenceSamples.value.unshift(dataUrl);
-  }
-
   snapshotFlash.value = true;
-  setTimeout(() => {
-    snapshotFlash.value = false;
-  }, 300);
+  setTimeout(() => { snapshotFlash.value = false; }, 300);
 
-  toast.success('3D Snapshot captured and attached to order brief! 📸');
+  if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+    const snap = renderer.domElement.toDataURL('image/jpeg', 0.95);
+    capturedSnapshotUrl.value = snap;
+    toast.success('3D Snapshot captured and attached to your design!');
+  }
+}
+
+function toggleFullscreen() {
+  const el = threeCanvasRef.value?.parentElement;
+  if (!el) return;
+  if (!document.fullscreenElement) {
+    el.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
 }
 
 function destroyThree() {
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
-  }
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-    resizeObserver = null;
-  }
-  if (renderer) {
-    renderer.dispose();
-    renderer = null;
-  }
+  if (animationFrameId) cancelAnimationFrame(animationFrameId);
+  if (resizeObserver) resizeObserver.disconnect();
+  if (renderer) renderer.dispose();
   scene = null;
   camera = null;
   cakeGroup = null;
 }
 
-// Watchers to update 3D model whenever user changes flavors, size, message, occasion
+// Watchers for real-time 3D cake updates
 watch(
-  [cakeSize, flavor, filling, isFasting, occasion, message],
+  [flavor, cakeSize, frostingType, selectedCakeColor, message, selectedTextColor, selectedFontStyle],
   () => {
     if (visualizerMode.value === '3d' && cakeGroup) {
       build3DCake();
@@ -1371,200 +1475,128 @@ watch(
   { deep: true }
 );
 
-onUnmounted(() => {
-  destroyThree();
-});
-
-const sizeOptions = [
-  { name: 'Single Tier 6"', nameAm: 'ባለ 1 ፎቅ 6 ኢንች', serves: 'Serves 6–8 guests', servesAm: 'ከ 6–8 እንግዶች', icon: '🎂', baseEstimate: 'ETB 1,200 – 1,800', baseEstimateAm: '1,200 – 1,800 ብር', basePrice: 1200 },
-  { name: 'Single Tier 8"', nameAm: 'ባለ 1 ፎቅ 8 ኢንች', serves: 'Serves 12–16 guests', servesAm: 'ከ 12–16 እንግዶች', icon: '🎂', baseEstimate: 'ETB 1,800 – 2,600', baseEstimateAm: '1,800 – 2,600 ብር', basePrice: 1800 },
-  { name: 'Two-Tier Celebration (8" + 6")', nameAm: 'ባለ 2 ፎቅ ክብረ በዓል (8" + 6")', serves: 'Serves 24–30 guests', servesAm: 'ከ 24–30 እንግዶች', icon: '🍰', baseEstimate: 'ETB 3,200 – 4,800', baseEstimateAm: '3,200 – 4,800 ብር', basePrice: 3200 },
-  { name: 'Grand Three-Tier Gala (10" + 8" + 6")', nameAm: 'ባለ 3 ፎቅ ጋላ (10" + 8" + 6")', serves: 'Serves 45–60 guests', servesAm: 'ከ 45–60 እንግዶች', icon: '👑', baseEstimate: 'ETB 6,000 – 9,500', baseEstimateAm: '6,000 – 9,500 ብር', basePrice: 6000 },
-];
-
-const inspirationPresets = [
-  {
-    name: 'Blush Floral Birthday',
-    nameAm: 'የአበባ ንድፍ ልደት',
-    icon: '🌸',
-    occasion: 'Birthday',
-    flavor: 'Madagascar Bourbon Vanilla',
-    filling: 'Wild Berry Compote & Mascarpone',
-    description: 'Blush pink and ivory palette with fresh spray roses, edible pearls, and gold drip.',
-  },
-  {
-    name: 'Luxury Wedding Tier',
-    nameAm: 'የቅንጦት ሰርግ ፎቅ',
-    icon: '💍',
-    occasion: 'Wedding',
-    size: 'Two-Tier Celebration (8" + 6")',
-    flavor: 'Belgian Dark Chocolate',
-    filling: 'Silky Chocolate Ganache',
-    description: 'Minimalist smooth ivory fondant, hand-painted gold leaf veins, and white sugar peonies.',
-  },
-  {
-    name: 'Graduation Centerpiece',
-    nameAm: 'የምረቃ ድምቀት ኬክ',
-    icon: '🎓',
-    occasion: 'Graduation',
-    flavor: 'Classic Red Velvet',
-    filling: 'Cream Cheese Frosting',
-    description: 'Black and gold celebration theme with custom acrylic graduate silhouette topper.',
-  },
-  {
-    name: 'Choco Decadence Drip',
-    nameAm: 'የቸኮሌት ድሪፕ ኬክ',
-    icon: '🍫',
-    occasion: 'Birthday',
-    flavor: 'Belgian Dark Chocolate',
-    filling: 'Salted Caramel Praline',
-    description: 'Triple Belgian chocolate ganache drip with macarons, chocolate curls, and fresh raspberries.',
-  },
-];
-
-const estimatedPriceRange = computed(() => {
-  const opt = sizeOptions.find((o) => o.name === cakeSize.value);
-  if (!opt) return localeStore.isAmharic ? '1,800 – 2,600 ብር' : 'ETB 1,800 – 2,600';
-  return localeStore.isAmharic ? opt.baseEstimateAm : opt.baseEstimate;
-});
-
-const baseTierPriceText = computed(() => {
-  const opt = sizeOptions.find((o) => o.name === cakeSize.value);
-  const p = opt ? opt.basePrice : 1800;
-  return localeStore.formatPrice(p);
-});
-
-const flavorPriceText = computed(() => {
-  return localeStore.isAmharic ? 'በግምቱ ውስጥ የተካተተ' : 'Included in estimate';
-});
-
-const estimatedDepositText = computed(() => {
-  const opt = sizeOptions.find((o) => o.name === cakeSize.value);
-  if (!opt) return localeStore.isAmharic ? '900 – 1,300 ብር' : 'ETB 900 – 1,300';
-  const minDeposit = Math.round(opt.basePrice * 0.5);
-  const maxDeposit = Math.round((parseInt(opt.baseEstimate.split('–')[1].replace(/[^0-9]/g, '')) || opt.basePrice * 1.5) * 0.5);
-  return `${localeStore.formatPrice(minDeposit)} – ${localeStore.formatPrice(maxDeposit)}`;
-});
-
-const chosenBranchName = computed(() => {
-  const b = branchStore.branches.find((br) => br.branch_id === preparingBranchId.value);
-  const raw = b ? b.branch_name : 'Bole Flagship & Espresso';
-  return localeStore.tBranch(raw);
-});
-
-const isPreparingBranchAvailable = computed(() => {
-  return branchStore.isBranchShoppingEnabled(preparingBranchId.value);
-});
-
-// Draft Persistence (Zero Data Loss on Refresh)
-function saveDraftToStorage() {
-  try {
-    const draft = {
-      preparingBranchId: preparingBranchId.value,
-      cakeSize: cakeSize.value,
-      flavor: flavor.value,
-      filling: filling.value,
-      isFasting: isFasting.value,
-      occasion: occasion.value,
-      neededBy: neededBy.value,
-      message: message.value,
-      description: description.value,
-      customerName: customerName.value,
-      customerPhone: customerPhone.value,
-      referenceSamples: referenceSamples.value,
-    };
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  } catch (e) {
-    console.warn('Could not save custom cake draft', e);
-  }
+// File upload handlers
+function triggerUpload() {
+  fileInput.value?.click();
 }
 
-function restoreDraftFromStorage() {
+function onFileSelected(e) {
+  const file = e.target.files?.[0];
+  if (file) handleFile(file);
+}
+
+function onFileDrop(e) {
+  isDragging.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (file) handleFile(file);
+}
+
+async function handleFile(file) {
+  if (!file.type.startsWith('image/')) {
+    toast.error('Please upload a valid image file (JPG, PNG, WEBP).');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toast.error('File exceeds 5MB limit.');
+    return;
+  }
+
+  referenceImageFile.value = file;
+  referenceImageUrl.value = URL.createObjectURL(file);
+
+  // Upload to server
+  const formData = new FormData();
+  formData.append('image', file);
   try {
-    const stored = localStorage.getItem(DRAFT_KEY);
-    if (!stored) return false;
-    const draft = JSON.parse(stored);
-    if (draft && typeof draft === 'object') {
-      if (draft.preparingBranchId) preparingBranchId.value = draft.preparingBranchId;
-      if (draft.cakeSize) cakeSize.value = draft.cakeSize;
-      if (draft.flavor) flavor.value = draft.flavor;
-      if (draft.filling) filling.value = draft.filling;
-      if (draft.isFasting !== undefined) isFasting.value = draft.isFasting;
-      if (draft.occasion) occasion.value = draft.occasion;
-      if (draft.neededBy) neededBy.value = draft.neededBy;
-      if (draft.message !== undefined) message.value = draft.message;
-      if (draft.description !== undefined) description.value = draft.description;
-      if (authStore.user?.full_name) {
-        customerName.value = authStore.user.full_name;
-      } else if (draft.customerName) {
-        customerName.value = draft.customerName;
-      }
-      if (authStore.user?.phone) {
-        customerPhone.value = authStore.user.phone;
-      } else if (draft.customerPhone) {
-        customerPhone.value = draft.customerPhone;
-      }
-      if (Array.isArray(draft.referenceSamples) && draft.referenceSamples.length > 0) {
-        referenceSamples.value = draft.referenceSamples;
-      }
-      return true;
+    const res = await api.post('/custom-cakes/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    if (res.data?.image_url) {
+      referenceImageUrl.value = res.data.image_url;
+      toast.success('Reference design uploaded!');
     }
-  } catch (e) {
-    console.warn('Could not restore custom cake draft', e);
+  } catch (err) {
+    // Keep local preview if upload fails
+    toast.info('Local preview saved.');
   }
-  return false;
 }
 
-function clearSavedDraft() {
-  localStorage.removeItem(DRAFT_KEY);
-  hasRestoredDraft.value = false;
-  cakeSize.value = 'Single Tier 8"';
-  flavor.value = 'Belgian Dark Chocolate';
-  filling.value = 'Silky Chocolate Ganache';
-  occasion.value = 'Birthday';
-  isFasting.value = false;
-  message.value = 'Happy Birthday! 🎉';
-  description.value = 'Warm ivory buttercream with blush rose accents, 24k edible gold leaf, and fresh berries.';
-  referenceSamples.value = [];
-  if (authStore.user) {
-    customerName.value = authStore.user.full_name || '';
-    customerPhone.value = authStore.user.phone || '';
-  }
-  toast.info('Custom cake draft cleared.');
+function removeReferenceImage() {
+  referenceImageUrl.value = null;
+  referenceImageFile.value = null;
+  if (fileInput.value) fileInput.value.value = '';
 }
 
-watch(
-  [preparingBranchId, cakeSize, flavor, filling, isFasting, occasion, neededBy, message, description, customerName, customerPhone, referenceSamples],
-  () => {
-    saveDraftToStorage();
-  },
-  { deep: true }
-);
-
-watch(() => branchStore.selectedBranchId, (newId) => {
-  if (newId && !hasRestoredDraft.value) {
-    preparingBranchId.value = newId;
+// Submit Order
+async function handleSubmitCustomCake() {
+  if (!customerName.value.trim()) {
+    toast.error('Please enter your full name.');
+    activeStep.value = 3;
+    return;
   }
-});
+  const cleanPhone = (customerPhone.value || '').trim().replace(/[\s\-]/g, '');
+  const ethiopianPhoneRegex = /^(?:\+251|0)?[97]\d{8}$/;
+  if (!cleanPhone || !ethiopianPhoneRegex.test(cleanPhone)) {
+    toast.error('Please enter a valid Ethiopian phone number (e.g. 09XX XXX XXX or 07XX XXX XXX).');
+    activeStep.value = 3;
+    return;
+  }
+
+  isSubmitting.value = true;
+  try {
+    const payload = {
+      branch_id: preparingBranchId.value,
+      customer_name: customerName.value.trim(),
+      customer_phone: cleanPhone,
+      customer_email: customerEmail.value ? customerEmail.value.trim() : null,
+      cake_size: cakeSize.value,
+      flavor: `${flavor.value} with ${frostingType.value}`,
+      needed_by: neededBy.value,
+      design: `${flavor.value} Custom Cake. Font: ${selectedFontStyle.value}. Color: ${selectedCakeColor.value}. ${description.value || ''}`,
+      design_config: {
+        cakeFlavor: flavor.value,
+        frostingType: frostingType.value,
+        cakeSize: cakeSize.value,
+        cakeColor: selectedCakeColor.value,
+        message: message.value,
+        textColor: selectedTextColor.value,
+        fontStyle: selectedFontStyle.value,
+        estimatedPrice: estimatedPrice.value,
+      },
+      snapshot_url: capturedSnapshotUrl.value || null,
+      message: message.value,
+      image_urls: referenceImageUrl.value ? [referenceImageUrl.value] : [],
+    };
+
+    const res = await api.post('/custom-cakes', payload);
+    requestNumber.value = res.data?.request_number || res.data?.cake_request?.request_number || 'CC-0840';
+    submittedModal.value = true;
+    toast.success(localeStore.isAmharic ? 'የልዩ ኬክ ጥያቄዎ በተሳካ ሁኔታ ተልኳል!' : 'Custom cake request submitted for branch quote!');
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Failed to submit order. Please check all fields.');
+  } finally {
+    isSubmitting.value = false;
+  }
+}
 
 onMounted(async () => {
   if (branchStore.branches.length === 0) {
     await branchStore.fetchBranches();
   }
-
-  const restored = restoreDraftFromStorage();
-  hasRestoredDraft.value = restored;
+  const active = activeBranches.value;
+  if (branchStore.selectedBranchId && branchStore.selectedBranchId !== 'all') {
+    const picked = active.find((b) => Number(b.branch_id) === Number(branchStore.selectedBranchId));
+    preparingBranchId.value = picked ? Number(picked.branch_id) : (active[0]?.branch_id || 1);
+  } else if (active.length > 0) {
+    preparingBranchId.value = Number(active[0].branch_id);
+  }
 
   if (authStore.user) {
     if (authStore.user.full_name) customerName.value = authStore.user.full_name;
     if (authStore.user.phone) customerPhone.value = authStore.user.phone;
+    if (authStore.user.email) customerEmail.value = authStore.user.email;
   }
 
-  if (!restored && branchStore.selectedBranchId) {
-    preparingBranchId.value = branchStore.selectedBranchId;
-  }
-
-  // Initialize Three.js interactive 3D studio
   if (visualizerMode.value === '3d') {
     nextTick(() => {
       initThree();
@@ -1572,151 +1604,7 @@ onMounted(async () => {
   }
 });
 
-function applyPreset(preset) {
-  occasion.value = preset.occasion;
-  if (preset.size) cakeSize.value = preset.size;
-  flavor.value = preset.flavor;
-  filling.value = preset.filling;
-  description.value = preset.description;
-  toast.success(`Applied "${preset.name}" inspiration!`);
-}
-
-function triggerUpload() {
-  fileInput.value?.click();
-}
-
-async function onFileDrop(e) {
-  isDragging.value = false;
-  const files = e.dataTransfer?.files;
-  if (files && files.length > 0) {
-    await processFiles(files);
-  }
-}
-
-async function onFileChange(e) {
-  const files = e.target.files;
-  if (files && files.length > 0) {
-    await processFiles(files);
-  }
-  if (fileInput.value) {
-    fileInput.value.value = '';
-  }
-}
-
-async function processFiles(files) {
-  isUploadingImage.value = true;
-  let successCount = 0;
-
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    if (!file.type.startsWith('image/')) {
-      toast.error(`"${file.name}" is not an image file.`);
-      continue;
-    }
-
-    const formData = new FormData();
-    formData.append('image', file);
-
-    try {
-      const res = await api.post('/custom-cakes/upload-image', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      if (res.data?.image_url) {
-        referenceSamples.value.unshift(res.data.image_url);
-        successCount++;
-      }
-    } catch (err) {
-      console.error('Failed to upload image', err);
-      toast.error(err.response?.data?.message || `Failed to upload "${file.name}". Ensure it is a valid image under 5MB.`);
-    }
-  }
-
-  isUploadingImage.value = false;
-  if (successCount > 0) {
-    toast.success(`Successfully uploaded ${successCount} design photo(s) to bakery!`);
-  }
-}
-
-function removeReference(idx) {
-  referenceSamples.value.splice(idx, 1);
-  toast.info('Removed photo.');
-}
-
-function previewImage(img) {
-  previewZoomImg.value = img;
-}
-
-async function handleSubmitCustomCake() {
-  if (!isPreparingBranchAvailable.value) {
-    toast.error(localeStore.isAmharic 
-      ? 'ይቅርታ፣ ይህ ቅርንጫፍ በአሁኑ ጊዜ ለትዕዛዝ ዝግ ነው።' 
-      : 'Sorry, this branch is currently unavailable for shopping.');
-    return;
-  }
-
-  if (!authStore.isAuthenticated) {
-    toast.info(localeStore.isAmharic 
-      ? 'የብጁ ኬክ ጥያቄዎን ለማስገባት እባክዎ ይግቡ ወይም ይመዝገቡ።' 
-      : 'Please sign in or create an account to submit your custom cake order.');
-    router.push({ path: '/login', query: { redirect: '/custom-cake' } });
-    return;
-  }
-
-  isSubmitting.value = true;
-  try {
-    // Automatic snapshot capture if in 3D mode and none captured yet
-    if (visualizerMode.value === '3d' && webglSupported.value && renderer && scene && camera) {
-      if (!capturedSnapshotUrl.value) {
-        renderer.render(scene, camera);
-        capturedSnapshotUrl.value = renderer.domElement.toDataURL('image/jpeg', 0.92);
-        if (!referenceSamples.value.includes(capturedSnapshotUrl.value)) {
-          referenceSamples.value.unshift(capturedSnapshotUrl.value);
-        }
-      }
-    }
-
-    const payload = {
-      branch_id: preparingBranchId.value,
-      customer_name: customerName.value ? customerName.value.trim() : '',
-      customer_phone: customerPhone.value ? customerPhone.value.trim() : '',
-      cake_size: cakeSize.value,
-      flavor: `${flavor.value} with ${filling.value}${isFasting.value ? ' (100% Ye\'Tsom Fasting Certified)' : ''}`,
-      needed_by: neededBy.value,
-      design: `${occasion.value} cake. ${description.value}`,
-      design_config: {
-        mode: visualizerMode.value,
-        tierCount: tierCount.value,
-        cakeSize: cakeSize.value,
-        flavor: flavor.value,
-        filling: filling.value,
-        occasion: occasion.value,
-        isFasting: isFasting.value,
-        message: message.value,
-        primaryColor: cakeColorStyle.value.primary,
-        fillingColor: cakeColorStyle.value.fillingColor,
-        description: description.value,
-      },
-      snapshot_url: capturedSnapshotUrl.value || null,
-      message: message.value,
-      image_urls: referenceSamples.value,
-    };
-
-    const res = await api.post('/custom-cakes', payload);
-    requestNumber.value = res.data?.request_number || res.data?.cake_request?.request_number || 'CC-0840';
-
-    // Clear Draft from storage upon successful submission
-    localStorage.removeItem(DRAFT_KEY);
-
-    submittedModal.value = true;
-    toast.success('Custom cake brief forwarded to head baker!');
-  } catch (err) {
-    console.error('Failed submitting custom cake', err);
-    toast.error(err.response?.data?.message || 'Failed to submit custom cake brief. Please check all required fields.');
-  } finally {
-    isSubmitting.value = false;
-  }
-}
+onUnmounted(() => {
+  destroyThree();
+});
 </script>

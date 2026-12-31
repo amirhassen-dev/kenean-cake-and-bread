@@ -4,7 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFE8DE] pb-5">
       <div>
         <div class="flex items-center space-x-2.5">
-          <span class="text-2xl">📋</span>
+          <SvgIcon name="clipboard-list" class="w-6 h-6 text-[#DE1B54]" />
           <h1 class="font-serif text-2xl sm:text-3xl font-black text-[#2B1810]">
             Branch Order Reports &amp; Verification
           </h1>
@@ -19,40 +19,31 @@
         <button
           @click="activeTab = 'verify'"
           class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
-          :class="activeTab === 'verify' ? 'bg-[#3D251E] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
+          :class="activeTab === 'verify' ? 'bg-[#DE1B54] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
         >
-          🔍 Verify Seller Reports
-          <span v-if="pendingCount > 0" class="ml-1 px-1.5 py-0.5 bg-amber-500 text-white rounded-full text-[10px]">
+          <span class="inline-flex items-center gap-1"><SvgIcon name="search" class="w-3.5 h-3.5" /><span>Verify Seller Reports</span></span>
+          <span v-if="pendingCount > 0" class="ml-1 px-1.5 py-0.5 bg-white text-[#DE1B54] font-bold rounded-full text-[10px]">
             {{ pendingCount }}
           </span>
         </button>
         <button
           @click="activeTab = 'consolidate'"
           class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
-          :class="activeTab === 'consolidate' ? 'bg-[#3D251E] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
+          :class="activeTab === 'consolidate' ? 'bg-[#DE1B54] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
         >
-          📑 Finalize Branch Report
+          <span class="inline-flex items-center gap-1"><SvgIcon name="file-text" class="w-3.5 h-3.5" /><span>Finalize Branch Report</span></span>
         </button>
         <button
           @click="activeTab = 'submissions'"
           class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
           :class="activeTab === 'submissions' ? 'bg-[#3D251E] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
         >
-          🏛️ Branch Sales Reports ({{ branchSubmissions.length }})
+          <span class="inline-flex items-center gap-1"><SvgIcon name="landmark" class="w-3.5 h-3.5" /><span>Branch Sales Reports</span></span> ({{ branchSubmissions.length }})
         </button>
       </div>
     </div>
 
-    <!-- Scoped Branch Notice -->
-    <div class="p-3.5 bg-[#FAF7F2] border border-[#E5DCD0] rounded-2xl flex items-center justify-between text-xs text-[#6B5A4E] shadow-2xs">
-      <div class="flex items-center space-x-2">
-        <span class="text-base">🔒</span>
-        <span>Branch: <strong>{{ branchName }}</strong>. You only receive reports submitted by sellers in your assigned branch.</span>
-      </div>
-      <span class="text-[11px] font-bold px-2.5 py-0.5 bg-[#57392C] text-white rounded-full">
-        Branch Manager Level
-      </span>
-    </div>
+    <!-- Seller Reports Review Queue -->
 
     <!-- ================================================================= -->
     <!-- TAB 1: VERIFY SELLER REPORTS                                      -->
@@ -77,7 +68,7 @@
           @click="fetchSellerReports"
           class="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer"
         >
-          🔄 Refresh
+          <span class="inline-flex items-center gap-1"><SvgIcon name="refresh-cw" class="w-3.5 h-3.5" /><span>Refresh</span></span>
         </button>
       </div>
 
@@ -104,7 +95,7 @@
                   No seller reports found matching this criteria.
                 </td>
               </tr>
-              <tr v-for="rep in sellerReports" :key="rep.id" class="hover:bg-[#FAF7F2]/60 transition">
+              <tr v-for="rep in paginatedSellerReports" :key="rep.id" class="hover:bg-[#FAF7F2]/60 transition">
                 <td class="py-3 px-3 font-mono font-bold text-[#3D251E]">
                   {{ rep.report_reference }}
                 </td>
@@ -132,7 +123,7 @@
                   <span
                     class="px-2.5 py-1 rounded-full text-[11px] font-bold border inline-block"
                     :class="{
-                      'bg-amber-50 text-amber-800 border-amber-200': rep.status === 'Pending Verification' || rep.status === 'Submitted',
+                      'bg-slate-100 text-slate-700 border-slate-200': rep.status === 'Pending Verification' || rep.status === 'Submitted',
                       'bg-emerald-50 text-emerald-800 border-emerald-200': rep.status === 'Approved',
                       'bg-rose-50 text-rose-800 border-rose-200': ['Returned', 'Returned for Correction', 'Rejected'].includes(rep.status),
                       'bg-stone-100 text-stone-700 border-stone-200': rep.status === 'Draft'
@@ -146,13 +137,24 @@
                     @click="openVerificationModal(rep.id)"
                     class="px-3 py-1.5 bg-[#3D251E] hover:bg-[#2B1810] text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-2xs"
                   >
-                    {{ (rep.status === 'Pending Verification' || rep.status === 'Submitted') ? '🔍 Review & Verify' : 'View Details' }}
+                    {{ (rep.status === 'Pending Verification' || rep.status === 'Submitted') ? 'Review & Verify' : 'View Details' }}
                   </button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <PaginationBar
+          v-if="sellerReports.length > 0"
+          v-model:currentPage="currentPage"
+          v-model:perPage="perPage"
+          :totalItems="sellerReports.length"
+          :perPageOptions="perPageOptions"
+          itemName="reports"
+          itemNameAm="ሪፖርቶች"
+          class="p-4 border-t border-[#EFE8DF]"
+        />
       </div>
     </div>
 
@@ -209,7 +211,7 @@
               :disabled="loadingConsolidation"
               class="w-full px-4 py-2.5 bg-[#3D251E] hover:bg-[#2B1810] text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center space-x-1 shadow-2xs"
             >
-              <span>⚡</span>
+              <SvgIcon name="activity" class="w-4 h-4 text-amber-500" />
               <span>{{ loadingConsolidation ? 'Loading...' : 'Gather Approved Reports' }}</span>
             </button>
           </div>
@@ -249,9 +251,9 @@
                 <div class="text-[11px] text-[#D97706] mt-0.5">Due: ETB {{ Number(pendingData.summary.total_outstanding_balances).toFixed(2) }}</div>
               </div>
 
-              <div class="bg-gradient-to-r from-[#3D251E] to-[#57392C] text-white p-3.5 rounded-xl shadow-xs">
+              <div class="bg-[#2B1810] dark:bg-[#160E09] border border-[#3D251E] text-white p-3.5 rounded-xl shadow-xs">
                 <div class="text-[10px] font-bold text-[#D8CDC5] uppercase">Total Branch Revenue</div>
-                <div class="text-2xl font-serif font-black text-amber-200 mt-1">
+                <div class="text-2xl font-serif font-black text-white mt-1">
                   ETB {{ Number(pendingData.summary.total_branch_revenue).toFixed(2) }}
                 </div>
                 <div class="text-[11px] text-[#E5DACD] mt-0.5">Payments In: ETB {{ Number(pendingData.summary.total_payments_received).toFixed(2) }}</div>
@@ -286,18 +288,18 @@
                 v-model="consolidationForm.manager_notes"
                 rows="3"
                 placeholder="e.g. All seller reports reconciled against physical POS receipts, kitchen logs, and deposit drawer. Verified complete."
-                class="w-full px-3.5 py-2.5 bg-white border border-[#E2D8CC] rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#3D251E]/20 focus:border-[#3D251E]"
+                class="w-full px-3.5 py-2.5 bg-white border border-[#E2D8CC] rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#DE1B54]/20 focus:border-[#DE1B54]"
               ></textarea>
             </div>
 
             <!-- Accuracy Confirmation Checkbox (Required) -->
-            <label class="flex items-start space-x-3 p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl cursor-pointer">
+            <label class="flex items-start space-x-3 p-3.5 bg-[#F3E9DC] dark:bg-[#2A1B13] border border-[#D9C4AF] dark:border-[#4A3124] rounded-xl cursor-pointer">
               <input
                 v-model="consolidationForm.confirmed_accuracy"
                 type="checkbox"
-                class="mt-0.5 rounded text-[#3D251E] focus:ring-[#3D251E] w-4 h-4 cursor-pointer"
+                class="mt-0.5 rounded text-[#DE1B54] focus:ring-[#DE1B54] w-4 h-4 cursor-pointer"
               />
-              <span class="text-xs text-[#92400E] font-medium leading-relaxed">
+              <span class="text-sm text-[#29231F] dark:text-[#FAF4ED] font-medium leading-relaxed">
                 <strong>Accuracy Confirmation:</strong> I confirm that I have cross-checked product quantities, selling prices, and payments across all approved seller reports for this period. This consolidated branch sales report is complete, accurate, and finalized.
               </span>
             </label>
@@ -309,7 +311,7 @@
                 :disabled="submittingConsolidation || !consolidationForm.confirmed_accuracy"
                 class="px-6 py-3 bg-[#3D251E] hover:bg-[#2B1810] text-white font-bold text-sm rounded-xl transition cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
-                <span>✅</span>
+                <SvgIcon name="check-circle" class="w-4 h-4 text-emerald-600" />
                 <span>{{ submittingConsolidation ? 'Saving...' : 'Finalize &amp; Save Branch Sales Report' }}</span>
               </button>
             </div>
@@ -333,7 +335,7 @@
           @click="fetchBranchSubmissions"
           class="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer"
         >
-          🔄 Refresh
+          <span class="inline-flex items-center gap-1"><SvgIcon name="refresh-cw" class="w-3.5 h-3.5" /><span>Refresh</span></span>
         </button>
       </div>
 
@@ -433,9 +435,7 @@
           <button
             @click="verifyingReport = null"
             class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold p-1 cursor-pointer"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- Financial Summary -->
@@ -491,7 +491,7 @@
                   <td class="p-2.5 text-right">ETB {{ Number(o.unit_price).toFixed(2) }}</td>
                   <td class="p-2.5 text-right font-bold text-[#2B1810]">ETB {{ Number(o.total_amount).toFixed(2) }}</td>
                   <td class="p-2.5">{{ o.order_status }}</td>
-                  <td class="p-2.5 font-semibold" :class="o.payment_status === 'Paid' ? 'text-emerald-700' : 'text-amber-700'">{{ o.payment_status }}</td>
+                  <td class="p-2.5 font-semibold" :class="o.payment_status === 'Paid' ? 'text-emerald-700' : 'text-slate-700 dark:text-slate-300'">{{ o.payment_status }}</td>
                   <td class="p-2.5 text-[#6E5D52]">{{ o.customer_info || '—' }}</td>
                 </tr>
               </tbody>
@@ -534,7 +534,7 @@
                         @click.stop="previewCakeModal = c.system_custom_cake"
                         class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[9px] font-bold bg-rose-50 hover:bg-rose-100 text-[#DE1B54] border border-rose-200 cursor-pointer shadow-2xs transition"
                       >
-                        <span>🎂 View 3D Snapshot &amp; Photos</span>
+                        <span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>View 3D Snapshot & Photos</span></span>
                       </button>
                     </div>
                   </td>
@@ -542,7 +542,7 @@
                   <td class="p-2.5 text-right">ETB {{ Number(c.unit_price).toFixed(2) }}</td>
                   <td class="p-2.5 text-right font-bold">ETB {{ Number(c.total_price).toFixed(2) }}</td>
                   <td class="p-2.5 text-right font-bold text-emerald-700">ETB {{ Number(c.advance_payment).toFixed(2) }}</td>
-                  <td class="p-2.5 text-right font-bold text-amber-700">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
+                  <td class="p-2.5 text-right font-bold text-[#DE1B54]">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
                   <td class="p-2.5">{{ formatDate(c.delivery_date) }}</td>
                   <td class="p-2.5">{{ c.order_status }}</td>
                 </tr>
@@ -579,7 +579,7 @@
               :disabled="verifyingSubmitting"
               class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-xs rounded-xl transition cursor-pointer flex items-center space-x-1"
             >
-              <span>❌</span>
+              <SvgIcon name="x-circle" class="w-4 h-4 text-red-500" />
               <span>Reject with Reason</span>
             </button>
 
@@ -588,7 +588,7 @@
               :disabled="verifyingSubmitting"
               class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-1"
             >
-              <span>✅</span>
+              <SvgIcon name="check-circle" class="w-4 h-4 text-emerald-600" />
               <span>Approve Directly</span>
             </button>
           </div>
@@ -612,7 +612,7 @@
               Period: {{ inspectingReport.period_type }} ({{ formatDate(inspectingReport.period_start) }} – {{ formatDate(inspectingReport.period_end) }}) | Status: <strong>{{ inspectingReport.status }}</strong>
             </p>
           </div>
-          <button @click="inspectingReport = null" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer">✕</button>
+          <button @click="inspectingReport = null" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <div v-if="inspectingReport.manager_notes" class="p-3 bg-[#FAF7F2] border border-[#E9E0D4] rounded-xl text-xs text-[#2B1810]">
@@ -668,7 +668,7 @@
                     <td class="p-2 text-right">{{ c.quantity }}</td>
                     <td class="p-2 text-right font-bold">ETB {{ Number(c.total).toFixed(2) }}</td>
                     <td class="p-2 text-right text-emerald-700">ETB {{ Number(c.advance).toFixed(2) }}</td>
-                    <td class="p-2 text-right text-amber-700">ETB {{ Number(c.balance).toFixed(2) }}</td>
+                    <td class="p-2 text-right text-[#DE1B54] font-bold">ETB {{ Number(c.balance).toFixed(2) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -695,7 +695,7 @@
         <div class="flex items-start justify-between border-b border-[#F2ECE4] pb-4">
           <div>
             <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FAF7F2] text-[#3D251E] border border-[#E9E0D4] mb-1">
-              <span>🎂 Custom Cake Design Verification</span>
+              <span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>Custom Cake Design Verification</span></span>
             </div>
             <h3 class="font-serif font-black text-xl text-[#2B1810]">
               {{ previewCakeModal.cake_type || previewCakeModal.cake_type_design || 'Custom 3D Cake Design' }}
@@ -708,16 +708,14 @@
           <button
             @click="previewCakeModal = null"
             class="w-8 h-8 rounded-full bg-[#FAF7F2] hover:bg-[#F2ECE4] text-[#7D6E64] hover:text-[#2B1810] flex items-center justify-center font-bold text-lg cursor-pointer transition"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- 3D Snapshot Display -->
         <div v-if="previewCakeModal.snapshot_url" class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#2B1810] flex items-center space-x-1">
-              <span>✨ 3D Studio Snapshot</span>
+              <span class="inline-flex items-center gap-1"><SvgIcon name="sparkles" class="w-4 h-4 text-[#DE1B54]" /><span>3D Studio Snapshot</span></span>
             </span>
             <span class="text-[10px] font-medium text-[#7D6E64]">Captured from Customer 3D Cake Builder</span>
           </div>
@@ -733,7 +731,7 @@
         <!-- Reference Photos Uploaded by Customer -->
         <div v-if="previewCakeModal.images && previewCakeModal.images.length" class="space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-[#2B1810] flex items-center space-x-1">
-            <span>📸 Customer Reference Photos ({{ previewCakeModal.images.length }})</span>
+            <span class="inline-flex items-center gap-1"><SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" /><span>Customer Reference Photos ({{ previewCakeModal.images.length }})</span></span>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div
@@ -777,16 +775,16 @@
             <div class="font-bold text-emerald-700 mt-0.5">ETB {{ Number(previewCakeModal.advance_payment || 0).toFixed(2) }}</div>
           </div>
           <div>
-            <div class="text-[10px] font-bold text-amber-800 uppercase">Balance Due</div>
-            <div class="font-bold text-amber-700 mt-0.5">ETB {{ Number(previewCakeModal.remaining_balance || 0).toFixed(2) }}</div>
+            <div class="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase">Balance Due</div>
+            <div class="font-bold text-[#DE1B54] mt-0.5">ETB {{ Number(previewCakeModal.remaining_balance || 0).toFixed(2) }}</div>
           </div>
         </div>
 
         <!-- Dedication & Special Instructions -->
         <div v-if="previewCakeModal.dedication_text || previewCakeModal.special_instructions" class="space-y-2 text-xs">
-          <div v-if="previewCakeModal.dedication_text" class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl">
-            <span class="font-bold text-amber-900 block mb-0.5">🎂 Inscription / Plaque Text:</span>
-            <span class="italic text-amber-950 font-serif text-sm">&ldquo;{{ previewCakeModal.dedication_text }}&rdquo;</span>
+          <div v-if="previewCakeModal.dedication_text" class="p-3 bg-slate-50 border border-slate-200 dark:bg-slate-900/60 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200">
+            <span class="font-bold text-[#2B1810] dark:text-[#FAF4ED] block mb-0.5"><span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>Inscription / Plaque Text:</span></span></span>
+            <span class="italic font-serif text-sm">&ldquo;{{ previewCakeModal.dedication_text }}&rdquo;</span>
           </div>
           <div v-if="previewCakeModal.special_instructions" class="p-3 bg-[#FAF7F2] border border-[#E9E0D4] rounded-xl text-[#2B1810]">
             <strong class="text-[#7D6E64] block mb-0.5">Customer Instructions:</strong>
@@ -809,16 +807,35 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
+import { useToastStore } from '../../stores/toast';
+import { useDialogStore } from '../../stores/dialog';
 import api from '../../api';
 
+const route = useRoute();
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
+const toast = useToastStore();
+const dialog = useDialogStore();
 
 const activeTab = ref('verify');
 const filterStatus = ref('All');
 const sellerReports = ref([]);
 const branchSubmissions = ref([]);
+
+const {
+  paginatedItems: paginatedSellerReports,
+  currentPage,
+  perPage,
+  perPageOptions,
+} = usePagination(sellerReports, 10, {
+  watchFilters: [filterStatus],
+});
 
 const branchName = computed(() => authStore.user?.branch?.branch_name || 'My Branch');
 
@@ -888,14 +905,14 @@ async function openVerificationModal(id) {
       reviewNotes.value = verifyingReport.value.manager_notes || '';
     }
   } catch (e) {
-    alert('Failed to load report lines for verification.');
+    toast.error('Failed to load report lines for verification.');
   }
 }
 
 // Submit manager decision (approve or reject)
 async function submitVerification(action) {
   if ((action === 'return' || action === 'reject') && !reviewNotes.value.trim()) {
-    alert('Please enter a note explaining the reason / what needs correction before rejecting this report.');
+    toast.warning('Please enter a note explaining the reason / what needs correction before rejecting this report.');
     return;
   }
 
@@ -903,7 +920,13 @@ async function submitVerification(action) {
     ? 'Confirm direct approval of this seller daily sales report?'
     : 'Return this report to the seller with your correction notes?';
 
-  if (!confirm(confirmMsg)) return;
+  const confirmed = await dialog.confirm({
+    title: action === 'approve' ? 'Approve Report' : 'Return Report',
+    message: confirmMsg,
+    confirmText: action === 'approve' ? 'Approve' : 'Return for Correction',
+    variant: action === 'approve' ? 'success' : 'warning',
+  });
+  if (!confirmed) return;
 
   verifyingSubmitting.value = true;
   try {
@@ -913,13 +936,13 @@ async function submitVerification(action) {
     });
 
     if (res.data && res.data.success) {
-      alert(res.data.message);
+      toast.success(res.data.message || (action === 'approve' ? 'Report approved successfully!' : 'Report returned for correction.'));
       verifyingReport.value = null;
       await fetchSellerReports();
     }
   } catch (err) {
     console.error('Verification failed:', err);
-    alert(err.response?.data?.message || 'Verification failed. Please try again.');
+    toast.error(err.response?.data?.message || 'Verification failed. Please try again.');
   } finally {
     verifyingSubmitting.value = false;
   }
@@ -935,7 +958,7 @@ async function fetchPendingConsolidation() {
     }
   } catch (e) {
     console.error('Failed to load pending consolidation:', e);
-    alert('Failed to gather approved reports.');
+    toast.error('Failed to gather approved reports.');
   } finally {
     loadingConsolidation.value = false;
   }
@@ -944,18 +967,24 @@ async function fetchPendingConsolidation() {
 // Submit consolidated branch report to Super Admin
 async function submitConsolidatedReport() {
   if (!consolidationForm.confirmed_accuracy) {
-    alert('Please check the confirmation box verifying the report accuracy.');
+    toast.warning('Please check the confirmation box verifying the report accuracy.');
     return;
   }
 
   const count = pendingData.value?.seller_reports_count || 0;
   if (count === 0) {
-    alert('No approved seller reports found to consolidate.');
+    toast.warning('No approved seller reports found to consolidate.');
     return;
   }
 
   const confirmMsg = `Finalize consolidated branch sales report with ${count} seller report(s) totaling ETB ${Number(pendingData.value.summary.total_branch_revenue).toFixed(2)}? This action finalizes the report for your branch.`;
-  if (!confirm(confirmMsg)) return;
+  const confirmed = await dialog.confirm({
+    title: 'Finalize Branch Sales Report',
+    message: confirmMsg,
+    confirmText: 'Finalize & Submit',
+    variant: 'primary',
+  });
+  if (!confirmed) return;
 
   submittingConsolidation.value = true;
   try {
@@ -970,7 +999,7 @@ async function submitConsolidatedReport() {
 
     const res = await api.post('/admin/reports/manager/consolidate-and-submit', payload);
     if (res.data && res.data.success) {
-      alert(res.data.message || 'Branch sales report finalized successfully!');
+      toast.success(res.data.message || 'Branch sales report finalized successfully!');
       pendingData.value = null;
       consolidationForm.confirmed_accuracy = false;
       consolidationForm.manager_notes = '';
@@ -980,7 +1009,7 @@ async function submitConsolidatedReport() {
     }
   } catch (err) {
     console.error('Consolidation failed:', err);
-    alert(err.response?.data?.message || 'Failed to submit consolidated report.');
+    toast.error(err.response?.data?.message || 'Failed to submit consolidated report.');
   } finally {
     submittingConsolidation.value = false;
   }
@@ -1001,19 +1030,59 @@ async function fetchBranchSubmissions() {
 // Inspect consolidated report
 async function inspectConsolidated(id) {
   try {
-    const res = await api.get(`/reports/manager/consolidated-reports/${id}`);
+    const res = await api.get(`/admin/reports/manager/consolidated-reports/${id}`);
     if (res.data && res.data.success) {
       inspectingReport.value = res.data.report;
     }
   } catch (e) {
-    alert('Failed to load consolidated report details.');
+    try {
+      await openVerificationModal(id);
+      activeTab.value = 'verify';
+    } catch (err) {
+      toast.error('Failed to load report details.');
+    }
   }
 }
+
+watch(() => route.query.report_id, async (newId) => {
+  if (newId) {
+    activeTab.value = 'submissions';
+    await inspectConsolidated(newId);
+  }
+});
+
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
 
 onMounted(async () => {
   await fetchSellerReports();
   await fetchBranchSubmissions();
   await fetchPendingConsolidation();
+  if (route.query.report_id) {
+    activeTab.value = 'submissions';
+    await inspectConsolidated(route.query.report_id);
+  }
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('report', () => {
+      fetchSellerReports();
+      fetchBranchSubmissions();
+      fetchPendingConsolidation();
+    }),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      fetchSellerReports();
+      fetchBranchSubmissions();
+      fetchPendingConsolidation();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>
 

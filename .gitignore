@@ -1,0 +1,23 @@
+# Local tunnel binary
+cloudflared.exe
+
+# Local scratch/test scripts
+scratch/
+
+# Database backup dumps (do not commit new dumps)
+Backend/database/backups/*.sql
+
+# User-uploaded runtime files (receipts & avatars)
+Backend/public/uploads/payment_screenshots/
+Backend/public/uploads/avatars/
+
+# Environment & Vercel local state
+.env
+.env.*
+!.env.example
+.vercel
+
+# OS / logs
+*.log
+.DS_Store
+Thumbs.db

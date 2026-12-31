@@ -13,10 +13,17 @@ class Payment extends Model
 
     protected $fillable = [
         'order_id',
+        'branch_id',
         'payment_method',
         'amount',
         'payment_status',
         'transaction_reference',
+        'payment_screenshot',
+        'rejection_reason',
+        'verified_by',
+        'verified_at',
+        'is_test',
+        'test_details',
         'refund_reason',
         'refund_amount',
     ];
@@ -24,10 +31,23 @@ class Payment extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'refund_amount' => 'decimal:2',
+        'is_test' => 'boolean',
+        'test_details' => 'array',
+        'verified_at' => 'datetime',
     ];
 
     public function order()
     {
         return $this->belongsTo(Order::class, 'order_id', 'order_id');
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id', 'branch_id');
+    }
+
+    public function verifier()
+    {
+        return $this->belongsTo(User::class, 'verified_by', 'user_id');
     }
 }

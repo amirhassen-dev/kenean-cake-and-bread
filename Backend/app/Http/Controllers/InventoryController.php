@@ -11,6 +11,7 @@ use App\Models\InventoryTransaction;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Services\InventoryService;
+use App\Services\RealtimeService;
 use App\Http\Requests\AdjustInventoryRequest;
 
 class InventoryController extends Controller
@@ -115,6 +116,8 @@ class InventoryController extends Controller
                 $validated['reason'],
                 $user
             );
+
+            RealtimeService::record('inventory.updated', 'Inventory', $result['inventory']->inventory_id ?? null, (int) $validated['branch_id'], null, null, null, 'adjusted', ['product_id' => (int) $validated['product_id']]);
 
             return response()->json([
                 'message' => 'Stock adjusted successfully',

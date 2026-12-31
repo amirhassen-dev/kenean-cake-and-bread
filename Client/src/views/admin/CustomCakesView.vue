@@ -8,25 +8,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Branch Selector or Scoped Badge -->
-        <div
-          v-if="isBranchScoped"
-          class="dash-badge-pending text-xs py-1.5 px-3"
-        >
-          <span>📍</span>
-          <span>{{ userBranchName }} Only</span>
+        <div class="dash-badge-pending text-xs py-1.5 px-3">
+          <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
+          <span>{{ userBranchName }}</span>
         </div>
-        <select
-          v-else
-          v-model="selectedBranch"
-          @change="loadRequests"
-          class="dash-select w-auto text-xs py-1.5 px-3"
-        >
-          <option value="all">All Branches</option>
-          <option v-for="b in branches" :key="b.branch_id" :value="b.branch_id">
-            {{ b.branch_name }}
-          </option>
-        </select>
 
         <select
           v-model="selectedStatusFilter"
@@ -58,29 +43,29 @@
       </div>
 
       <!-- Custom Date Inputs -->
-      <div v-if="selectedDateFilter === 'custom'" class="flex flex-wrap items-center gap-3 p-3 bg-[#FAF7F2] rounded-xl border border-[#E9E0D4] text-xs">
+      <div v-if="selectedDateFilter === 'custom'" class="flex flex-wrap items-center gap-3 p-3 bg-[#FAF7F2] dark:bg-[#1E120B] rounded-xl border border-[#E9E0D4] dark:border-[#382318] text-xs">
         <div class="flex items-center space-x-2">
-          <label class="font-semibold text-[#65554B]">From:</label>
+          <label class="font-semibold text-[#65554B] dark:text-[#C5B7AF]">From:</label>
           <input
             v-model="customStartDate"
             @change="loadRequests"
             type="date"
-            class="bg-white border border-[#D8CDC0] rounded-lg px-2.5 py-1 text-xs text-[#2D231D]"
+            class="bg-white dark:bg-[#160E0A] border border-[#D8CDC0] dark:border-[#382318] rounded-lg px-2.5 py-1 text-xs text-[#2D231D] dark:text-[#FAF4ED]"
           />
         </div>
         <div class="flex items-center space-x-2">
-          <label class="font-semibold text-[#65554B]">To:</label>
+          <label class="font-semibold text-[#65554B] dark:text-[#C5B7AF]">To:</label>
           <input
             v-model="customEndDate"
             @change="loadRequests"
             type="date"
-            class="bg-white border border-[#D8CDC0] rounded-lg px-2.5 py-1 text-xs text-[#2D231D]"
+            class="bg-white dark:bg-[#160E0A] border border-[#D8CDC0] dark:border-[#382318] rounded-lg px-2.5 py-1 text-xs text-[#2D231D] dark:text-[#FAF4ED]"
           />
         </div>
         <button
           type="button"
           @click="clearCustomDates"
-          class="font-semibold text-[#BA5420] hover:underline cursor-pointer"
+          class="font-semibold text-[#DE1B54] hover:underline cursor-pointer"
         >
           Reset Dates
         </button>
@@ -117,10 +102,10 @@
     <!-- Notification / Success Message -->
     <div v-if="successMsg" class="p-3.5 bg-[#EDF7ED] border border-[#C8E6C9] text-[#2E7D32] rounded-xl text-xs font-semibold flex items-center justify-between">
       <div class="flex items-center space-x-2">
-        <span>✓</span>
+        <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
         <span>{{ successMsg }}</span>
       </div>
-      <button @click="successMsg = ''" class="text-[#2E7D32] hover:text-[#1B5E20] font-bold cursor-pointer">✕</button>
+      <button @click="successMsg = ''" class="text-[#2E7D32] hover:text-[#1B5E20] font-bold cursor-pointer"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
     </div>
 
     <!-- Main Content Grid: Requests Table + Quote & Lifecycle Side Panel -->
@@ -140,7 +125,7 @@
               placeholder="Search by request #, customer, flavor..."
               class="dash-input pl-8"
             />
-            <span class="absolute left-2.5 top-2 text-xs text-gray-400">🔍</span>
+            <SvgIcon name="search" class="absolute left-2.5 top-2.5 w-4 h-4 text-gray-400" />
           </div>
         </div>
 
@@ -164,13 +149,13 @@
                 </td>
               </tr>
               <tr
-                v-for="req in filteredRequests"
+                v-for="req in paginatedRequests"
                 :key="req.request_id"
                 @click="selectRequest(req)"
                 class="hover:bg-[#FCFAF7] transition cursor-pointer"
                 :class="selectedRequest?.request_id === req.request_id ? 'bg-[#FAF3EC]' : ''"
               >
-                <td class="py-3.5 px-4 font-mono text-xs font-bold text-[#BA5420]">
+                <td class="py-3.5 px-4 font-mono text-xs font-bold text-[#DE1B54]">
                   {{ req.request_number }}
                 </td>
                 <td class="py-3.5 px-3 text-xs text-[#4A3B32] font-medium">
@@ -178,7 +163,7 @@
                 </td>
                 <td class="py-3.5 px-3 text-xs text-[#382C24]">
                   <div class="font-bold text-[#241710]">{{ getCustomerDisplayName(req) }}</div>
-                  <div class="text-[11px] font-semibold text-[#BA5420] mt-0.5">
+                  <div class="text-[11px] font-semibold text-[#DE1B54] mt-0.5">
                     {{ getCustomerDisplayName(req) }} – Custom Cake Order
                   </div>
                   <div v-if="getCustomerPhone(req)" class="text-[11px] text-[#8A7B71]">
@@ -206,6 +191,16 @@
               </tr>
             </tbody>
           </table>
+          <PaginationBar
+            v-if="filteredRequests.length > 0"
+            v-model:currentPage="currentPage"
+            v-model:perPage="perPage"
+            :totalItems="filteredRequests.length"
+            :perPageOptions="perPageOptions"
+            itemName="cake orders"
+            itemNameAm="የትዕዛዝ መዝገቦች"
+            class="mt-3"
+          />
         </div>
       </div>
 
@@ -214,7 +209,7 @@
         <!-- Header -->
         <div class="border-b border-[#EFE8DF] pb-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold text-[#BA5420]">#{{ selectedRequest.request_number }}</span>
+            <span class="font-mono text-xs font-bold text-[#DE1B54]">#{{ selectedRequest.request_number }}</span>
             <span
               class="px-2.5 py-0.5 text-[11px] font-bold rounded-full capitalize"
               :class="statusBadgeStyle(selectedRequest.status)"
@@ -232,16 +227,16 @@
         <div class="bg-[#FAF7F5] p-3 rounded-xl border border-[#EFE8DF] space-y-1.5 text-xs">
           <div class="text-[10px] uppercase font-bold tracking-wider text-[#8A7B71]">Customer Contact</div>
           <div class="font-bold text-[#2A1D15] text-sm">
-            👤 {{ getCustomerDisplayName(selectedRequest) }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="user" class="w-4 h-4 text-gray-500" /><span>{{ getCustomerDisplayName(selectedRequest) }}</span></span>
           </div>
           <div v-if="getCustomerPhone(selectedRequest)" class="text-[#6A5A50] font-medium flex items-center space-x-1.5">
-            <span>📞</span>
-            <a :href="`tel:${getCustomerPhone(selectedRequest)}`" class="hover:underline text-[#BA5420]">
+            <SvgIcon name="phone" class="w-4 h-4 text-gray-500" />
+            <a :href="`tel:${getCustomerPhone(selectedRequest)}`" class="hover:underline text-[#DE1B54]">
               {{ getCustomerPhone(selectedRequest) }}
             </a>
           </div>
           <div v-if="selectedRequest.user?.email" class="text-[#7A6B60] text-[11px]">
-            ✉️ {{ selectedRequest.user.email }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="mail" class="w-4 h-4 text-gray-500" /><span>{{ selectedRequest.user.email }}</span></span>
           </div>
         </div>
 
@@ -259,6 +254,21 @@
             <span class="text-[10px] uppercase font-bold text-[#DE1B54] block mb-0.5">Inscription on Cake:</span>
             <span class="font-serif italic font-semibold text-[#DE1B54]">&ldquo;{{ selectedRequest.message }}&rdquo;</span>
           </div>
+          <div v-if="selectedRequest.design_config" class="flex flex-wrap gap-1.5 pt-1">
+            <span v-if="selectedRequest.design_config.cakeFlavor" class="px-2.5 py-1 rounded-full bg-[#FAF7F5] border border-[#EFE8DF] text-[11px] font-semibold text-[#4A3B32]">
+              {{ selectedRequest.design_config.cakeFlavor }}<template v-if="selectedRequest.design_config.frostingType"> · {{ selectedRequest.design_config.frostingType }}</template>
+            </span>
+            <span v-if="selectedRequest.design_config.cakeColor" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF7F5] border border-[#EFE8DF] text-[11px] font-semibold text-[#4A3B32]">
+              <span class="w-3 h-3 rounded-full border border-black/15" :style="{ backgroundColor: selectedRequest.design_config.cakeColor }"></span>
+              <span>{{ selectedRequest.design_config.cakeColor }}</span>
+            </span>
+            <span v-if="selectedRequest.design_config.fontStyle" class="px-2.5 py-1 rounded-full bg-[#FAF7F5] border border-[#EFE8DF] text-[11px] font-semibold text-[#4A3B32]">
+              Font: {{ selectedRequest.design_config.fontStyle }}
+            </span>
+            <span v-if="selectedRequest.design_config.estimatedPrice" class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-[11px] font-bold text-[#DE1B54]">
+              Studio Est: ETB {{ Number(selectedRequest.design_config.estimatedPrice).toLocaleString() }}
+            </span>
+          </div>
           <div v-if="selectedRequest.design" class="space-y-0.5">
             <span class="text-[10px] uppercase font-bold text-[#7A6B60] block">Design Notes:</span>
             <p class="text-xs text-[#4A3B32] bg-[#FAF7F5] p-2.5 rounded-lg border border-[#EFE8DF] leading-relaxed">
@@ -267,25 +277,35 @@
           </div>
         </div>
 
-        <!-- Reference Images Attached by Customer -->
-        <div class="space-y-1.5 pt-1">
+        <!-- 3D Snapshot & Reference Images Attached by Customer -->
+        <div class="space-y-2 pt-1">
           <div class="text-[10px] uppercase font-bold tracking-wider text-[#8A7B71] flex items-center justify-between">
-            <span>Customer Reference Photos</span>
-            <span>({{ (selectedRequest.images && selectedRequest.images.length) || 0 }})</span>
+            <span>3D Preview &amp; Reference Photos</span>
+            <span>({{ (selectedRequest.snapshot_url ? 1 : 0) + ((selectedRequest.images && selectedRequest.images.length) || 0) }})</span>
           </div>
-          <div v-if="selectedRequest.images && selectedRequest.images.length > 0" class="flex space-x-2 overflow-x-auto pb-1">
+          <div v-if="selectedRequest.snapshot_url || (selectedRequest.images && selectedRequest.images.length > 0)" class="flex space-x-2.5 overflow-x-auto pb-1">
+            <button
+              v-if="selectedRequest.snapshot_url"
+              type="button"
+              @click="previewImage = selectedRequest.snapshot_url"
+              class="relative shrink-0 rounded-xl overflow-hidden border-2 border-[#DE1B54]/40 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
+              title="3D Studio Capture — Click to zoom"
+            >
+              <img :src="selectedRequest.snapshot_url" alt="3D Studio Preview" class="w-16 h-16 object-cover bg-[#FAF7F5]" />
+              <span class="absolute bottom-0 inset-x-0 bg-[#29231F]/80 text-white text-[9px] font-bold text-center py-0.5">3D View</span>
+            </button>
             <img
-              v-for="(img, idx) in selectedRequest.images"
+              v-for="(img, idx) in (selectedRequest.images || [])"
               :key="idx"
               :src="img.image_url"
               alt="Reference"
               @click="previewImage = img.image_url"
               class="w-16 h-16 object-cover rounded-xl border border-[#DACDC0] shadow-2xs shrink-0 cursor-pointer hover:opacity-90 hover:scale-105 transition-transform"
-              title="Click to zoom"
+              title="Customer Reference — Click to zoom"
             />
           </div>
           <div v-else class="text-[11px] text-[#8A7B71] italic bg-[#FAF7F5] p-2.5 rounded-lg border border-dashed border-[#EFE8DF] text-center">
-            No design photos attached by customer.
+            No 3D snapshot or reference photos attached.
           </div>
         </div>
 
@@ -295,7 +315,7 @@
         <div v-if="selectedRequest.status === 'Submitted'" class="pt-2 border-t border-[#EFE8DF] space-y-3">
           <div class="flex items-center justify-between">
             <div class="text-xs font-bold text-[#2A1D15] uppercase tracking-wider">Official Quotation Form</div>
-            <span class="text-[10px] font-bold text-[#BA5420] bg-[#BA5420]/10 px-2 py-0.5 rounded-full">Seller Quotation</span>
+            <span class="text-[10px] font-bold text-[#DE1B54] bg-[#DE1B54]/10 px-2 py-0.5 rounded-full">Seller Quotation</span>
           </div>
 
           <!-- Seller / Manager Official Quote Form -->
@@ -309,7 +329,7 @@
                   @input="recalculateTotalQuote"
                   type="number"
                   min="0"
-                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#DE1B54]"
                   required
                 />
               </div>
@@ -320,7 +340,7 @@
                   @input="recalculateTotalQuote"
                   type="number"
                   min="0"
-                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#DE1B54]"
                   required
                 />
               </div>
@@ -331,7 +351,7 @@
                   @input="recalculateTotalQuote"
                   type="number"
                   min="0"
-                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                  class="w-full border border-[#D8CDC0] rounded-lg px-2.5 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#DE1B54]"
                 />
               </div>
             </div>
@@ -345,7 +365,7 @@
                   type="number"
                   min="1"
                   placeholder="Total ETB"
-                  class="w-full border border-[#BA5420] rounded-lg px-3 py-2 text-sm font-black text-[#BA5420] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                  class="w-full border border-[#DE1B54] rounded-lg px-3 py-2 text-sm font-black text-[#DE1B54] bg-white focus:ring-1 focus:ring-[#DE1B54]"
                   required
                 />
               </div>
@@ -353,7 +373,7 @@
                 <label class="block text-[11px] font-bold text-[#65554B] mb-1">Deposit Percentage</label>
                 <select
                   v-model.number="quoteForm.deposit_percentage"
-                  class="w-full border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs font-semibold text-[#2D231D] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                  class="w-full border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs font-semibold text-[#2D231D] bg-white focus:ring-1 focus:ring-[#DE1B54]"
                 >
                   <option :value="30">30% Deposit to confirm</option>
                   <option :value="50">50% Standard Deposit</option>
@@ -381,7 +401,7 @@
                 v-model="quoteForm.quote_notes"
                 rows="2"
                 placeholder="Details of ingredients, custom inscription, pickup/delivery packaging..."
-                class="w-full border border-[#D8CDC0] rounded-lg px-3 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full border border-[#D8CDC0] rounded-lg px-3 py-1.5 text-xs text-[#2D231D] bg-white focus:ring-1 focus:ring-[#DE1B54]"
               ></textarea>
             </div>
 
@@ -390,17 +410,17 @@
               <button
                 type="submit"
                 :disabled="isProcessing"
-                class="flex-1 py-2.5 px-3 bg-[#BA5420] hover:bg-[#9E4314] disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+                class="flex-1 py-2.5 px-3 bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
               >
-                <span>📜</span>
+                <SvgIcon name="file-text" class="w-4 h-4" />
                 <span>{{ isProcessing ? 'Sending Official Quote...' : 'Send Official Quotation to Customer' }}</span>
               </button>
               <button
                 type="button"
                 @click="openQuoteSlipModal"
-                class="px-3.5 py-2.5 bg-white border border-[#BA5420] text-[#BA5420] hover:bg-[#FAF7F5] text-xs font-bold rounded-xl transition cursor-pointer flex items-center justify-center space-x-1"
+                class="px-3.5 py-2.5 bg-white border border-[#DE1B54] text-[#DE1B54] hover:bg-[#FAF7F5] text-xs font-bold rounded-xl transition cursor-pointer flex items-center justify-center space-x-1"
               >
-                <span>📄</span>
+                <SvgIcon name="file-text" class="w-4 h-4" />
                 <span>Preview Slip</span>
               </button>
               <button
@@ -415,12 +435,12 @@
           </form>
 
           <!-- Seller / Staff Awaiting Quote Info -->
-          <div v-else class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5 text-xs text-amber-900">
+          <div v-else class="p-3.5 bg-[#F3E9DC] border border-[#D9C4AF] dark:bg-[#2A1B13] dark:border-[#4A3124] rounded-xl space-y-1.5 text-sm text-[#553B2D] dark:text-[#E8D8C4]">
             <div class="font-bold flex items-center space-x-1.5">
-              <span>⏳</span>
+              <SvgIcon name="clock" class="w-4 h-4 text-[#DE1B54]" />
               <span>Awaiting Quotation Review</span>
             </div>
-            <p class="text-[11px] text-amber-800 leading-snug">
+            <p class="text-sm text-[#6E5D52] dark:text-[#D7C6B8] leading-snug">
               This custom cake request is pending quotation. Sellers and managers can quote and advance kitchen preparation once confirmed.
             </p>
           </div>
@@ -428,15 +448,15 @@
 
         <!-- 2. STATUS: Quoted -> Awaiting Customer Acceptance -->
         <div v-else-if="selectedRequest.status === 'Quoted'" class="pt-2 border-t border-[#EFE8DF] space-y-3">
-          <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-xs text-amber-900">
+          <div class="p-3.5 bg-[#F3E9DC] border border-[#D9C4AF] dark:bg-[#2A1B13] dark:border-[#4A3124] rounded-xl space-y-2 text-sm text-[#553B2D] dark:text-[#E8D8C4]">
             <div class="flex items-center justify-between">
               <div class="font-bold flex items-center space-x-1.5">
-                <span>📜</span>
+                <SvgIcon name="file-text" class="w-4 h-4 text-[#DE1B54]" />
                 <span>Official Quote Sent: ETB {{ Number(selectedRequest.quoted_price).toLocaleString() }}</span>
               </div>
-              <span class="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-amber-200/60 text-amber-900">QT-{{ selectedRequest.request_number }}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-mono font-bold text-xs bg-[#29231F] text-[#FAF4ED]">QT-{{ selectedRequest.request_number }}</span>
             </div>
-            <p class="text-[11px] text-amber-800 leading-snug">
+            <p class="text-sm text-[#6E5D52] dark:text-[#D7C6B8] leading-snug">
               Deposit required: {{ selectedRequest.deposit_required_percentage || 50 }}% (ETB {{ ((Number(selectedRequest.quoted_price) * (Number(selectedRequest.deposit_required_percentage) || 50)) / 100).toLocaleString() }}). Waiting for customer acceptance in My Account.
             </p>
           </div>
@@ -445,22 +465,22 @@
             <button
               type="button"
               @click="openQuoteSlipModal"
-              class="flex-1 py-2 px-3 bg-[#BA5420] text-white hover:bg-[#9E4314] text-xs font-bold rounded-xl transition shadow-xs cursor-pointer flex items-center justify-center space-x-1.5"
+              class="flex-1 dash-btn-primary py-2 px-3"
             >
-              <span>📄</span>
+              <SvgIcon name="file-text" class="w-4 h-4 text-white" />
               <span>View Official Quotation Slip</span>
             </button>
             <button
               type="button"
               @click="promptUpdateQuote"
-              class="py-2 px-3 bg-white border border-[#D8CDC0] hover:bg-[#FAF7F5] text-xs font-semibold text-[#4A3B32] rounded-xl transition cursor-pointer"
+              class="dash-btn-secondary py-2 px-3"
             >
               Update Price
             </button>
             <button
               type="button"
               @click="rejectRequest"
-              class="py-2 px-3 bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold rounded-xl transition cursor-pointer"
+              class="py-2 px-3 bg-white dark:bg-[#1C120C] border border-[#F5C6D4] text-[#DE1B54] hover:bg-[#FDF2F5] text-sm font-semibold rounded-xl transition cursor-pointer"
             >
               Decline
             </button>
@@ -469,32 +489,50 @@
 
         <!-- 3. STATUS: Confirmed -> Deposit Paid, Ready to Start Baking -->
         <div v-else-if="selectedRequest.status === 'Confirmed'" class="pt-2 border-t border-[#EFE8DF] space-y-3">
-          <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1 text-xs text-emerald-900">
-            <div class="font-bold flex items-center space-x-1.5">
-              <span>✓</span>
-              <span>Deposit Paid &amp; Order Confirmed!</span>
+          <div class="p-3.5 bg-[#EEF6F1] border border-[#C5DFCF] dark:bg-[#13281C] dark:border-[#254D34] rounded-xl space-y-1.5 text-sm text-[#2C6343] dark:text-[#8FD4AC]">
+            <div class="font-bold flex items-center justify-between gap-2">
+              <span class="flex items-center space-x-1.5">
+                <SvgIcon name="check" class="w-4 h-4" />
+                <span>Order Confirmed!</span>
+              </span>
+              <span v-if="selectedRequest.design_config?.customer_payment?.payment_method" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/80 dark:bg-black/30 text-[#2C6343]">
+                {{ selectedRequest.design_config.customer_payment.payment_method }}
+              </span>
             </div>
-            <p class="text-[11px] text-emerald-800">
-              Quoted: ETB {{ Number(selectedRequest.quoted_price).toLocaleString() }}. Deposit paid: ETB {{ Number(selectedRequest.deposit_paid || (Number(selectedRequest.quoted_price) * 0.5)).toLocaleString() }}. Ready for kitchen scheduling.
+            <p class="text-sm">
+              Quoted: ETB {{ Number(selectedRequest.quoted_price).toLocaleString() }}. Paid: ETB {{ Number(selectedRequest.deposit_paid || (Number(selectedRequest.quoted_price) * 0.5)).toLocaleString() }}.
             </p>
+            <div v-if="selectedRequest.design_config?.customer_payment?.payment_reference || selectedRequest.design_config?.customer_payment?.payment_proof_url" class="pt-1 flex items-center justify-between gap-2 text-xs border-t border-[#C5DFCF]/60">
+              <span v-if="selectedRequest.design_config?.customer_payment?.payment_reference">
+                Ref: <strong class="font-mono">{{ selectedRequest.design_config.customer_payment.payment_reference }}</strong>
+              </span>
+              <button
+                v-if="selectedRequest.design_config?.customer_payment?.payment_proof_url"
+                type="button"
+                @click="previewImage = selectedRequest.design_config.customer_payment.payment_proof_url"
+                class="font-bold underline cursor-pointer text-[#2C6343] hover:text-[#1D4A31]"
+              >
+                View Payment Receipt
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
             <button
               type="button"
               @click="openQuoteSlipModal"
-              class="py-2.5 px-3 bg-white border border-[#BA5420] text-[#BA5420] hover:bg-[#FAF7F5] text-xs font-bold rounded-xl transition cursor-pointer flex items-center justify-center space-x-1.5"
+              class="dash-btn-secondary py-2.5 px-3 text-[#DE1B54]"
             >
-              <span>📄</span>
+              <SvgIcon name="file-text" class="w-4 h-4 text-[#DE1B54]" />
               <span>View Quotation Slip</span>
             </button>
             <button
               type="button"
               @click="updateStatus('Preparing')"
               :disabled="isProcessing"
-              class="flex-1 py-2.5 px-4 bg-[#BA5420] hover:bg-[#9E4314] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+              class="flex-1 dash-btn-primary py-2.5 px-4"
             >
-              <span>🍳</span>
+              <SvgIcon name="chef" class="w-4 h-4 text-white" />
               <span>Start Baking in Kitchen</span>
             </button>
           </div>
@@ -502,12 +540,12 @@
 
         <!-- 4. STATUS: Preparing -> Artisan Decorating in Progress -->
         <div v-else-if="selectedRequest.status === 'Preparing'" class="pt-2 border-t border-[#EFE8DF] space-y-3">
-          <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl space-y-1 text-xs text-blue-900">
+          <div class="p-3.5 bg-[#F3E9DC] border border-[#D9C4AF] dark:bg-[#2A1B13] dark:border-[#4A3124] rounded-xl space-y-1 text-sm text-[#553B2D] dark:text-[#E8D8C4]">
             <div class="font-bold flex items-center space-x-1.5">
-              <span>👨‍🍳</span>
+              <SvgIcon name="chef" class="w-4 h-4 text-[#DE1B54]" />
               <span>Baking &amp; Decorating in Progress</span>
             </div>
-            <p class="text-[11px] text-blue-800">
+            <p class="text-sm">
               Bakehouse ovens fired, sponge tiers cooling, and master decorator applying custom fondant/piping.
             </p>
           </div>
@@ -516,21 +554,21 @@
             type="button"
             @click="updateStatus('Ready')"
             :disabled="isProcessing"
-            class="w-full py-3 px-4 bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+            class="w-full dash-btn-green py-3 px-4"
           >
-            <span>🎂</span>
+            <SvgIcon name="cake" class="w-4 h-4 text-white" />
             <span>Mark Cake Finished &amp; Ready for Handover</span>
           </button>
         </div>
 
         <!-- 5. STATUS: Ready -> Ready for Handover -->
         <div v-else-if="selectedRequest.status === 'Ready'" class="pt-2 border-t border-[#EFE8DF] space-y-3">
-          <div class="p-3.5 bg-purple-50 border border-purple-200 rounded-xl space-y-1 text-xs text-purple-900">
+          <div class="p-3.5 bg-[#F3E9DC] border border-[#D9C4AF] dark:bg-[#2A1B13] dark:border-[#4A3124] rounded-xl space-y-1 text-sm text-[#553B2D] dark:text-[#E8D8C4]">
             <div class="font-bold flex items-center space-x-1.5">
-              <span>🎉</span>
+              <SvgIcon name="sparkles" class="w-4 h-4 text-[#DE1B54]" />
               <span>Cake Finished &amp; Ready at Branch!</span>
             </div>
-            <p class="text-[11px] text-purple-800">
+            <p class="text-sm">
               Boxed and stored in chilled display. Awaiting customer collection or courier dispatch.
             </p>
           </div>
@@ -539,9 +577,9 @@
             type="button"
             @click="updateStatus('Delivered')"
             :disabled="isProcessing"
-            class="w-full py-3 px-4 bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center justify-center space-x-2"
+            class="w-full dash-btn-green py-3 px-4"
           >
-            <span>✓</span>
+            <SvgIcon name="check" class="w-4 h-4 text-white" />
             <span>Complete &amp; Hand Over to Customer</span>
           </button>
         </div>
@@ -549,7 +587,7 @@
         <!-- 6. STATUS: Delivered / Completed -->
         <div v-else-if="selectedRequest.status === 'Delivered' || selectedRequest.status === 'Picked up'" class="pt-2 border-t border-[#EFE8DF] space-y-2">
           <div class="p-3.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 flex items-center space-x-2 font-bold">
-            <span>✓</span>
+            <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
             <span>Order Completed &amp; Handed Over.</span>
           </div>
         </div>
@@ -565,56 +603,54 @@
       </div>
     </div>
 
-    <!-- Official Quotation Slip Modal (Printable / PDF) -->
+    <!-- Official Quotation Slip Modal (Printable / PDF) - Requirement 8: Vertically scrollable without cutoffs -->
     <div
       v-if="showQuotationModal && selectedRequest"
-      class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
       @click.self="showQuotationModal = false"
     >
-      <div class="relative max-w-2xl w-full bg-[#FAF7F2] rounded-3xl shadow-2xl border border-[#E9E0D4] overflow-hidden my-8 print:m-0 print:border-none print:shadow-none print:w-full">
-        <!-- Modal Top Bar -->
-        <div class="bg-[#3D251E] text-white px-6 py-4 flex items-center justify-between print:hidden">
+      <div class="relative max-w-2xl w-full max-h-[90vh] flex flex-col bg-[#FAF7F2] rounded-3xl shadow-2xl border border-[#E9E0D4] overflow-hidden my-auto print:m-0 print:max-h-none print:border-none print:shadow-none print:w-full">
+        <!-- Modal Top Bar (Sticky / Non-shrinking) -->
+        <div class="shrink-0 bg-[#3D251E] text-white px-6 py-4 flex items-center justify-between print:hidden">
           <div class="flex items-center space-x-2">
-            <span class="text-lg">🧁</span>
-            <span class="font-serif font-bold text-base tracking-wide">SweetBakes Official Quotation</span>
+            <SvgIcon name="cupcake" class="w-5 h-5 text-[#DE1B54]" />
+            <span class="font-serif font-bold text-base tracking-wide">Kenean Official Quotation</span>
           </div>
           <div class="flex items-center space-x-2">
             <button
               type="button"
               @click="printQuotation"
-              class="px-3 py-1.5 bg-[#BA5420] hover:bg-[#9E4314] text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1"
+              class="px-3 py-1.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1"
             >
-              <span>🖨️</span>
+              <SvgIcon name="printer" class="w-4 h-4" />
               <span>Print / Save PDF</span>
             </button>
             <button
               type="button"
               @click="showQuotationModal = false"
               class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center cursor-pointer transition"
-            >
-              ✕
-            </button>
+            ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
           </div>
         </div>
 
-        <!-- Quotation Document Body (Printable Area) -->
-        <div id="quotation-print-area" class="p-6 sm:p-8 space-y-6 bg-[#FAF7F2] text-[#2D231D]">
+        <!-- Quotation Document Body (Printable Area with smooth vertical scrolling) -->
+        <div id="quotation-print-area" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 bg-[#FAF7F2] text-[#2D231D]">
           <!-- Document Header -->
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-[#3D251E]/20 pb-5">
             <div>
-              <div class="font-serif text-2xl font-black text-[#3D251E] tracking-tight">SweetBakes Bakery</div>
+              <div class="font-serif text-2xl font-black text-[#3D251E] tracking-tight">Kenean Cake &amp; Bread</div>
               <div class="text-xs text-[#7A6B60] mt-0.5 font-medium">Artisan Patisserie &amp; Bespoke Celebration Cakes</div>
               <div class="text-xs text-[#5A4B41] mt-1">
-                📍 {{ selectedRequest.branch?.branch_name || 'Bole Main Branch' }}, Dessie &amp; Addis Ababa
+                <span class="inline-flex items-center gap-1"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ selectedRequest.branch?.branch_name || 'Main Branch - Dessie Piazza' }}, Dessie, Ethiopia</span></span>
               </div>
               <div class="text-xs text-[#5A4B41]">
-                📞 +251 921 894 395 &middot; info@sweetbakes.et
+                <span class="inline-flex items-center gap-1"><SvgIcon name="phone" class="w-3.5 h-3.5 text-gray-500" /><span>{{ selectedRequest.branch?.phone || '+251 91 122 3344' }} &middot; info@keneanbakery.com</span></span>
               </div>
             </div>
 
             <div class="sm:text-right bg-white p-3.5 rounded-2xl border border-[#E9E0D4] shadow-2xs">
               <div class="text-[10px] font-bold text-[#8A7B71] uppercase tracking-wider">Official Quotation</div>
-              <div class="text-lg font-mono font-black text-[#BA5420] mt-0.5">
+              <div class="text-lg font-mono font-black text-[#DE1B54] mt-0.5">
                 QT-{{ selectedRequest.request_number }}
               </div>
               <div class="text-xs text-[#7A6B60] mt-1">
@@ -636,14 +672,14 @@
               <div class="text-[#5A4B41]" v-if="getCustomerPhone(selectedRequest)">
                 Phone: {{ getCustomerPhone(selectedRequest) }}
               </div>
-              <div class="text-[#5A4B41]" v-if="selectedRequest.user?.email">
-                Email: {{ selectedRequest.user.email }}
+              <div class="text-[#5A4B41]" v-if="selectedRequest.customer_email || selectedRequest.user?.email">
+                Email: {{ selectedRequest.customer_email || selectedRequest.user.email }}
               </div>
             </div>
 
             <div class="space-y-1 text-xs sm:text-right">
               <div class="text-[10px] font-bold text-[#8A7B71] uppercase tracking-wider">Event &amp; Fulfillment Schedule</div>
-              <div class="text-sm font-bold text-[#BA5420]">
+              <div class="text-sm font-bold text-[#DE1B54]">
                 Due: {{ selectedRequest.needed_by }}
               </div>
               <div class="text-[#5A4B41]">
@@ -675,7 +711,7 @@
               </div>
               <div v-if="selectedRequest.inscription" class="pt-2 border-t border-[#F0EAE1]">
                 <span class="text-[#8A7B71] block text-[11px]">Custom Inscription Piped on Cake:</span>
-                <span class="font-serif italic text-sm text-[#BA5420] font-bold">"{{ selectedRequest.inscription }}"</span>
+                <span class="font-serif italic text-sm text-[#DE1B54] font-bold">"{{ selectedRequest.inscription }}"</span>
               </div>
               <div v-if="selectedRequest.design" class="pt-2 border-t border-[#F0EAE1]">
                 <span class="text-[#8A7B71] block text-[11px]">Decorator Notes &amp; Theme:</span>
@@ -727,7 +763,7 @@
                 <tfoot class="bg-[#FAF7F2] border-t-2 border-[#E9E0D4]">
                   <tr>
                     <td class="py-3 px-4 font-black text-sm text-[#3D251E]">Total Quoted Price</td>
-                    <td class="py-3 px-4 text-right font-black text-base text-[#BA5420]">
+                    <td class="py-3 px-4 text-right font-black text-base text-[#DE1B54]">
                       ETB {{ Number(quoteForm.quoted_price || selectedRequest.quoted_price || 0).toLocaleString() }}
                     </td>
                   </tr>
@@ -753,9 +789,9 @@
           </div>
 
           <!-- Notes / Special Instructions -->
-          <div v-if="quoteForm.quote_notes || selectedRequest.design_config?.official_quote?.quote_notes" class="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs space-y-1">
-            <span class="font-bold text-amber-900 block">Chef &amp; Baker Notes:</span>
-            <p class="text-amber-800 leading-snug">{{ quoteForm.quote_notes || selectedRequest.design_config?.official_quote?.quote_notes }}</p>
+          <div v-if="quoteForm.quote_notes || selectedRequest.design_config?.official_quote?.quote_notes" class="p-3 bg-slate-50 border border-slate-200 dark:bg-slate-900/60 dark:border-slate-800 rounded-xl text-xs space-y-1">
+            <span class="font-bold text-[#2B1810] dark:text-[#FAF4ED] block">Chef &amp; Baker Notes:</span>
+            <p class="text-[#7A6B60] dark:text-[#A69284] leading-snug">{{ quoteForm.quote_notes || selectedRequest.design_config?.official_quote?.quote_notes }}</p>
           </div>
 
           <!-- Bakery Terms & Conditions -->
@@ -784,29 +820,32 @@
           type="button"
           @click="previewImage = null"
           class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-black font-bold flex items-center justify-center shadow-lg cursor-pointer"
-        >
-          ✕
-        </button>
+        ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
+import { useToastStore } from '../../stores/toast';
+import { useDialogStore } from '../../stores/dialog';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import api from '../../api';
 
+const router = useRouter();
 const authStore = useAuthStore();
-const isSuperAdmin = computed(() => authStore.user?.role === 'Super Admin');
-const isBranchScoped = computed(() => authStore.user?.role !== 'Super Admin');
+const realtimeStore = useRealtimeStore();
+const toast = useToastStore();
+const dialog = useDialogStore();
+const isBranchScoped = computed(() => true);
 const userBranchId = computed(() => authStore.user?.branch_id || authStore.user?.branch?.branch_id);
 const userBranchName = computed(() => authStore.user?.branch?.branch_name || 'My Branch');
 const canQuote = computed(() => [
-  'Super Admin',
-  'Main Branch Manager',
-  'Branch Manager',
-  'Branch Admin',
   'Branch Seller',
   'Branch Seller / Cashier',
   'Cashier',
@@ -894,7 +933,14 @@ const openQuoteSlipModal = () => {
 };
 
 const printQuotation = () => {
+  const originalTitle = document.title;
+  if (selectedRequest.value?.request_number) {
+    document.title = `Kenean-Quotation-${selectedRequest.value.request_number}`;
+  }
   window.print();
+  setTimeout(() => {
+    document.title = originalTitle;
+  }, 1000);
 };
 
 const filteredRequests = computed(() => {
@@ -912,26 +958,32 @@ const filteredRequests = computed(() => {
   });
 });
 
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedRequests,
+} = usePagination(filteredRequests, 10, {
+  watchFilters: [selectedStatusFilter, searchQuery, selectedBranch],
+});
+
 const statusBadgeStyle = (status) => {
   switch (status) {
     case 'Submitted':
-      return 'bg-amber-50 text-amber-800 border border-amber-200';
+      return 'dash-badge-pending';
     case 'Quoted':
-      return 'bg-amber-100 text-amber-900 border border-amber-300';
-    case 'Confirmed':
-      return 'bg-emerald-50 text-emerald-800 border border-emerald-200';
     case 'Preparing':
-      return 'bg-rose-50 text-[#DE1B54] border border-rose-200';
     case 'Ready':
-      return 'bg-purple-50 text-purple-800 border border-purple-200';
+      return 'dash-badge-preparing';
+    case 'Confirmed':
     case 'Delivered':
     case 'Picked up':
-      return 'bg-gray-100 text-gray-700 border border-gray-300';
+      return 'dash-badge-delivered';
     case 'Rejected':
     case 'Cancelled':
-      return 'bg-rose-50 text-rose-700 border border-rose-200';
+      return 'dash-badge-danger';
     default:
-      return 'bg-gray-50 text-gray-700 border border-gray-200';
+      return 'dash-badge-neutral';
   }
 };
 
@@ -958,14 +1010,11 @@ const loadRequests = async () => {
     summary.value = res.data.summary || { submitted: 0, quoted: 0, confirmed: 0, ready_this_week: 0 };
 
     if (!selectedRequest.value && requests.value.length > 0) {
-      selectedRequest.value = requests.value[0];
+      selectRequest(requests.value[0]);
     } else if (selectedRequest.value) {
-      selectedRequest.value = requests.value.find((r) => r.request_id === selectedRequest.value.request_id) || requests.value[0] || null;
-    }
-
-    if (selectedRequest.value?.quoted_price) {
-      quoteForm.value.quoted_price = Number(selectedRequest.value.quoted_price);
-      quoteForm.value.deposit_percentage = selectedRequest.value.deposit_required_percentage ? Number(selectedRequest.value.deposit_required_percentage) : 50;
+      const updated = requests.value.find((r) => r.request_id === selectedRequest.value.request_id) || requests.value[0] || null;
+      if (updated) selectRequest(updated);
+      else selectedRequest.value = null;
     }
   } catch (err) {
     console.error('Failed to load custom cakes', err);
@@ -975,24 +1024,33 @@ const loadRequests = async () => {
 const selectRequest = (req) => {
   selectedRequest.value = req;
   const oq = req.design_config?.official_quote;
+  const est = Number(req.design_config?.estimatedPrice || 0);
   if (oq) {
     quoteForm.value.base_sponge_price = oq.base_sponge_price || 0;
     quoteForm.value.artistry_price = oq.artistry_price || 0;
     quoteForm.value.topper_price = oq.topper_price || 0;
     quoteForm.value.quote_notes = oq.quote_notes || '';
+    quoteForm.value.quoted_price = req.quoted_price ? Number(req.quoted_price) : null;
   } else if (req.quoted_price) {
     const qp = Number(req.quoted_price);
     quoteForm.value.base_sponge_price = Math.round(qp * 0.6);
     quoteForm.value.artistry_price = Math.round(qp * 0.3);
     quoteForm.value.topper_price = Math.round(qp * 0.1);
     quoteForm.value.quote_notes = '';
+    quoteForm.value.quoted_price = qp;
+  } else if (est > 0) {
+    quoteForm.value.base_sponge_price = Math.round(est * 0.6);
+    quoteForm.value.artistry_price = Math.round(est * 0.3);
+    quoteForm.value.topper_price = Math.max(0, est - Math.round(est * 0.6) - Math.round(est * 0.3));
+    quoteForm.value.quoted_price = est;
+    quoteForm.value.quote_notes = '';
   } else {
     quoteForm.value.base_sponge_price = 0;
     quoteForm.value.artistry_price = 0;
     quoteForm.value.topper_price = 0;
+    quoteForm.value.quoted_price = null;
     quoteForm.value.quote_notes = '';
   }
-  quoteForm.value.quoted_price = req.quoted_price ? Number(req.quoted_price) : null;
   quoteForm.value.deposit_percentage = req.deposit_required_percentage ? Number(req.deposit_required_percentage) : 50;
   rejectionReason.value = '';
 };
@@ -1012,9 +1070,10 @@ const submitQuote = async () => {
     });
     selectedRequest.value = res.data;
     successMsg.value = `Official quote sent to customer for #${selectedRequest.value.request_number}: ETB ${Number(quoteForm.value.quoted_price).toLocaleString()}`;
+    toast.success(successMsg.value);
     await loadRequests();
   } catch (err) {
-    alert(err.response?.data?.message || 'Failed to submit quote');
+    toast.error(err.response?.data?.message || 'Failed to submit quote');
   } finally {
     isProcessing.value = false;
   }
@@ -1022,7 +1081,12 @@ const submitQuote = async () => {
 
 const promptUpdateQuote = async () => {
   if (!selectedRequest.value) return;
-  const newPrice = prompt(`Enter new quoted price (ETB) for #${selectedRequest.value.request_number}:`, selectedRequest.value.quoted_price || '');
+  const newPrice = await dialog.prompt({
+    title: 'Update Quotation Price',
+    message: `Enter new quoted price (ETB) for #${selectedRequest.value.request_number}:`,
+    defaultValue: selectedRequest.value.quoted_price || '',
+    placeholder: 'Amount in ETB (e.g. 1500)',
+  });
   if (!newPrice || isNaN(Number(newPrice))) return;
 
   isProcessing.value = true;
@@ -1033,9 +1097,10 @@ const promptUpdateQuote = async () => {
     });
     selectedRequest.value = res.data;
     successMsg.value = `Updated quote to ETB ${Number(newPrice).toLocaleString()}`;
+    toast.success(successMsg.value);
     await loadRequests();
   } catch (err) {
-    alert(err.response?.data?.message || 'Failed to update quote');
+    toast.error(err.response?.data?.message || 'Failed to update quote');
   } finally {
     isProcessing.value = false;
   }
@@ -1049,9 +1114,10 @@ const updateStatus = async (newStatus) => {
       status: newStatus,
     });
     successMsg.value = `Custom cake #${selectedRequest.value.request_number} marked as "${newStatus}"!`;
+    toast.success(successMsg.value);
     await loadRequests();
   } catch (err) {
-    alert(err.response?.data?.message || 'Failed to update status');
+    toast.error(err.response?.data?.message || 'Failed to update status');
   } finally {
     isProcessing.value = false;
   }
@@ -1059,7 +1125,12 @@ const updateStatus = async (newStatus) => {
 
 const rejectRequest = async () => {
   if (!selectedRequest.value) return;
-  const reason = rejectionReason.value || prompt(`Enter reason for declining #${selectedRequest.value.request_number}:`, 'Cannot fulfill requested design on schedule');
+  const reason = rejectionReason.value || await dialog.prompt({
+    title: 'Decline Custom Cake Request',
+    message: `Enter reason for declining #${selectedRequest.value.request_number}:`,
+    defaultValue: 'Cannot fulfill requested design on schedule',
+    placeholder: 'Reason for declining...',
+  });
   if (reason === null) return;
 
   isProcessing.value = true;
@@ -1069,19 +1140,87 @@ const rejectRequest = async () => {
       rejection_reason: reason,
     });
     successMsg.value = `Request #${selectedRequest.value.request_number} declined.`;
+    toast.info(successMsg.value);
     await loadRequests();
   } catch (err) {
-    alert(err.response?.data?.message || 'Failed to decline request');
+    toast.error(err.response?.data?.message || 'Failed to decline request');
   } finally {
     isProcessing.value = false;
   }
 };
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(async () => {
+  if (['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'].includes(authStore.user?.role)) {
+    toast.error('Custom cake orders belong exclusively to branch sellers.');
+    router.replace('/admin/overview');
+    return;
+  }
   try {
     const bRes = await api.get('/branches');
     branches.value = bRes.data || [];
   } catch (e) {}
-  loadRequests();
+  await loadRequests();
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('cake', () => loadRequests()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadRequests();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>
+
+<style>
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 100% !important;
+    background: #ffffff !important;
+    color: #1a1412 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  aside, header, nav, .print\:hidden, .no-print {
+    display: none !important;
+  }
+
+  /* When printing quotation modal */
+  .fixed.inset-0.z-50 {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  #quotation-print-area {
+    display: block !important;
+    width: 100% !important;
+    max-width: 760px !important;
+    margin: 0 auto !important;
+    padding: 16px 20px !important;
+    background: #ffffff !important;
+    border: 1px solid #d4c8be !important;
+    border-radius: 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+</style>

@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-white dark:bg-[#1E120B] rounded-2xl border border-gray-200/80 dark:border-[#382318] p-3 sm:p-3.5 space-y-3 flex flex-col justify-between h-full shadow-2xs overflow-hidden select-none">
+  <div class="bg-white dark:bg-[#1E120B] rounded-2xl border border-gray-200/80 dark:border-[#382318] p-3.5 sm:p-4 space-y-3.5 flex flex-col justify-between h-full shadow-2xs overflow-hidden select-none">
     
     <!-- Image Box Skeleton with Shimmer Wave -->
-    <div class="relative aspect-4/3 rounded-xl overflow-hidden shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E]">
+    <div class="relative aspect-[5/4] rounded-xl overflow-hidden shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E]">
       <!-- Floating Tag Placeholder -->
       <div class="absolute top-2.5 left-2.5 w-16 h-5 rounded-full bg-white/70 dark:bg-white/10"></div>
       <!-- Wishlist Placeholder -->
@@ -14,12 +14,6 @@
       <div class="space-y-2">
         <!-- Title Line -->
         <div class="h-4 rounded-md shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E] w-3/4"></div>
-        
-        <!-- Stars & Reviews Line -->
-        <div class="flex items-center space-x-2 pt-0.5">
-          <div class="h-3 rounded-md shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E] w-16"></div>
-          <div class="h-3 rounded-md shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E] w-10"></div>
-        </div>
 
         <!-- Short Description Line -->
         <div class="h-3 rounded-md shimmer-wave bg-[#F0E8DF] dark:bg-[#25150E] w-full"></div>

@@ -5,7 +5,7 @@
     <div class="bg-[#FAF7F5] dark:bg-[#170E0A] border-b border-[#EFE8E1] dark:border-[#382318] py-3.5 w-full">
       <div class="sweetbakes-container flex items-center space-x-2 text-xs text-[#786B60] dark:text-[#AFA39B]">
         <router-link to="/" class="hover:text-[#DE1B54] transition flex items-center space-x-1">
-          <span>🏠</span>
+          <SvgIcon name="store" class="w-4 h-4 text-rose-500" />
           <span>{{ localeStore.t('home') }}</span>
         </router-link>
         <span>&rsaquo;</span>
@@ -22,7 +22,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
           
           <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EFE8E1] dark:border-[#382318] shadow-2xs space-y-1 hover:shadow-md transition-shadow">
-            <div class="text-2xl sm:text-3xl">🚚</div>
+            <SvgIcon name="truck" class="w-7 h-7 mx-auto text-[#DE1B54]" />
             <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-white">
               {{ localeStore.isAmharic ? 'ነፃ ማድረሻ' : 'Free Local Delivery' }}
             </h4>
@@ -32,7 +32,7 @@
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EFE8E1] dark:border-[#382318] shadow-2xs space-y-1 hover:shadow-md transition-shadow">
-            <div class="text-2xl sm:text-3xl">🌿</div>
+            <SvgIcon name="leaf" class="w-7 h-7 mx-auto text-emerald-600" />
             <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-white">
               {{ localeStore.isAmharic ? 'የጾም ኬኮች' : "Ye'Tsom Vegan" }}
             </h4>
@@ -42,7 +42,7 @@
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EFE8E1] dark:border-[#382318] shadow-2xs space-y-1 hover:shadow-md transition-shadow">
-            <div class="text-2xl sm:text-3xl">🎂</div>
+            <SvgIcon name="cake" class="w-7 h-7 mx-auto text-[#DE1B54]" />
             <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-white">
               {{ localeStore.isAmharic ? 'ብጁ ኬኮች' : 'Custom Cake Studio' }}
             </h4>
@@ -52,7 +52,7 @@
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E120B] border border-[#EFE8E1] dark:border-[#382318] shadow-2xs space-y-1 hover:shadow-md transition-shadow">
-            <div class="text-2xl sm:text-3xl">📍</div>
+            <SvgIcon name="map-pin" class="w-7 h-7 mx-auto text-[#DE1B54]" />
             <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-white">
               {{ branchCount }} {{ localeStore.isAmharic ? 'ቅርንጫፍ' : (branchCount === 1 ? 'Bakery Branch' : 'Bakery Branches') }}
             </h4>

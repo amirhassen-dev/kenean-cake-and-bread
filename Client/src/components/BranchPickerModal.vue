@@ -26,7 +26,7 @@
         <!-- Modal Header -->
         <div class="px-5 sm:px-7 py-4 bg-[#FAF7F5] dark:bg-[#2A1810] border-b border-gray-100 dark:border-[#382318] flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
-            <span class="text-2xl">📍</span>
+            <SvgIcon name="map-pin" class="w-6 h-6 text-[#DE1B54]" />
             <div>
               <h2 class="font-serif font-black text-base sm:text-lg text-[#2A1810] dark:text-[#FAF3EE] leading-tight">
                 {{ localeStore.t('choose_branch_title') || 'Choose Your Bakery Branch' }}
@@ -41,19 +41,17 @@
             @click="close"
             class="w-8 h-8 rounded-full bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] hover:bg-rose-50 dark:hover:bg-[#341822] text-[#786B60] dark:text-gray-300 hover:text-[#DE1B54] flex items-center justify-center text-sm cursor-pointer transition"
             title="Close"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-4 h-4" /></button>
         </div>
 
         <!-- Search Bar & Filter -->
         <div class="p-4 sm:p-5 bg-white dark:bg-[#1E120B] border-b border-gray-100 dark:border-[#382318] space-y-3">
           <div class="relative">
-            <span class="absolute left-3.5 top-2.5 text-gray-400">🔍</span>
+            <SvgIcon name="search" class="absolute left-3.5 top-3 w-4 h-4 text-gray-400" />
             <input
               v-model="searchQuery"
               type="text"
-              :placeholder="localeStore.isAmharic ? 'ቅርንጫፍ በስም ወይም አድራሻ ይፈልጉ (ለምሳሌ: መገናኛ፣ ቦሌ፣ ፒያሳ)...' : 'Search branch by name, city, or address (e.g. Megenagna, Bole, Piassa)...'"
+              :placeholder="localeStore.isAmharic ? 'ቅርንጫፍ በስም ወይም አድራሻ ይፈልጉ (ለምሳሌ: ፒያሳ፣ ሆቴ፣ ቧንቧ ውሃ፣ እሮቢት)...' : 'Search branch by name, area, or address (e.g. Piazza, Buabuha, Erobit, Hotte)...'"
               class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-2xl py-2.5 pl-10 pr-4 text-xs text-[#2A1810] dark:text-[#FAF3EE] placeholder:text-[#A8988E] focus:outline-none transition min-h-[42px]"
             />
             <button
@@ -80,11 +78,56 @@
 
         <!-- Branches List Container -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+          <!-- "All Branches" Card (Default Browsing Option) -->
+          <div
+            v-if="!searchQuery"
+            class="p-4 sm:p-4.5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+            :class="!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all'
+              ? 'bg-rose-50/60 dark:bg-[#341822]/40 border-[#DE1B54] shadow-xs'
+              : 'bg-white dark:bg-[#24160E] border-gray-200 dark:border-[#382318] hover:border-rose-300 dark:hover:border-rose-900/50 hover:bg-[#FAF7F5] dark:hover:bg-[#2A1810]'"
+          >
+            <div class="space-y-1 flex-1 min-w-0">
+              <div class="flex items-center space-x-2 flex-wrap">
+                <h3 class="font-serif font-bold text-sm sm:text-base text-[#2A1810] dark:text-[#FAF3EE] truncate">
+                  {{ localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (ደሴ)' : 'All Branches (Dessie)' }}
+                </h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-[#DE1B54] dark:bg-rose-950/60 dark:text-rose-300">
+                  {{ localeStore.isAmharic ? 'የነባሪ ካታሎግ' : 'Default Browsing' }}
+                </span>
+                <span v-if="!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all'" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#387A54] text-white">
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="check" class="w-3 h-3 text-white" /><span>{{ localeStore.isAmharic ? "ንቁ ምርጫ" : "Active Browsing" }}</span></span>
+                </span>
+              </div>
+              <div class="text-xs text-[#786B60] dark:text-[#C5B7AF] flex items-center space-x-1.5">
+                <SvgIcon name="globe" class="w-4 h-4 text-gray-500" />
+                <span class="truncate">{{ localeStore.isAmharic ? 'በደሴ ውስጥ ካሉ ሁሉም ቅርንጫፎች የተውጣጡ ምርቶችን ይመልከቱ' : 'Browse products available from every branch in Dessie' }}</span>
+              </div>
+            </div>
+            <div class="sm:shrink-0 flex sm:flex-col items-center justify-end">
+              <button
+                v-if="!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all'"
+                disabled
+                class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#387A54] text-white text-xs font-bold shadow-xs cursor-default flex items-center justify-center space-x-1.5"
+              >
+                <SvgIcon name="check" class="w-3.5 h-3.5" />
+                <span>{{ localeStore.isAmharic ? 'የተመረጠ' : 'Selected' }}</span>
+              </button>
+              <button
+                v-else
+                @click="chooseAllBranches"
+                class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95 flex items-center justify-center space-x-1.5"
+              >
+                <span>{{ localeStore.isAmharic ? 'ሁሉንም ምረጥ' : 'Select All Branches' }}</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
           <div v-if="filteredBranches.length === 0" class="py-12 text-center space-y-2">
-            <div class="text-3xl">🔍</div>
+            <SvgIcon name="search" class="w-8 h-8 mx-auto text-gray-400" />
             <div class="font-serif font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? 'ምንም ቅርንጫፍ አልተገኘም' : 'No branches found' }}</div>
             <p class="text-xs text-[#786B60] dark:text-[#C5B7AF]">
-              {{ localeStore.isAmharic ? `ከ"${searchQuery}" ጋር የሚዛመድ ቅርንጫፍ የለም። "መገናኛ"፣ "ቦሌ" ወይም "ፒያሳ" ብለው ይሞክሩ::` : `No location matched "${searchQuery}". Try searching for "Megenagna", "Bole", or "Piassa".` }}
+              {{ localeStore.isAmharic ? `ከ"${searchQuery}" ጋር የሚዛመድ ቅርንጫፍ የለም። "ፒያሳ"፣ "ሆቴ" ወይም "እሮቢት" ብለው ይሞክሩ::` : `No location matched "${searchQuery}". Try searching for "Piazza", "Hotte", or "Erobit".` }}
             </p>
           </div>
 
@@ -105,7 +148,7 @@
                 <span
                   class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
                   :class="branch.branch_type === 'Main'
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                    ? 'bg-blue-100 text-[#2563EB] dark:bg-blue-950 dark:text-blue-300'
                     : 'bg-rose-100 text-[#DE1B54] dark:bg-rose-950/60 dark:text-rose-300'"
                 >
                   {{ branch.branch_type === 'Main' ? (localeStore.isAmharic ? 'ዋና ማዕከል' : 'Central HQ') : (branch.branch_code || 'Bakehouse') }}
@@ -114,30 +157,30 @@
                   {{ localeStore.isAmharic ? 'ለግዢ ዝግ ነው' : 'Shopping Unavailable' }}
                 </span>
                 <span v-else-if="branchStore.selectedBranchId === branch.branch_id" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#387A54] text-white">
-                  {{ localeStore.isAmharic ? '✓ ንቁ ቅርንጫፍ' : '✓ Active' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="check" class="w-3 h-3 text-white" /><span>{{ localeStore.isAmharic ? "ንቁ ቅርንጫፍ" : "Active" }}</span></span>
                 </span>
               </div>
 
               <!-- Shopping Unavailable Warning Notice -->
               <div v-if="branch.is_shopping_enabled === false" class="p-2 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 text-[11px] text-[#B84B42] dark:text-rose-400 font-semibold flex items-center space-x-1.5">
-                <span>⚠️</span>
+                <SvgIcon name="alert-triangle" class="w-4 h-4 text-rose-500 shrink-0" />
                 <span>{{ localeStore.isAmharic ? 'ይቅርታ፣ ይህ ቅርንጫፍ በአሁኑ ጊዜ ለግዢ ዝግ ነው።' : 'Sorry, this branch is currently unavailable for shopping.' }}</span>
               </div>
 
               <!-- Address & City -->
               <div class="text-xs text-[#786B60] dark:text-[#C5B7AF] flex items-center space-x-1.5">
-                <span class="text-rose-500 shrink-0">📍</span>
+                <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0" />
                 <span class="truncate">{{ branch.address || branch.city || (localeStore.isAmharic ? 'ደሴ' : 'Dessie') }}</span>
               </div>
 
               <!-- Phone & Opening Hours -->
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#786B60] dark:text-[#C5B7AF] pt-0.5">
                 <div class="flex items-center space-x-1">
-                  <span>🕒</span>
+                  <SvgIcon name="clock" class="w-3.5 h-3.5 text-gray-400 shrink-0" />
                   <span>{{ branch.opening_hours || (localeStore.isAmharic ? 'ሰኞ – እሁድ: 1:00 – 3:00' : 'Mon – Sun: 07:00 – 21:00') }}</span>
                 </div>
                 <div class="flex items-center space-x-1">
-                  <span>📞</span>
+                  <SvgIcon name="phone" class="w-3.5 h-3.5 text-gray-400 shrink-0" />
                   <a :href="`tel:${branch.phone || '+251911123456'}`" class="hover:text-[#DE1B54] font-medium underline">
                     {{ branch.phone || '+251 911 123 456' }}
                   </a>
@@ -147,13 +190,13 @@
               <!-- Fast fulfillment tags -->
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <span class="px-2 py-0.5 rounded-md bg-[#FAF7F5] dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] text-[10px] text-[#786B60] dark:text-[#C5B7AF]">
-                  🚚 {{ localeStore.isAmharic ? 'ማድረስ' : 'Home Delivery' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="truck" class="w-3 h-3 text-gray-500" /><span>{{ localeStore.isAmharic ? "ማድረስ" : "Home Delivery" }}</span></span>
                 </span>
                 <span class="px-2 py-0.5 rounded-md bg-[#FAF7F5] dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] text-[10px] text-[#786B60] dark:text-[#C5B7AF]">
-                  🏪 {{ localeStore.isAmharic ? 'በነፃ መውሰድ' : 'Free Shop Pickup' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="store" class="w-3 h-3 text-gray-500" /><span>{{ localeStore.isAmharic ? "በነፃ መውሰድ" : "Free Shop Pickup" }}</span></span>
                 </span>
                 <span class="px-2 py-0.5 rounded-md bg-[#FAF7F5] dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] text-[10px] text-[#786B60] dark:text-[#C5B7AF]">
-                  🎂 {{ localeStore.isAmharic ? 'ብጁ ኬክ' : 'Custom Cakes' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-3 h-3 text-gray-500" /><span>{{ localeStore.isAmharic ? "ብጁ ኬክ" : "Custom Cakes" }}</span></span>
                 </span>
               </div>
             </div>
@@ -165,7 +208,7 @@
                 disabled
                 class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 text-xs font-bold border border-gray-200 dark:border-gray-700 cursor-not-allowed flex items-center justify-center space-x-1.5"
               >
-                <span>✕</span>
+                <SvgIcon name="x" class="w-3.5 h-3.5" />
                 <span>{{ localeStore.isAmharic ? 'ለግዢ ዝግ ነው' : 'Unavailable' }}</span>
               </button>
               <button
@@ -173,7 +216,7 @@
                 disabled
                 class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#387A54] text-white text-xs font-bold shadow-xs cursor-default flex items-center justify-center space-x-1.5"
               >
-                <span>✓</span>
+                <SvgIcon name="check" class="w-3.5 h-3.5" />
                 <span>{{ localeStore.isAmharic ? 'ንቁ ቅርንጫፍ' : 'Active Branch' }}</span>
               </button>
               <button
@@ -191,7 +234,7 @@
         <!-- Modal Footer: Help / Notice -->
         <div class="px-5 sm:px-7 py-3 bg-[#FAF7F5] dark:bg-[#2A1810] border-t border-gray-100 dark:border-[#382318] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#786B60] dark:text-[#C5B7AF] gap-2">
           <div class="flex items-center space-x-1.5">
-            <span>💡</span>
+            <SvgIcon name="info" class="w-3.5 h-3.5 text-amber-500 shrink-0" />
             <span>{{ localeStore.isAmharic ? 'ቅርንጫፍ መቀየር የምርቶችን ዋጋ እና ክምችት በራስ-ሰር ያድሳል::' : 'Switching branches automatically revalidates all prices and live kitchen stock.' }}</span>
           </div>
           <router-link
@@ -226,8 +269,11 @@ const branchesList = computed(() => {
 });
 
 const activeBranchName = computed(() => {
+  if (!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all') {
+    return localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (ደሴ)' : 'All Branches (Dessie)';
+  }
   const current = branchesList.value.find((b) => b.branch_id === branchStore.selectedBranchId);
-  return current?.branch_name || (branchesList.value[0]?.branch_name || 'Select Branch');
+  return current?.branch_name || (localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች' : 'All Branches');
 });
 
 const filteredBranches = computed(() => {
@@ -251,6 +297,12 @@ function chooseBranch(branch) {
   branchStore.setSelectedBranch(branch.branch_id);
   branchStore.closePicker();
   toastStore.success(`Active bakery branch set to ${branch.branch_name}! Stock and prices updated.`);
+}
+
+function chooseAllBranches() {
+  branchStore.setSelectedBranch(null);
+  branchStore.closePicker();
+  toastStore.info(localeStore.isAmharic ? 'የሁሉንም ቅርንጫፎች ካታሎግ እያዩ ነው::' : 'Browsing products from all branches.');
 }
 
 onMounted(async () => {

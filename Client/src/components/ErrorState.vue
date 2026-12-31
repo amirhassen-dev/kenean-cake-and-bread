@@ -1,8 +1,8 @@
 <template>
-  <div class="text-center py-12 sm:py-16 px-4 rounded-3xl bg-amber-50/40 dark:bg-[#20140E]/80 border border-amber-200/60 dark:border-[#4A2E1E] max-w-lg mx-auto space-y-4 shadow-xs">
+  <div class="text-center py-12 sm:py-16 px-4 rounded-3xl bg-rose-50/40 dark:bg-[#20140E]/80 border border-rose-200/60 dark:border-[#4A2E1E] max-w-lg mx-auto space-y-4 shadow-xs">
     <!-- Warning/Error Icon Badge -->
-    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-white dark:bg-[#2A1810] border border-amber-200 dark:border-[#553522] shadow-md flex items-center justify-center text-3xl sm:text-4xl text-amber-600">
-      <span>⚠️</span>
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-white dark:bg-[#2A1810] border border-rose-200 dark:border-[#553522] shadow-md flex items-center justify-center text-rose-500">
+      <SvgIcon name="alert-triangle" class="w-8 h-8 sm:w-10 sm:h-10 text-rose-500" />
     </div>
 
     <!-- Title & Description -->
@@ -22,7 +22,7 @@
         :disabled="isRetrying"
         class="inline-flex items-center space-x-2 px-6 py-2.5 min-h-[42px] text-xs sm:text-sm font-bold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-full shadow-md hover:shadow-lg transition-all transform hover:scale-105 active:scale-95 disabled:opacity-60 cursor-pointer"
       >
-        <span :class="{ 'animate-spin': isRetrying }">🔄</span>
+        <SvgIcon name="refresh-cw" :class="['w-4 h-4', { 'animate-spin': isRetrying }]" />
         <span>{{ isRetrying ? (isAmharic ? 'በመሞከር ላይ...' : 'Retrying...') : (retryLabel || (isAmharic ? 'እንደገና ይሞክሩ' : 'Retry Again')) }}</span>
       </button>
     </div>

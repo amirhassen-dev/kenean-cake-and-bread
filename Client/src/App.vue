@@ -4,37 +4,68 @@
     <InitialLoadingScreen />
 
     <!-- Slim SweetBakes Berry Pink Top Loading Progress Bar -->
-    <div v-if="isLoading" class="sweet-top-loader">
+    <div v-if="isLoading" class="sweet-top-loader print:hidden">
       <div
         class="sweet-top-loader-bar"
         :style="{ width: `${progress}%`, opacity: progress >= 100 ? 0 : 1 }"
       ></div>
     </div>
 
-    <!-- Router View with Smooth Page Fade Transition -->
-    <router-view v-slot="{ Component }">
-      <transition name="page-fade" mode="out-in">
-        <component :is="Component" />
-      </transition>
+    <!-- Router View with Smooth Page Transition (Layout Level) -->
+    <router-view v-slot="{ Component, route }">
+      <PageTransition
+        :component="Component"
+        :transition-key="route.matched[0]?.path || route.path"
+      />
     </router-view>
 
     <!-- Global SweetBakes Toast Notifications Stack -->
-    <ToastNotification />
+    <ToastNotification class="print:hidden" />
+
+    <!-- Global SweetBakes Confirmation & Prompt Modal Dialog -->
+    <ModalDialog class="print:hidden" />
+
+    <!-- Global 10-Minute Inactivity Warning Modal -->
+    <SessionTimeoutModal class="print:hidden" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import InitialLoadingScreen from './components/InitialLoadingScreen.vue';
+import PageTransition from './components/PageTransition.vue';
 import ToastNotification from './components/ToastNotification.vue';
+import ModalDialog from './components/ModalDialog.vue';
+import SessionTimeoutModal from './components/SessionTimeoutModal.vue';
+import { useInactivityTimeout } from './composables/useInactivityTimeout';
+import { useRealtimeStore } from './stores/realtime';
+import { usePushStore } from './stores/push';
+import { useAuthStore } from './stores/auth';
 
 const router = useRouter();
+const realtimeStore = useRealtimeStore();
+const pushStore = usePushStore();
+const authStore = useAuthStore();
+const inactivityTimeout = useInactivityTimeout();
 const isLoading = ref(false);
 const progress = ref(0);
 let progressTimer = null;
 
-router.beforeEach((to, from, next) => {
+onMounted(() => {
+  realtimeStore.init();
+  pushStore.syncSubscriptionState();
+  inactivityTimeout.init();
+});
+
+watch(
+  () => authStore.token,
+  () => {
+    pushStore.syncSubscriptionState();
+  }
+);
+
+router.beforeEach((to, from) => {
   if (to.path !== from.path) {
     isLoading.value = true;
     progress.value = 25;
@@ -45,7 +76,7 @@ router.beforeEach((to, from, next) => {
       }
     }, 120);
   }
-  next();
+  return true;
 });
 
 router.afterEach(() => {

@@ -5,7 +5,7 @@
       <div class="absolute right-0 top-0 bottom-0 w-full lg:w-[55%] overflow-hidden pointer-events-none">
         <img
           src="/mockup/shop_banner_right.jpg"
-          alt="SweetBakes Help Center Banner"
+          alt="Kenean Cake & Bread Help Center"
           class="w-full h-full object-cover object-center lg:object-left"
           loading="eager"
         />
@@ -27,7 +27,7 @@
 
           <p class="text-xs sm:text-sm text-[#6E5D53] dark:text-[#C5B7AF] flex items-center justify-center lg:justify-start space-x-1.5">
             <span>{{ localeStore.t('faq_hero_desc') }}</span>
-            <span class="text-[#DE1B54] text-base font-bold font-script">♡</span>
+            <SvgIcon name="heart" class="inline-block w-4 h-4 text-[#DE1B54]" />
           </p>
         </div>
       </div>
@@ -85,7 +85,7 @@
       <!-- Still Have Questions Banner -->
       <div class="bg-gradient-to-br from-[#FFF5F2] via-[#FAF7F5] to-[#FFF5F2] dark:from-[#25150E] dark:via-[#1E120B] dark:to-[#25150E] rounded-2xl border border-rose-200/60 dark:border-[#382318] p-8 text-center space-y-4 shadow-xs">
         <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-[#341822] border border-rose-100 dark:border-[#DE1B54]/40 text-[#DE1B54] flex items-center justify-center mx-auto text-2xl shadow-2xs">
-          💬
+          <SvgIcon name="message-square" class="w-4 h-4 text-rose-500 inline-block mr-1" />
         </div>
         <div class="space-y-1">
           <h3 class="font-serif font-black text-xl text-[#2A1810] dark:text-[#FAF3EE]">
@@ -107,22 +107,21 @@
             :href="`tel:${supportPhone}`"
             class="w-full sm:w-auto px-6 py-2.5 min-h-[40px] bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] hover:border-[#DE1B54] text-[#2A1810] dark:text-[#FAF3EE] text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center justify-center space-x-1.5"
           >
-            <span>📞 {{ supportPhone }}</span>
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="phone" class="w-3.5 h-3.5 text-rose-500" /><span>{{ supportPhone }}</span></span>
           </a>
         </div>
       </div>
     </div>
 
     <!-- 3. DECORATIVE WAVE RIBBON ABOVE FOOTER -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-rose-50 via-rose-100/60 to-rose-50 dark:from-[#25150E] dark:via-[#20110A] dark:to-[#170E0A] border-t border-rose-200/60 dark:border-[#382318] py-4 mt-8">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#F8F3EA] via-[#F2E9DB] to-[#F8F3EA] dark:from-[#25150E] dark:via-[#20110A] dark:to-[#170E0A] border-t border-[#E6DED3] dark:border-[#382318] py-4 mt-8">
       <div class="sweetbakes-container flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <div class="flex items-center space-x-1.5 font-script text-2xl text-[#DE1B54]">
-          <span class="font-bold">SweetBakes</span>
-          <span>♡</span>
+        <div class="flex items-center space-x-1.5 font-serif text-lg text-[#29231F] dark:text-[#FAF3EE]">
+          <span class="font-bold">{{ localeStore.isAmharic ? 'ከነአን ኬክ እና ዳቦ · ደሴ' : 'Kenean Cake & Bread · Dessie' }}</span>
+          <SvgIcon name="heart" class="w-4 h-4 text-[#DE1B54]" />
         </div>
-        <div class="font-script text-lg sm:text-xl text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-          <span class="italic">Because life is sweeter with cake!</span>
-          <span class="text-[#DE1B54] not-italic">♡</span>
+        <div class="font-serif text-sm sm:text-base text-[#553B2D] dark:text-[#D7C6B8] flex items-center space-x-1.5">
+          <span class="italic">{{ localeStore.isAmharic ? 'በየቀኑ በፍቅር የተጋገረ ትኩስ ጣዕም' : 'Baked fresh every dawn in Dessie' }}</span>
         </div>
       </div>
     </div>
@@ -138,7 +137,7 @@ const localeStore = useLocaleStore();
 
 const activeCategory = ref('all');
 const openIdx = ref(0);
-const supportPhone = ref('+251 911 123 456');
+const supportPhone = ref('+251 91 122 3344');
 
 onMounted(async () => {
   try {
@@ -176,7 +175,7 @@ const faqs = computed(() => {
       {
         category: 'branches',
         q: 'ከመግዛቴ በፊት የዳቦ ቤት ቅርንጫፍ መምረጥ ለምን አስፈለገ?',
-        a: 'እያንዳንዱ የስዊትቤክስ ቅርንጫፍ በቀን ሁለት ጊዜ ትኩስ ዳቦና ኬክ በራሱ ይጋግራል እንዲሁም የራሱ የምርት ክምችት አለው። ቅርንጫፍዎን መምረጥዎ ትክክለኛውን የምርት ክምችት፣ ዋጋ እና የማድረሻ አማራጮችን ለማግኘት ዋስትና ይሰጣል።',
+        a: 'እያንዳንዱ የከነአን ቅርንጫፍ በቀን ሁለት ጊዜ ትኩስ ዳቦና ኬክ በራሱ ይጋግራል እንዲሁም የራሱ የምርት ክምችት አለው። ቅርንጫፍዎን መምረጥዎ ትክክለኛውን የምርት ክምችት፣ ዋጋ እና የማድረሻ አማራጮችን ለማግኘት ዋስትና ይሰጣል።',
       },
       {
         category: 'branches',
@@ -190,13 +189,13 @@ const faqs = computed(() => {
       },
       {
         category: 'delivery',
-        q: 'በአዲስ አበባ ውስጥ የትኞቹን አካባቢዎች ታደርሳላችሁ?',
-        a: 'አምስቱ ቅርንጫፎቻችን ቦሌ፣ ኪርቆስ፣ የካ፣ አራዳ እና ሲኤምሲ/ጉርድ ሾላን ጨምሮ ዋና ዋና የአዲስ አበባ ክፍለ ከተሞችን ይሸፍናሉ። በየቅርንጫፉ ከ 7 እስከ 12 ኪ.ሜ ርቀት ድረስ ይደርሳል። ዝርዝር የማድረሻ ዞኖችን በእኛ ቅርንጫፎች ገጽ ማየት ይችላሉ።',
+        q: 'በደሴ ውስጥ የትኞቹን አካባቢዎች ታደርሳላችሁ?',
+        a: 'ቅርንጫፎቻችን ፒያሳ እና አራዳ፣ ሆቴ፣ ቧንቧ ውሃ፣ እሮቢት፣ ሰኞ ገበያ፣ መናፈሻ እና ወሎ ሰፈርን ጨምሮ ዋና ዋና የደሴ አካባቢዎችን ይሸፍናሉ። ዝርዝር የማድረሻ ዞኖችን በእኛ ቅርንጫፎች ገጽ ማየት ይችላሉ።',
       },
       {
         category: 'delivery',
         q: 'የትዕዛዝ ማድረሻ ጊዜው ምን ያህል ይፈጃል?',
-        a: 'መደበኛ ትዕዛዞች በ 20 ደቂቃ ውስጥ ታሽገው እንደ ርቀቱ ሁኔታ ከ 35 እስከ 50 ደቂቃ ባለው ጊዜ ውስጥ ደጃፍዎ ይደርሳሉ።',
+        a: 'መደበኛ ትዕዛዞች በ 20 ደቂቃ ውስጥ ታሽገው እንደ ርቀቱ ሁኔታ ከ 30 እስከ 50 ደቂቃ ባለው ጊዜ ውስጥ ደጃፍዎ ይደርሳሉ።',
       },
       {
         category: 'custom_cakes',
@@ -206,7 +205,7 @@ const faqs = computed(() => {
       {
         category: 'custom_cakes',
         q: 'የልዩ ኬክ ዋጋ እና የ 50% ቅድመ ክፍያ እንዴት ይሰራል?',
-        a: 'የኬክ ዲዛይን እና ሃሳብዎን በልዩ ኬክ ስቱዲዮ ውስጥ ካስገቡ በኋላ፣ የመረጡት ቅርንጫፍ ዋና አዘጋጅ ተመልክቶ ይፋዊ ዋጋ በመለያዎ ውስጥ ይልካል። ዋጋውን ተቀብለው 50% ቅድመ ክፍያ ሲፈጽሙ ትዕዛዝዎ ተረጋግጦ ስራ ይጀመራል።',
+        a: 'የኬክ ዲዛይን እና ሃሳብዎን በልዩ ኬክ ስቱዲዮ ውስጥ ካስገቡ በኋላ፣ የመረጡት ቅርንጫፍ ዋና አዘጋጅ ተመልክቶ ይፋዊ ዋጋ በመለያዎ ውስጥ ይልካል። ዋጋውን ተቀብለው በቴሌብር፣ ሲቢኢ ብር ወይም በቅርንጫፍ ሲከፍሉ ትዕዛዝዎ ተረጋግጦ ስራ ይጀመራል።',
       },
       {
         category: 'custom_cakes',
@@ -226,7 +225,7 @@ const faqs = computed(() => {
       {
         category: 'payments',
         q: 'የትኞቹን የክፍያ አማራጮች ትቀበላላችሁ?',
-        a: 'በቴሌብር (Telebirr)፣ በሲቢኢ ብር (CBE Birr) እና በቻፓ (Chapa) እንዲሁም በቅርንጫፍ ሲረከቡ ወይም ሲደርስዎት በጥሬ ገንዘብ መክፈል ይችላሉ።',
+        a: 'በቴሌብር (Telebirr)፣ በሲቢኢ ብር (CBE Birr) እንዲሁም በቅርንጫፍ ሲረከቡ ወይም ሲደርስዎት በጥሬ ገንዘብ መክፈል ይችላሉ።',
       },
     ];
   }
@@ -235,7 +234,7 @@ const faqs = computed(() => {
     {
       category: 'branches',
       q: 'Why do I have to select a bakery branch before shopping?',
-      a: 'Every SweetBakes branch bakes its bread and pastries fresh on-site twice daily and manages its own localized inventory. Selecting your branch first guarantees that the stock, prices, and delivery options you see accurately represent what can be delivered immediately or collected warm from the oven.',
+      a: 'Every Kenean branch bakes its bread and pastries fresh on-site twice daily and manages its own localized inventory. Selecting your branch first guarantees that the stock, prices, and delivery options you see accurately represent what can be delivered immediately or collected warm from the oven.',
     },
     {
       category: 'branches',
@@ -249,13 +248,13 @@ const faqs = computed(() => {
     },
     {
       category: 'delivery',
-      q: 'Which areas of Addis Ababa do you deliver to?',
-      a: 'Our 5 branches cover all primary sub-cities in Addis Ababa: Bole, Kirkos, Yeka, Arada, and CMC/Gurd Shola. Each branch delivers within a 7–12 km radius. You can view precise delivery zones and fees on the Our Branches page.',
+      q: 'Which areas of Dessie do you deliver to?',
+      a: 'Our branches deliver across Piazza & Arada, Hotte & Memhir Akale Wold, Buanbua Wuha, Erobit Square, Segno Gebeya, Menafesha, and Wollo Sefer / Tita in Dessie. You can view exact delivery zones and fees on the Our Branches page.',
     },
     {
       category: 'delivery',
       q: 'How fast will my bakery order arrive?',
-      a: 'Standard orders placed for immediate dispatch are packaged within 20 minutes and delivered within 35–50 minutes, depending on your distance from the preparing branch.',
+      a: 'Standard orders placed for immediate dispatch are packaged within 20 minutes and delivered within 30–50 minutes across Dessie, depending on your distance from the preparing branch.',
     },
     {
       category: 'custom_cakes',
@@ -265,7 +264,7 @@ const faqs = computed(() => {
     {
       category: 'custom_cakes',
       q: 'How does the custom cake price quote and 50% deposit work?',
-      a: 'Once you submit your design brief and reference photos in the Custom Cake Studio, the head decorator at your chosen branch reviews it and posts an official quotation to your Account. Once you accept and pay the 50% deposit, your order status changes to Confirmed and the kitchen schedule is locked in.',
+      a: 'Once you submit your design brief and 3D preview in the Custom Cake Studio, the branch seller reviews it and posts an official quotation to your Account. Once you accept and confirm deposit or full payment via Telebirr, CBE Birr, or in-branch cash, baking is scheduled.',
     },
     {
       category: 'custom_cakes',
@@ -285,7 +284,7 @@ const faqs = computed(() => {
     {
       category: 'payments',
       q: 'Which payment options are supported?',
-      a: 'We accept digital payments through Chapa, Telebirr, and CBE Birr. In addition, customers collecting in person can choose Pay-on-Pickup at any branch counter.',
+      a: 'We accept digital payments through Telebirr and CBE Birr, as well as Cash on Delivery or Pay-on-Pickup at any of our Dessie branch counters.',
     },
   ];
 });

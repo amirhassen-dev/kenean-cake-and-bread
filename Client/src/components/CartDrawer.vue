@@ -29,11 +29,11 @@
         v-if="cartStore.isDrawerOpen"
         class="fixed inset-y-0 right-0 max-w-full flex pl-2 sm:pl-10 z-50 font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54]"
       >
-        <div class="w-screen max-w-md bg-white dark:bg-[#1E120B] border-l border-gray-200 dark:border-[#382318] shadow-2xl flex flex-col justify-between">
+        <div class="w-full sm:w-screen max-w-md bg-white dark:bg-[#1E120B] border-l border-gray-200 dark:border-[#382318] shadow-2xl flex flex-col justify-between">
           <!-- Top Header (Matching Reference Design) -->
           <div class="px-5 sm:px-6 py-4.5 bg-[#FAF8F6] dark:bg-[#2A1810] border-b border-gray-100 dark:border-[#382318] flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <span class="text-2xl">🛍️</span>
+              <SvgIcon name="shopping-bag" class="w-6 h-6 text-[#DE1B54]" />
               <div>
                 <div class="font-serif font-black text-lg text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-2 leading-tight">
                   <span>{{ localeStore.t('your_bakery_bag') }}</span>
@@ -42,7 +42,7 @@
                   </span>
                 </div>
                 <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] flex items-center space-x-1 mt-0.5">
-                  <span>📍</span>
+                  <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0" />
                   <span>{{ localeStore.t('fulfilling_at') }} <strong class="text-[#2A1810] dark:text-[#FAF3EE] font-bold">{{ localeStore.tBranch(currentBranchName) }}</strong></span>
                 </div>
               </div>
@@ -51,17 +51,14 @@
             <button
               @click="cartStore.closeDrawer()"
               class="w-9 h-9 rounded-full bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] hover:bg-rose-50 dark:hover:bg-[#341822] text-gray-400 hover:text-[#DE1B54] flex items-center justify-center transition text-sm cursor-pointer shadow-2xs"
-              :title="localeStore.t('close_bag')"
-            >
-              ✕
-            </button>
+              :title="localeStore.t('close_bag')"><SvgIcon name="x" class="w-4 h-4" /></button>
           </div>
 
           <!-- Free Delivery Progress Meter (Exact Reference Layout) -->
           <div class="px-5 sm:px-6 py-3.5 bg-[#FAF8F6] dark:bg-[#170E0A] border-b border-gray-100 dark:border-[#382318] space-y-2">
             <div class="flex justify-between items-center text-xs text-[#2A1810] dark:text-[#FAF3EE]">
               <span v-if="subtotal >= 1000" class="font-bold text-[#387A54] dark:text-emerald-400 flex items-center space-x-1">
-                <span>🎉</span>
+                <SvgIcon name="sparkles" class="w-3.5 h-3.5 text-[#387A54] dark:text-emerald-400" />
                 <span>{{ localeStore.t('free_delivery_unlocked') }}</span>
               </span>
               <span v-else class="text-xs text-[#52443C] dark:text-[#C5B7AF]">
@@ -86,7 +83,7 @@
           <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 divide-y divide-gray-100 dark:divide-[#382318] bg-white dark:bg-[#1E120B]">
             <!-- Empty Bag State -->
             <div v-if="cartStore.items.length === 0" class="py-16 text-center space-y-4">
-              <div class="text-5xl">🥐</div>
+              <SvgIcon name="croissant" class="w-14 h-14 mx-auto text-amber-600/70 dark:text-amber-500/70" />
               <h3 class="font-serif font-bold text-lg text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.t('empty_bag_drawer_title') }}</h3>
               <p class="text-xs text-[#786B60] dark:text-[#C5B7AF] max-w-xs mx-auto">
                 {{ localeStore.t('empty_bag_drawer_desc') }}
@@ -124,9 +121,7 @@
                     @click="cartStore.removeItem(item.product_id)"
                     class="text-gray-400 hover:text-[#DE1B54] text-sm p-0.5 transition cursor-pointer"
                     :title="localeStore.t('remove_item')"
-                  >
-                    ✕
-                  </button>
+                  ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
                 </div>
 
                 <div class="text-xs sm:text-sm font-bold text-[#DE1B54]">
@@ -200,7 +195,7 @@
 
             <!-- Branch Shopping Unavailable Banner in Drawer -->
             <div v-if="!branchStore.isCurrentBranchShoppingEnabled" class="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-xs text-[#B84B42] dark:text-rose-400 font-semibold flex items-center space-x-2">
-              <span>⚠️</span>
+              <SvgIcon name="alert-triangle" class="w-4 h-4 text-rose-500 shrink-0" />
               <span>{{ localeStore.isAmharic ? 'ይቅርታ፣ ይህ ቅርንጫፍ በአሁኑ ጊዜ ለግዢ ዝግ ነው።' : 'Sorry, this branch is currently unavailable for shopping.' }}</span>
             </div>
 
@@ -209,7 +204,7 @@
               <!-- Primary Proceed to Checkout: Signature Red Pill Button -->
               <button
                 @click="goToCheckout"
-                :disabled="!branchStore.isCurrentBranchShoppingEnabled"
+                :disabled="!branchStore.isCurrentBranchShoppingEnabled || cartStore.hasSoldOutItems"
                 class="w-full py-4 min-h-[50px] bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-98 cursor-pointer flex items-center justify-center space-x-2"
               >
                 <span>{{ localeStore.isAmharic ? 'ትዕዛዝ ያጠናቁ' : 'PROCEED TO CHECKOUT' }}</span>
@@ -225,10 +220,10 @@
               </button>
             </div>
 
-            <!-- Security Badge Matching Reference Image -->
-            <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] text-center flex items-center justify-center space-x-1.5 pt-1">
-              <span>🔒</span>
-              <span>{{ localeStore.isAmharic ? 'በቴሌብር፣ በቻፓ እና በጥሬ ገንዘብ የተጠበቀ ክፍያ' : 'Encrypted telebirr, Chapa & cash checkout' }}</span>
+            <!-- Security Badge -->
+            <div class="text-xs text-[#786B60] dark:text-[#C5B7AF] text-center flex items-center justify-center space-x-1.5 pt-1">
+              <SvgIcon name="lock" class="w-3.5 h-3.5 text-[#387A54] dark:text-emerald-400" />
+              <span>{{ localeStore.isAmharic ? 'በቴሌብር፣ በሲቢኢ ብር እና በጥሬ ገንዘብ ክፍያ' : 'Pay with Telebirr, CBE Birr & cash in Dessie' }}</span>
             </div>
           </div>
         </div>
@@ -254,7 +249,7 @@ const toastStore = useToastStore();
 const localeStore = useLocaleStore();
 
 const currentBranchName = computed(() => {
-  return branchStore.selectedBranch?.branch_name || 'Bole';
+  return branchStore.selectedBranch?.branch_name || branchStore.currentBranchName || 'Piazza';
 });
 
 const subtotal = computed(() => {
@@ -287,6 +282,13 @@ function goToCart() {
 }
 
 function goToCheckout() {
+  if (cartStore.hasSoldOutItems) {
+    toastStore.error(localeStore.isAmharic 
+      ? 'አንዳንድ በቅርጫትዎ ውስጥ ያሉ ምርቶች አልቀዋል። እባክዎ ቅርጫትዎን ያስተካክሉ።' 
+      : 'Some items in your bag are sold out at this branch. Please review your bag.');
+    goToCart();
+    return;
+  }
   cartStore.closeDrawer();
   if (!branchStore.isCurrentBranchShoppingEnabled) {
     toastStore.warning(localeStore.isAmharic 

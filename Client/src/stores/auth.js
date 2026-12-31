@@ -75,6 +75,7 @@ export const useAuthStore = defineStore('auth', {
         this.user = res.data.user;
         localStorage.setItem('token', this.token);
         localStorage.setItem('user', JSON.stringify(this.user));
+        this.touchActivity();
         // Preserve original actual_user as Super Admin in localStorage
         if (!localStorage.getItem('actual_user') && this.actualUser) {
           localStorage.setItem('actual_user', JSON.stringify(this.actualUser));
@@ -97,6 +98,7 @@ export const useAuthStore = defineStore('auth', {
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('actual_user', JSON.stringify(user));
+      this.touchActivity();
     },
 
     setUser(user, token) {
@@ -110,12 +112,37 @@ export const useAuthStore = defineStore('auth', {
         localStorage.setItem('token', token);
       }
       localStorage.setItem('user', JSON.stringify(user));
+      this.touchActivity();
+    },
+
+    touchActivity(timestamp = Date.now()) {
+      if (this.token) {
+        try {
+          localStorage.setItem('kenean_last_activity', String(timestamp));
+        } catch (e) {}
+      }
+    },
+
+    async keepAlive() {
+      if (!this.token) return false;
+      try {
+        await api.post('/auth/keep-alive');
+        this.touchActivity();
+        return true;
+      } catch (e) {
+        return false;
+      }
     },
 
     async fetchAvailableRoles() {
       if (!this.canSimulatePersona) return;
       try {
-        const res = await api.get('/auth/users');
+        let res;
+        try {
+          res = await api.get('/admin/auth/users');
+        } catch {
+          res = await api.get('/auth/users');
+        }
         const roles = [
           { role: 'Super Admin', label: 'Super Admin (All branches)', email: this.actualUser?.email || 'admin@goldencrust.com' }
         ];
@@ -146,6 +173,7 @@ export const useAuthStore = defineStore('auth', {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('actual_user');
+      localStorage.removeItem('kenean_last_activity');
     }
   }
 });

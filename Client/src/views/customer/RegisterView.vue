@@ -4,8 +4,8 @@
       <div class="max-w-md w-full bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] shadow-lg p-6 sm:p-10 space-y-6">
       <!-- Header -->
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-[#341822] border border-rose-200 dark:border-[#58263A] flex items-center justify-center mx-auto text-2xl shadow-xs text-[#DE1B54]">
-          ✨
+        <div class="relative w-16 h-16 rounded-full bg-[#FAF5EE] dark:bg-[#2B1B14] p-0.5 border border-[#DEBE92] dark:border-[#5C3B28] shadow-md flex items-center justify-center mx-auto">
+          <img src="/images/kenean-logo.png" alt="Kenean Cake & Bread" class="w-full h-full object-contain rounded-full" />
         </div>
         <h2 class="text-2xl sm:text-3xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE]">
           {{ localeStore.t('join_sweetbakes_title') }}
@@ -17,7 +17,7 @@
 
       <!-- Error Alert -->
       <div v-if="errorMessage" class="p-3 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 rounded-2xl text-xs text-[#B84B42] font-semibold flex items-center space-x-2">
-        <span>⚠️</span>
+        <SvgIcon name="alert-triangle" class="w-4 h-4 text-rose-500 shrink-0" />
         <span>{{ errorMessage }}</span>
       </div>
 
@@ -46,7 +46,7 @@
             />
             <!-- Real-time Valid / Invalid Feedback Icon -->
             <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-              <span v-if="touched.full_name && !errors.full_name && form.full_name.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
+              <SvgIcon v-if="touched.full_name && !errors.full_name && form.full_name.trim()" name="check" class="w-4 h-4 text-emerald-500 shrink-0" />
               <span v-else-if="touched.full_name && errors.full_name" class="text-rose-500 font-bold text-sm">!</span>
             </div>
           </div>
@@ -82,7 +82,7 @@
             />
             <!-- Real-time Valid / Invalid Feedback Icon -->
             <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-              <span v-if="touched.email && !errors.email && form.email.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
+              <SvgIcon v-if="touched.email && !errors.email && form.email.trim()" name="check" class="w-4 h-4 text-emerald-500 shrink-0" />
               <span v-else-if="touched.email && errors.email" class="text-rose-500 font-bold text-sm">!</span>
             </div>
           </div>
@@ -148,10 +148,10 @@
           />
           <label for="terms" class="ml-2 text-xs text-[#786B60] dark:text-[#C5B7AF] leading-relaxed">
             <template v-if="localeStore.isAmharic">
-              በስዊትቤክስ <router-link to="/about" class="text-[#DE1B54] underline">የአገልግሎት ውሎች</router-link> እና <router-link to="/about" class="text-[#DE1B54] underline">የትኩስነት ዋስትና</router-link> እስማማለሁ።
+              በከነአን ኬክ እና ዳቦ <router-link to="/about" class="text-[#DE1B54] underline">የአገልግሎት ውሎች</router-link> እና <router-link to="/about" class="text-[#DE1B54] underline">የትኩስነት ዋስትና</router-link> እስማማለሁ።
             </template>
             <template v-else>
-              I agree to SweetBakes <router-link to="/about" class="text-[#DE1B54] underline">Terms of Service</router-link> and <router-link to="/about" class="text-[#DE1B54] underline">Freshness Guarantee</router-link>.
+              I agree to Kenean Cake & Bread <router-link to="/about" class="text-[#DE1B54] underline">Terms of Service</router-link> and <router-link to="/about" class="text-[#DE1B54] underline">Freshness Guarantee</router-link>.
             </template>
           </label>
         </div>
@@ -309,7 +309,11 @@ async function handleRegister() {
     const res = await api.post('/auth/register', form.value);
     authStore.setAuth(res.data.token, res.data.user);
     wishlistStore.fetchWishlist();
-    toastStore.success(`Welcome to SweetBakes Bakery, ${res.data.user.full_name}!`);
+    if (res.data.email_verification_required) {
+      toastStore.success(`Welcome ${res.data.user.full_name}! We sent a 6-digit verification code to ${res.data.user.email}.`);
+    } else {
+      toastStore.success(`Welcome to Kenean Cake & Bread, ${res.data.user.full_name}!`);
+    }
 
     // Process pending add-to-cart item if present
     try {
@@ -324,7 +328,19 @@ async function handleRegister() {
       }
     } catch (e) {}
 
-    const redirectPath = route.query.redirect || '/account';
+    const redirectPath = route.query.redirect ? String(route.query.redirect) : '/account';
+    if (res.data.email_verification_required) {
+      router.push({
+        path: '/verify-email',
+        query: {
+          sent: '1',
+          email: res.data.user.email,
+          redirect: redirectPath,
+        },
+      });
+      return;
+    }
+
     router.push(redirectPath);
   } catch (err) {
     const data = err.response?.data;

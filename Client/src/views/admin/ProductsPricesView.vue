@@ -9,13 +9,13 @@
             class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
             :class="isBranchManager ? 'dash-badge-pending' : 'dash-badge-neutral'"
           >
-            {{ isBranchManager ? 'Branch Manager Control' : 'Read-Only (Seller)' }}
+            {{ currentBranchName }}
           </span>
         </div>
         <p class="dash-subtitle mt-0.5">
           {{ isBranchManager
-            ? `Set and update product prices independently for ${currentBranchName}. Changes will not affect other branches.`
-            : `Viewing active catalog and counter prices for ${currentBranchName}. Only Branch Managers can update prices.` }}
+            ? `Manage product prices and availability for ${currentBranchName}.`
+            : `View catalog and counter prices for ${currentBranchName}.` }}
         </p>
       </div>
 
@@ -30,13 +30,6 @@
         <!-- Branch Manager Controls -->
         <template v-if="isBranchManager">
           <button
-            @click="openPriceReportModal"
-            class="dash-btn-secondary text-xs sm:text-sm py-1.5 px-3"
-            title="Submit a product and price update report to the Super Admin"
-          >
-            <span>📢 Report to Super Admin</span>
-          </button>
-          <button
             @click="isCategoriesModalOpen = true"
             class="dash-btn-secondary text-xs sm:text-sm py-1.5 px-3"
           >
@@ -49,69 +42,6 @@
             <span>+ Add Product</span>
           </button>
         </template>
-      </div>
-    </div>
-
-    <!-- Branch Status Notice Card -->
-    <div
-      class="p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs"
-      :class="isBranchManager ? 'bg-amber-50/60 border-amber-200' : 'bg-blue-50/60 border-blue-200'"
-    >
-      <div class="flex items-center space-x-3">
-        <span class="text-2xl">{{ isBranchManager ? '🏪' : '🛡️' }}</span>
-        <div>
-          <div class="text-xs font-bold text-[#2A1D15]">
-            Assigned Branch: <span class="text-[#BA5420]">{{ currentBranchName }}</span>
-          </div>
-          <div class="text-[11px] text-[#6A5A50] mt-0.5">
-            <template v-if="isBranchManager">
-              Independent pricing active: Any price change you save applies exclusively to <strong>{{ currentBranchName }}</strong>.
-            </template>
-            <template v-else>
-              You have view-only access as a Branch Seller/Staff. To request a price or catalog change, submit a daily report to your Branch Manager.
-            </template>
-          </div>
-        </div>
-      </div>
-      <div v-if="isBranchManager" class="shrink-0 text-right">
-        <button
-          @click="openPriceReportModal"
-          class="text-xs font-bold text-[#BA5420] hover:underline cursor-pointer"
-        >
-          Send Price Notice →
-        </button>
-      </div>
-    </div>
-
-    <!-- Branch Sales Performance Cards (Branch Manager Daily & Weekly Sales Monitoring) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="dash-card p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7D6E64]">Daily Product Sales</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-[#1E7422] mt-1">
-          {{ branchMetrics.today_units_sold ?? 0 }} <span class="text-xs font-sans font-medium text-[#7D6E64]">units sold</span>
-        </div>
-        <div class="text-xs text-[#7A6B60] mt-0.5">Today's pastry &amp; cake volume</div>
-      </div>
-      <div class="dash-card p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7D6E64]">Weekly Product Sales</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-[#1565C0] mt-1">
-          {{ branchMetrics.week_units_sold ?? 0 }} <span class="text-xs font-sans font-medium text-[#7D6E64]">units this week</span>
-        </div>
-        <div class="text-xs text-[#7A6B60] mt-0.5">7-day branch sales volume</div>
-      </div>
-      <div class="dash-card p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7D6E64]">Daily Branch Revenue</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-[#2A1D15] mt-1">
-          ETB {{ Number(branchMetrics.today_revenue ?? 0).toLocaleString() }}
-        </div>
-        <div class="text-xs text-[#1E7422] font-semibold mt-0.5">Today's gross counter sales</div>
-      </div>
-      <div class="dash-card p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7D6E64]">Weekly Branch Revenue</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-[#BA5420] mt-1">
-          ETB {{ Number(branchMetrics.week_revenue ?? 0).toLocaleString() }}
-        </div>
-        <div class="text-xs text-[#BA5420] font-semibold mt-0.5">Cumulative week sales</div>
       </div>
     </div>
 
@@ -167,11 +97,11 @@
           <tbody class="divide-y divide-[#F3EDE4]">
             <tr v-if="!filteredProducts || filteredProducts.length === 0">
               <td colspan="8" class="py-12 text-center text-sm text-[#7A6B60]">
-                No products found. Click <button @click="openAddProductModal" class="font-bold text-[#BA5420] underline cursor-pointer">+ Add Product</button> to add your first product.
+                No products found. Click <button @click="openAddProductModal" class="font-bold text-[#DE1B54] underline cursor-pointer">+ Add Product</button> to add your first product.
               </td>
             </tr>
             <tr
-              v-for="p in filteredProducts"
+              v-for="p in paginatedProducts"
               :key="p.product_id"
               class="hover:bg-[#FCFAF7] transition cursor-pointer"
               :class="selectedProduct?.product_id === p.product_id ? 'bg-[#FAF3EC]' : ''"
@@ -180,15 +110,20 @@
               <td class="py-3.5 px-5 flex items-center space-x-3">
                 <img :src="p.image_url" class="w-10 h-10 rounded-lg object-cover border border-[#DACDC0] shrink-0" />
                 <div>
-                  <div class="font-product font-bold text-xs sm:text-sm text-[#2A1D15]">{{ p.product_name }}</div>
+                  <div class="flex items-center space-x-1.5">
+                    <span class="font-product font-bold text-xs sm:text-sm text-[#2A1D15]">{{ p.product_name }}</span>
+                    <span v-if="p.is_fasting" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Ethiopian Fasting (Ye'Tsom)">
+                      <span class="inline-flex items-center gap-1"><SvgIcon name="leaf" class="w-3.5 h-3.5 text-emerald-600" /><span>Ye'Tsom (ጾም)</span></span>
+                    </span>
+                  </div>
                   <div class="text-[11px] text-[#8A7B71] truncate max-w-xs">{{ p.description }}</div>
                 </div>
               </td>
               <td class="py-3.5 px-4 text-xs text-[#55463C]">{{ p.category_name }}</td>
-              <td class="py-3.5 px-4 text-center font-bold text-[#1E7422] text-xs">
+              <td class="py-3.5 px-4 text-center font-bold text-[#387A54] text-sm">
                 {{ p.daily_sold || 0 }} units
               </td>
-              <td class="py-3.5 px-4 text-center font-bold text-[#1565C0] text-xs">
+              <td class="py-3.5 px-4 text-center font-bold text-[#553B2D] dark:text-[#E8D8C4] text-sm">
                 {{ p.weekly_sold || 0 }} units
               </td>
               <td class="py-3.5 px-4 text-center text-xs font-medium text-[#7D6E64]">
@@ -196,12 +131,12 @@
               </td>
               <td class="py-3.5 px-4 text-center">
                 <div class="inline-flex items-center space-x-1.5">
-                  <span class="text-xs font-bold text-[#BA5420]">
+                  <span class="text-xs font-bold text-[#DE1B54]">
                     ETB {{ Number(getBranchResolvedPrice(p)).toLocaleString() }}
                   </span>
                   <span
                     v-if="hasBranchPriceOverride(p)"
-                    class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800"
+                    class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"
                     title="Specific price override active for this branch"
                   >
                     Custom
@@ -245,20 +180,35 @@
             </tr>
           </tbody>
         </table>
+        <PaginationBar
+          v-if="filteredProducts.length > 0"
+          v-model:currentPage="currentPage"
+          v-model:perPage="perPage"
+          :totalItems="filteredProducts.length"
+          :perPageOptions="perPageOptions"
+          itemName="products"
+          itemNameAm="ምርቶች"
+          class="mt-3"
+        />
       </div>
     </div>
 
-    <!-- Product Editor Box (Branch Manager Edit Mode OR Seller View Mode) -->
-    <div v-if="selectedProduct" class="bg-white border border-[#E9E0D4] rounded-xl shadow-2xs p-6 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DF] pb-3">
+    <!-- Centered Modal: Manage Price & Product Details (Requirement 5) -->
+    <div
+      v-if="selectedProduct"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
+      @click.self="selectedProduct = null"
+    >
+      <div class="bg-white rounded-3xl shadow-2xl border border-[#E9E0D4] max-w-2xl w-full p-6 sm:p-7 space-y-5 my-auto max-h-[90vh] overflow-y-auto animate-in fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DF] pb-3">
         <div class="flex items-center space-x-3">
           <img :src="selectedProduct.image_url || '/mockup/shop_chocolate_cake.jpg'" class="w-14 h-14 rounded-lg object-cover border border-[#DACDC0] shrink-0" />
           <div>
             <h3 class="font-serif font-bold text-base sm:text-lg text-[#2A1D15]">{{ selectedProduct.product_name }}</h3>
             <span class="text-xs text-[#8A7B71]">ID: #{{ selectedProduct.product_id }} · {{ selectedProduct.category_name }}</span>
             <div v-if="isBranchManager" class="mt-1">
-              <label class="text-[11px] font-semibold text-[#BA5420] hover:underline cursor-pointer">
-                📷 Upload New Photo
+              <label class="text-[11px] font-semibold text-[#DE1B54] hover:underline cursor-pointer">
+                <span class="inline-flex items-center gap-1"><SvgIcon name="camera" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>Upload New Photo</span></span>
                 <input type="file" accept="image/*" class="hidden" @change="e => uploadImage(e, selectedProduct)" />
               </label>
             </div>
@@ -282,7 +232,7 @@
             @click="confirmDeleteProduct(selectedProduct)"
             class="px-3 py-1 text-xs font-semibold bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 rounded-lg shadow-2xs transition cursor-pointer"
           >
-            🗑️ Delete
+            <span class="inline-flex items-center gap-1"><SvgIcon name="trash" class="w-3.5 h-3.5 text-red-500" /><span>Delete</span></span>
           </button>
           <button
             type="button"
@@ -303,14 +253,14 @@
               v-model="selectedProduct.product_name"
               type="text"
               required
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
             />
           </div>
           <div>
             <label class="block text-xs font-medium text-[#7D6E64] mb-1">Category</label>
             <select
               v-model="selectedProduct.category_id"
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
             >
               <option v-for="c in categories" :key="c.category_id" :value="c.category_id">
                 {{ c.category_name }}
@@ -323,7 +273,7 @@
               v-model.number="selectedProduct.shelf_life_hours"
               type="number"
               min="1"
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
             />
           </div>
         </div>
@@ -333,24 +283,41 @@
           <textarea
             v-model="selectedProduct.description"
             rows="2"
-            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
           ></textarea>
         </div>
 
-        <!-- Independent Branch Price Control (Section 1 Requirement) -->
+        <!-- Dietary Classification: Fasting (Ye'Tsom) vs Non-Ye'Tsom (Requirement 7) -->
+        <div class="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-1.5">
+          <label class="block text-xs font-bold text-[#382C24]">Dietary Classification (የምግብ አይነት)</label>
+          <div class="flex items-center space-x-6 text-xs">
+            <label class="inline-flex items-center space-x-2 cursor-pointer font-medium text-emerald-800">
+              <input
+                type="radio"
+                :value="true"
+                v-model="selectedProduct.is_fasting"
+                class="accent-emerald-600 w-4 h-4"
+              />
+              <span class="inline-flex items-center gap-1"><SvgIcon name="leaf" class="w-4 h-4 text-emerald-600" /><span>Ye'Tsom / Fasting (የጾም)</span></span>
+            </label>
+            <label class="inline-flex items-center space-x-2 cursor-pointer font-medium text-stone-700">
+              <input
+                type="radio"
+                :value="false"
+                v-model="selectedProduct.is_fasting"
+                class="accent-[#DE1B54] w-4 h-4"
+              />
+              <span>Regular / Non-Ye'Tsom (የፍስክ)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Branch Price -->
         <div class="pt-3 border-t border-[#EFE8DF] space-y-3 bg-[#FAF6F0] p-4 rounded-xl border border-[#EAE0D2]">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1D15]">
-                {{ currentBranchName }} Branch Price (ETB)
-              </h4>
-              <p class="text-[11px] text-[#8C7D73] font-poppins">
-                Set the independent price for your branch. This change will strictly apply to {{ currentBranchName }} and will NOT affect other branches.
-              </p>
-            </div>
-            <span class="text-[11px] bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full font-bold">
-              Independent Branch Control
-            </span>
+          <div>
+            <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1D15]">
+              {{ currentBranchName }} Price (ETB)
+            </h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -363,7 +330,7 @@
                 type="number"
                 required
                 min="0"
-                class="w-full bg-white border border-[#D8CDC0] rounded-lg px-3 py-2 text-sm font-bold text-[#BA5420] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-white border border-[#D8CDC0] rounded-lg px-3 py-2 text-sm font-bold text-[#DE1B54] focus:ring-1 focus:ring-[#DE1B54]"
               />
             </div>
             <div>
@@ -390,7 +357,7 @@
           <button
             type="submit"
             :disabled="isSaving"
-            class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
+            class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
           >
             {{ isSaving ? 'Saving...' : `Save ${currentBranchName} Price` }}
           </button>
@@ -406,7 +373,7 @@
           </div>
           <div>
             <span class="text-[11px] text-[#7A6B60] block font-medium">{{ currentBranchName }} Branch Price</span>
-            <span class="font-bold text-sm text-[#BA5420]">ETB {{ Number(getBranchResolvedPrice(selectedProduct)).toLocaleString() }}</span>
+            <span class="font-bold text-sm text-[#DE1B54]">ETB {{ Number(getBranchResolvedPrice(selectedProduct)).toLocaleString() }}</span>
           </div>
           <div>
             <span class="text-[11px] text-[#7A6B60] block font-medium">Shelf Life</span>
@@ -416,64 +383,6 @@
         <p class="text-xs text-[#7A6B60]">{{ selectedProduct.description || 'No description provided.' }}</p>
       </div>
     </div>
-
-    <!-- MODAL 1: Submit Price Update Report to Super Admin (Section 1 Requirement) -->
-    <div v-if="isPriceReportModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div class="bg-white rounded-2xl shadow-2xl border border-[#E9E0D4] max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
-        <div class="flex items-center justify-between border-b border-[#EFE8DF] pb-3">
-          <div>
-            <h3 class="text-lg font-serif font-bold text-[#2A1D15]">Submit Price Update Report</h3>
-            <p class="text-xs text-[#8A7B71]">Forward branch pricing changes directly to the Super Admin</p>
-          </div>
-          <button @click="isPriceReportModalOpen = false" class="text-[#8A7B71] hover:text-[#2A1D15] text-xl font-bold p-1 cursor-pointer">
-            &times;
-          </button>
-        </div>
-
-        <form @submit.prevent="submitPriceReport" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-[#7D6E64] mb-1">Report Subject *</label>
-            <input
-              v-model="priceReportForm.title"
-              type="text"
-              required
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D]"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#7D6E64] mb-1">Pricing Adjustments Summary *</label>
-            <textarea
-              v-model="priceReportForm.content"
-              rows="4"
-              required
-              placeholder="e.g. Updated prices for Chocolate Cake (ETB 900) and Artisan Breads due to flour and dairy wholesale cost adjustments..."
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D]"
-            ></textarea>
-          </div>
-
-          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900">
-            ℹ️ This report will be logged with your timestamp and delivered immediately to the Super Admin Executive Reporting Center.
-          </div>
-
-          <div class="flex justify-end space-x-3 pt-3 border-t border-[#EFE8DF]">
-            <button
-              type="button"
-              @click="isPriceReportModalOpen = false"
-              class="px-4 py-2 text-xs font-medium text-[#6A5A50] hover:bg-[#F3EFE9] rounded-lg transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              :disabled="isSubmittingPriceReport"
-              class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
-            >
-              {{ isSubmittingPriceReport ? 'Submitting...' : 'Send Report to Super Admin' }}
-            </button>
-          </div>
-        </form>
-      </div>
     </div>
 
     <!-- MODAL 2: Categories Management Modal -->
@@ -504,7 +413,7 @@
               <tr v-for="cat in categories" :key="cat.category_id" class="hover:bg-[#FCFAF7]">
                 <td class="py-2.5 px-4 font-bold text-[#2A1D15]">{{ cat.category_name }}</td>
                 <td class="py-2.5 px-3 text-[#6A5A50]">{{ cat.description || '—' }}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-[#BA5420]">{{ cat.products_count ?? cat.products?.length ?? '—' }}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-[#DE1B54]">{{ cat.products_count ?? cat.products?.length ?? '—' }}</td>
                 <td class="py-2.5 px-3 text-right">
                   <button
                     type="button"
@@ -547,7 +456,7 @@
             <button
               type="submit"
               :disabled="isSubmittingCategory"
-              class="px-4 py-1.5 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
+              class="px-4 py-1.5 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
             >
               {{ isSubmittingCategory ? 'Adding...' : '+ Create Category' }}
             </button>
@@ -593,7 +502,7 @@
                 type="text"
                 placeholder="e.g. Strawberry Shortcake"
                 required
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
               />
             </div>
             <div>
@@ -601,7 +510,7 @@
               <select
                 v-model="newProduct.category_id"
                 required
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
               >
                 <option value="" disabled>Select category</option>
                 <option v-for="c in categories" :key="c.category_id" :value="c.category_id">
@@ -620,7 +529,7 @@
                 placeholder="e.g. 750"
                 min="0"
                 required
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
               />
             </div>
             <div>
@@ -631,7 +540,7 @@
                 placeholder="48"
                 min="1"
                 required
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
               />
             </div>
           </div>
@@ -643,10 +552,10 @@
                 v-model="newProduct.image_url"
                 type="text"
                 placeholder="Image URL or upload file"
-                class="flex-1 bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="flex-1 bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
               />
               <label class="px-3 py-2 text-xs font-semibold bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#4A3B32] rounded-lg shadow-2xs transition cursor-pointer shrink-0">
-                📁 Upload
+                <span class="inline-flex items-center gap-1"><SvgIcon name="download" class="w-3.5 h-3.5" /><span>Upload</span></span>
                 <input type="file" accept="image/*" class="hidden" @change="e => uploadImage(e, newProduct)" />
               </label>
             </div>
@@ -658,8 +567,41 @@
               v-model="newProduct.description"
               rows="3"
               placeholder="Freshly prepared using stoneground flour and premium ingredients..."
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
             ></textarea>
+          </div>
+
+          <!-- Dietary Classification: Fasting (Ye'Tsom) vs Non-Ye'Tsom (Requirement 7) -->
+          <div class="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-1.5">
+            <label class="block text-xs font-bold text-[#382C24]">Dietary Classification (የምግብ አይነት)</label>
+            <div class="flex items-center space-x-6 text-xs">
+              <label class="inline-flex items-center space-x-2 cursor-pointer font-medium text-emerald-800">
+                <input
+                  type="radio"
+                  :value="true"
+                  v-model="newProduct.is_fasting"
+                  class="accent-emerald-600 w-4 h-4"
+                />
+                <span class="inline-flex items-center gap-1"><SvgIcon name="leaf" class="w-4 h-4 text-emerald-600" /><span>Ye'Tsom / Fasting (የጾም)</span></span>
+              </label>
+              <label class="inline-flex items-center space-x-2 cursor-pointer font-medium text-stone-700">
+                <input
+                  type="radio"
+                  :value="false"
+                  v-model="newProduct.is_fasting"
+                  class="accent-[#DE1B54] w-4 h-4"
+                />
+                <span>Regular / Non-Ye'Tsom (የፍስክ)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Requirement 9: Notice that initial stock defaults to 0 -->
+          <div class="p-3 bg-[#FAF7F5] border border-[#E9E0D4] rounded-xl flex items-center space-x-2 text-xs text-[#6A5A50]">
+            <SvgIcon name="package" class="w-4 h-4 text-[#DE1B54]" />
+            <div>
+              <span class="font-bold text-[#2A1D15]">Default Stock Policy:</span> Newly created products default to <strong class="text-[#DE1B54]">0 stock</strong> on hand. Stock can be assigned via production or received at each branch.
+            </div>
           </div>
 
           <div class="flex justify-end space-x-3 pt-3 border-t border-[#EFE8DF]">
@@ -673,7 +615,7 @@
             <button
               type="submit"
               :disabled="isSubmittingProduct"
-              class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
+              class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-2xs transition disabled:opacity-50 cursor-pointer"
             >
               {{ isSubmittingProduct ? 'Saving Product...' : 'Add to Catalog' }}
             </button>
@@ -685,11 +627,19 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import api from '../../api';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
+import { useDialogStore } from '../../stores/dialog';
+import { useToastStore } from '../../stores/toast';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
+const dialog = useDialogStore();
+const toast = useToastStore();
 
 const products = ref([]);
 const categories = ref([]);
@@ -711,7 +661,6 @@ const isSaving = ref(false);
 // Role & Branch scoping
 const isBranchManager = computed(() => {
   return [
-    'Super Admin',
     'Main Branch Manager',
     'Branch Manager',
     'Branch Admin',
@@ -737,16 +686,9 @@ const currentBranchName = computed(() => {
 // Modals
 const isCategoriesModalOpen = ref(false);
 const isAddProductModalOpen = ref(false);
-const isPriceReportModalOpen = ref(false);
 const isSubmittingCategory = ref(false);
 const isSubmittingProduct = ref(false);
-const isSubmittingPriceReport = ref(false);
 const modalErrorMsg = ref('');
-
-const priceReportForm = ref({
-  title: '',
-  content: '',
-});
 
 const newCategory = ref({
   category_name: '',
@@ -777,10 +719,6 @@ const loadCatalog = async () => {
     if (mRes.data) {
       branchMetrics.value = mRes.data;
     }
-
-    if (!selectedProduct.value && products.value.length > 0) {
-      selectProductForEdit(products.value[0]);
-    }
   } catch (err) {
     console.error('Failed to load products and prices', err);
   }
@@ -798,7 +736,7 @@ const hasBranchPriceOverride = (p) => {
 };
 
 const selectProductForEdit = (p) => {
-  selectedProduct.value = { ...p };
+  selectedProduct.value = { ...p, is_fasting: Boolean(p.is_fasting) };
   currentBranchPrice.value = getBranchResolvedPrice(p);
 };
 
@@ -810,6 +748,15 @@ const filteredProducts = computed(() => {
   });
 });
 
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedProducts,
+} = usePagination(filteredProducts, 10, {
+  watchFilters: [selectedCategory, searchQuery],
+});
+
 const saveProduct = async () => {
   if (!selectedProduct.value || !isBranchManager.value) return;
   isSaving.value = true;
@@ -817,7 +764,7 @@ const saveProduct = async () => {
   errorMsg.value = '';
 
   try {
-    // 1. Update product details (shelf life, description, status, name)
+    // 1. Update product details (shelf life, description, status, name, fasting flag)
     await api.patch(`/admin/products/${selectedProduct.value.product_id}`, {
       product_name: selectedProduct.value.product_name,
       category_id: selectedProduct.value.category_id,
@@ -825,6 +772,7 @@ const saveProduct = async () => {
       description: selectedProduct.value.description,
       status: selectedProduct.value.status,
       image_url: selectedProduct.value.image_url,
+      is_fasting: !!selectedProduct.value.is_fasting,
     });
 
     // 2. Save branch price for this specific branch only!
@@ -837,6 +785,7 @@ const saveProduct = async () => {
     }
 
     successMsg.value = `Product "${selectedProduct.value.product_name}" price updated to ETB ${currentBranchPrice.value.toLocaleString()} for ${currentBranchName.value}!`;
+    selectedProduct.value = null;
     await loadCatalog();
   } catch (err) {
     errorMsg.value = err.response?.data?.message || 'Failed to save product details';
@@ -854,6 +803,7 @@ const openAddProductModal = () => {
     shelf_life_hours: 48,
     image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80',
     description: '',
+    is_fasting: false,
   };
   isAddProductModalOpen.value = true;
 };
@@ -875,38 +825,23 @@ const submitNewProduct = async () => {
     const res = await api.post('/admin/products', newProduct.value);
     successMsg.value = `Product "${res.data.product_name}" added to catalog successfully with ${currentBranchName.value} price set to ETB ${newProduct.value.base_price}!`;
     isAddProductModalOpen.value = false;
+    newProduct.value = {
+      product_name: '',
+      category_id: categories.value[0]?.category_id || 1,
+      base_price: 100,
+      shelf_life_hours: 24,
+      image_url: '/mockup/shop_chocolate_cake.jpg',
+      status: 'Active',
+      is_fasting: false,
+      description: '',
+    };
     await loadCatalog();
-    if (res.data) {
-      selectProductForEdit(res.data);
-    }
   } catch (err) {
     const msg = err.response?.data?.message || 'Failed to create product';
     modalErrorMsg.value = msg;
     errorMsg.value = msg;
   } finally {
     isSubmittingProduct.value = false;
-  }
-};
-
-const openPriceReportModal = () => {
-  priceReportForm.value = {
-    title: `Product & Price Update Notice - ${currentBranchName.value}`,
-    content: `Updated counter and branch prices for ${currentBranchName.value}. All changes verified against current inventory and supplier cost adjustments.`,
-  };
-  isPriceReportModalOpen.value = true;
-};
-
-const submitPriceReport = async () => {
-  if (!priceReportForm.value.content || !isBranchManager.value) return;
-  isSubmittingPriceReport.value = true;
-  try {
-    const res = await api.post('/admin/products/report-price-update', priceReportForm.value);
-    successMsg.value = res.data?.message || 'Price update report submitted to Super Admin successfully!';
-    isPriceReportModalOpen.value = false;
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || 'Failed to submit price report';
-  } finally {
-    isSubmittingPriceReport.value = false;
   }
 };
 
@@ -927,28 +862,48 @@ const submitNewCategory = async () => {
 
 const deleteCategory = async (cat) => {
   if (!isBranchManager.value) return;
-  if (!confirm(`Are you sure you want to delete category "${cat.category_name}"?`)) return;
+  const confirmed = await dialog.confirm({
+    title: 'Delete Category',
+    message: `Are you sure you want to delete category "${cat.category_name}"? Products inside must be reassigned first.`,
+    confirmText: 'Delete Category',
+    variant: 'danger',
+  });
+  if (!confirmed) return;
   try {
     const res = await api.delete(`/admin/categories/${cat.category_id}`);
-    successMsg.value = res.data.message || 'Category deleted.';
+    const msg = res.data.message || 'Category deleted.';
+    successMsg.value = msg;
+    toast.success(msg);
     await loadCatalog();
   } catch (err) {
-    errorMsg.value = err.response?.data?.message || 'Failed to delete category';
+    const msg = err.response?.data?.message || 'Failed to delete category';
+    errorMsg.value = msg;
+    toast.error(msg);
   }
 };
 
 const confirmDeleteProduct = async (prod) => {
   if (!isBranchManager.value) return;
-  if (!confirm(`Are you sure you want to delete "${prod.product_name}"?`)) return;
+  const confirmed = await dialog.confirm({
+    title: 'Delete Product',
+    message: `Are you sure you want to delete "${prod.product_name}"? This removes it from the catalog.`,
+    confirmText: 'Delete Product',
+    variant: 'danger',
+  });
+  if (!confirmed) return;
   try {
     const res = await api.delete(`/admin/products/${prod.product_id}`);
-    successMsg.value = res.data.message || 'Product deleted.';
+    const msg = res.data.message || 'Product deleted.';
+    successMsg.value = msg;
+    toast.success(msg);
     if (selectedProduct.value?.product_id === prod.product_id) {
       selectedProduct.value = null;
     }
     await loadCatalog();
   } catch (err) {
-    errorMsg.value = err.response?.data?.message || 'Failed to delete product';
+    const msg = err.response?.data?.message || 'Failed to delete product';
+    errorMsg.value = msg;
+    toast.error(msg);
   }
 };
 
@@ -970,7 +925,27 @@ const uploadImage = async (event, targetObj) => {
   }
 };
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(() => {
   loadCatalog();
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('product', () => loadCatalog()),
+    realtimeStore.on('category', () => loadCatalog()),
+    realtimeStore.on('inventory', () => loadCatalog()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadCatalog();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>
