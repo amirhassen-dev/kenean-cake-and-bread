@@ -17,21 +17,23 @@
   --color-brand-warning: #B98235;
   --color-brand-error: #B84B42;
 
-  --font-serif: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-sans: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", "Ebrima", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-heading: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-playfair: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-poppins: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", system-ui, -apple-system, sans-serif;
-  --font-script: "Dancing Script", cursive;
-  --font-logo: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-brand: "Playfair Display", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-product: "Lora", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-lora: "Lora", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", Georgia, serif;
-  --font-fira: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-  --font-ethiopic-serif: "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Abyssinica SIL", "Menbere", serif;
-  --font-ethiopic-sans: "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", "Abyssinica SIL", system-ui, sans-serif;
-  --font-amharic: "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", "Abyssinica SIL", system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-sans: "Poppins", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", "Ebrima", "Kefa", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-heading: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-playfair: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-poppins: "Poppins", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", "Ebrima", "Kefa", system-ui, -apple-system, sans-serif;
+  --font-script: "Dancing Script", "Noto Serif Ethiopic", "Noto Sans Ethiopic", cursive;
+  --font-logo: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-brand: "Playfair Display", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-product: "Lora", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-lora: "Lora", "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-fira: "Poppins", "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", sans-serif;
+  --font-am-serif: "Noto Serif Ethiopic", "Nyala", Georgia, serif;
+  --font-am-sans: "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", "Ebrima", "Kefa", system-ui, sans-serif;
+  --font-ethiopic-serif: "Noto Serif Ethiopic", "Nyala", Georgia, serif;
+  --font-ethiopic-sans: "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", "Ebrima", "Kefa", system-ui, sans-serif;
+  --font-amharic: "Noto Sans Ethiopic", "Noto Sans Ethiopic Variable", "Ebrima", "Kefa", system-ui, sans-serif;
   --color-sweet-pink: #DE1B54;
   --color-sweet-pink-hover: #C51345;
   --color-sweet-dark: #27160E;
@@ -235,54 +237,48 @@
   }
 
   /* ========================================================================== */
-  /* KENEAN BILINGUAL TYPOGRAPHY ENGINE (AMHARIC & ENGLISH)                     */
-  /* English: 15.5px-16px Root | Playfair Display (Headings), Poppins (Body/UI) */
-  /* Amharic: 17px-18px Root (+10-12.5% optical parity) | Noto Sans Ethiopic    */
-  /* Preserves exact Tailwind progressive modular ratio (xs < sm < base < lg)    */
+  /* KENEAN BILINGUAL TYPOGRAPHY ENGINE (AMHARIC STRICTLY SCOPED)               */
+  /* English: Untouched Playfair Display (Headings) + Poppins (Body/UI)         */
+  /* Amharic: Noto Serif Ethiopic (Headings 500-800) + Noto Sans Ethiopic (UI)  */
+  /* Zero root rem jump so toggling EN | አማ causes zero layout shift            */
   /* ========================================================================== */
 
   html[lang="am"],
   html.lang-am {
-    --font-serif: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", "Abyssinica SIL", sans-serif;
-    --font-sans: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", "Abyssinica SIL", system-ui, sans-serif;
-    --font-display: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    --font-heading: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    --font-product: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    --font-lora: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    --font-logo: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    --font-brand: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", sans-serif;
-    font-family: var(--font-sans);
-    font-size: 17px;
-  }
-  @media (min-width: 640px) {
-    html[lang="am"],
-    html.lang-am {
-      font-size: 17.5px;
-    }
-  }
-  @media (min-width: 1440px) {
-    html[lang="am"],
-    html.lang-am {
-      font-size: 18px;
-    }
+    --font-serif: var(--font-am-serif);
+    --font-display: var(--font-am-serif);
+    --font-heading: var(--font-am-serif);
+    --font-playfair: var(--font-am-serif);
+    --font-product: var(--font-am-serif);
+    --font-lora: var(--font-am-serif);
+    --font-logo: var(--font-am-serif);
+    --font-brand: var(--font-am-serif);
+    --font-sans: var(--font-am-sans);
+    --font-poppins: var(--font-am-sans);
+    --font-fira: var(--font-am-sans);
+    font-family: var(--font-am-sans);
   }
 
-  /* Amharic Body, Paragraphs & Lists */
+  /* Amharic Body, Paragraphs, Lists & Inline Scoped Elements */
   html[lang="am"] body,
   html.lang-am body,
+  :lang(am) {
+    font-family: var(--font-am-sans);
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
   html[lang="am"] p,
   html.lang-am p,
   html[lang="am"] li,
   html.lang-am li {
-    font-family: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", system-ui, sans-serif;
-    font-weight: 400;
-    line-height: 1.75;
-    letter-spacing: 0.012em;
-    word-spacing: 0.05em;
+    font-family: var(--font-am-sans);
+    line-height: 1.55;
+    letter-spacing: 0;
     overflow-wrap: break-word;
   }
 
-  /* Amharic Headings & Product Titles: Crisp Geometric Bold */
+  /* Amharic Luxury Editorial Headings (Noto Serif Ethiopic 500–800) */
   html[lang="am"] h1,
   html[lang="am"] h2,
   html[lang="am"] h3,
@@ -314,47 +310,43 @@
   html[lang="am"] .font-logo,
   html.lang-am .font-logo,
   html[lang="am"] .font-brand,
-  html.lang-am .font-brand {
-    font-family: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", system-ui, sans-serif !important;
-    font-weight: 700 !important;
+  html.lang-am .font-brand,
+  .font-serif:lang(am),
+  .font-heading:lang(am),
+  .font-display:lang(am),
+  .font-brand:lang(am) {
+    font-family: var(--font-am-serif) !important;
     font-style: normal !important;
-    line-height: 1.4 !important;
-    letter-spacing: 0.012em !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 
-  /* Smooth Optical Weights & No Synthetic Slant in Amharic */
-  html[lang="am"] .font-black,
-  html.lang-am .font-black,
-  html[lang="am"] .font-extrabold,
-  html.lang-am .font-extrabold {
-    font-weight: 700 !important;
-  }
-
+  /* No Synthetic Italic Slant on Ethiopic Glyphs */
   html[lang="am"] .italic,
   html.lang-am .italic,
   html[lang="am"] em,
   html.lang-am em,
   html[lang="am"] blockquote,
-  html.lang-am blockquote {
+  html.lang-am blockquote,
+  .italic:lang(am) {
     font-style: normal !important;
   }
 
-  /* Relax Tight or Ultra-Wide Tracking in Amharic */
-  html[lang="am"] .tracking-tight,
-  html.lang-am .tracking-tight,
-  html[lang="am"] .tracking-tighter,
-  html.lang-am .tracking-tighter {
-    letter-spacing: 0.012em !important;
+  /* Reset Tracking & Uppercase Across Eyebrows, Badges, Buttons & Labels */
+  html[lang="am"] .uppercase,
+  html.lang-am .uppercase,
+  html[lang="am"] [class*="tracking-"],
+  html.lang-am [class*="tracking-"],
+  html[lang="am"] .kenean-footer-trigger,
+  html.lang-am .kenean-footer-trigger,
+  .uppercase:lang(am),
+  [class*="tracking-"]:lang(am) {
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 
-  html[lang="am"] .tracking-widest,
-  html.lang-am .tracking-widest,
-  html[lang="am"] .tracking-wider,
-  html.lang-am .tracking-wider {
-    letter-spacing: 0.025em !important;
-  }
-
-  /* Amharic Controls & Tables */
+  /* Amharic Controls, Forms, Tables, Modals, Toasts & Studio UI */
   html[lang="am"] button,
   html.lang-am button,
   html[lang="am"] .btn,
@@ -370,18 +362,35 @@
   html[lang="am"] th,
   html.lang-am th,
   html[lang="am"] td,
-  html.lang-am td {
-    font-family: "Poppins", "Noto Sans Ethiopic Variable", "Noto Sans Ethiopic", "Menbere", system-ui, sans-serif !important;
-    font-weight: 500;
-    line-height: 1.54;
-    letter-spacing: 0.01em;
+  html.lang-am td,
+  html[lang="am"] nav,
+  html.lang-am nav,
+  html[lang="am"] aside,
+  html.lang-am aside,
+  html[lang="am"] [role="dialog"],
+  html.lang-am [role="dialog"],
+  html[lang="am"] [role="status"],
+  html.lang-am [role="status"],
+  html[lang="am"] [role="alert"],
+  html.lang-am [role="alert"] {
+    font-family: var(--font-am-sans);
+    line-height: 1.55;
+    letter-spacing: 0;
   }
 
   html[lang="am"] button,
   html.lang-am button,
   html[lang="am"] .btn,
-  html.lang-am .btn {
-    font-weight: 600;
+  html.lang-am .btn,
+  html[lang="am"] input,
+  html.lang-am input,
+  html[lang="am"] select,
+  html.lang-am select,
+  html[lang="am"] textarea,
+  html.lang-am textarea,
+  html[lang="am"] label,
+  html.lang-am label {
+    text-transform: none;
   }
 }
 
@@ -403,13 +412,15 @@
   html[lang="am"] header nav a,
   html.lang-am header nav a {
     font-weight: 600 !important;
-    letter-spacing: 0.01em !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 
   html[lang="am"] .admin-dashboard .admin-category-header,
   html.lang-am .admin-dashboard .admin-category-header {
     font-size: 0.8125rem !important;
-    letter-spacing: 0.02em !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 }
 
@@ -2185,6 +2196,34 @@ html.dark .tg-dock-indicator {
   .tg-dock-label {
     font-size: 9.5px;
   }
+}
+
+html[lang="am"] .tg-dock-label,
+html.lang-am .tg-dock-label {
+  font-family: var(--font-am-sans) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  html[lang="am"] .tg-dock-label,
+  html.lang-am .tg-dock-label {
+    font-size: 10px !important;
+  }
+}
+
+html[lang="am"] .kenean-footer-trigger,
+html.lang-am .kenean-footer-trigger,
+html[lang="am"] .kenean-footer h3,
+html.lang-am .kenean-footer h3 {
+  font-family: var(--font-am-serif) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  line-height: 1.35 !important;
 }
 
 
