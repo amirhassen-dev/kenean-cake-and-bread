@@ -64,21 +64,21 @@
           <!-- Mobile Super Admin Persona Simulator (< lg screens) -->
           <div
             v-if="authStore.canSimulatePersona && authStore.availableRoles && authStore.availableRoles.length > 1"
-            class="lg:hidden p-3.5 bg-[#4D3227] dark:bg-[#1E120B] rounded-2xl border border-[#634234] dark:border-[#382216] space-y-2.5 mb-2.5"
+            class="lg:hidden p-3.5 bg-[#3D251E] dark:bg-[#1E120B] rounded-2xl border border-[#4D3227] dark:border-[#382216] space-y-2.5 mb-2.5"
           >
             <div class="flex items-center justify-between">
-              <span class="text-xs sm:text-sm font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
-                <span>🎭</span>
+              <span class="text-xs sm:text-sm font-bold text-white uppercase tracking-wide flex items-center gap-1.5">
+                <SvgIcon name="users" class="w-4 h-4 text-rose-300" />
                 <span>{{ localeStore.t('dash_simulate_role') }}</span>
               </span>
-              <span v-if="authStore.isSimulating" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">
+              <span v-if="authStore.isSimulating" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#DE1B54] text-white">
                 Active
               </span>
             </div>
             <select
               :value="selectedRoleKey"
               @change="handleRoleChange($event.target.value); sidebarOpen = false"
-              class="w-full bg-[#352017] dark:bg-[#140C07] border border-[#634234] dark:border-[#382216] text-[#FAF4ED] text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+              class="w-full bg-[#2B1810] dark:bg-[#140C07] border border-[#4D3227] dark:border-[#382216] text-[#FAF4ED] text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#DE1B54] cursor-pointer"
             >
               <option
                 v-for="(r, idx) in authStore.availableRoles"
@@ -91,7 +91,7 @@
             <div v-if="authStore.isSimulating" class="flex justify-end pt-1">
               <button
                 @click="handleExitSimulation(); sidebarOpen = false"
-                class="text-xs sm:text-sm bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer shadow-xs"
+                class="text-xs sm:text-sm bg-[#DE1B54] hover:bg-[#C51345] text-white font-bold px-3 py-1.5 rounded-xl transition cursor-pointer shadow-xs"
               >
                 {{ localeStore.t('dash_exit') }} {{ localeStore.isAmharic ? 'ወደ ዋና አስተዳዳሪ' : 'to Super Admin' }}
               </button>
@@ -104,7 +104,7 @@
               to="/admin/overview"
               @click="sidebarOpen = false"
               class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200 group"
-              :class="$route.path === '/admin/overview' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+              :class="$route.path === '/admin/overview' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
             >
               <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -113,29 +113,16 @@
             </router-link>
           </div>
 
-          <!-- BUSINESS Section -->
-          <div v-if="canAccess('branches') || canAccess('users') || canAccess('products')">
-            <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ localeStore.t('dash_business') }}</div>
+          <!-- BUSINESS / CORE MANAGEMENT Section -->
+          <div v-if="canAccess('branches') || canAccess('users') || canAccess('salaries') || canAccess('settings') || canAccess('products')">
+            <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ currentRole === 'Super Admin' ? (localeStore.isAmharic ? 'አስተዳደር' : 'Management') : localeStore.t('dash_business') }}</div>
             <div class="space-y-1">
-              <router-link
-                v-if="canAccess('branches')"
-                to="/admin/branches"
-                @click="sidebarOpen = false"
-                class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/branches') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
-              >
-                <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-                <span>{{ localeStore.t('dash_branches') }}</span>
-              </router-link>
-
               <router-link
                 v-if="canAccess('users')"
                 to="/admin/users"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/users') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/users') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -144,11 +131,24 @@
               </router-link>
 
               <router-link
+                v-if="canAccess('branches')"
+                to="/admin/branches"
+                @click="sidebarOpen = false"
+                class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
+                :class="$route.path.startsWith('/admin/branches') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+              >
+                <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>{{ localeStore.t('dash_branches') }}</span>
+              </router-link>
+
+              <router-link
                 v-if="canAccess('salaries')"
                 to="/admin/salaries"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/salaries') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/salaries') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -157,11 +157,25 @@
               </router-link>
 
               <router-link
+                v-if="canAccess('settings')"
+                to="/admin/settings"
+                @click="sidebarOpen = false"
+                class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
+                :class="$route.path === '/admin/settings' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+              >
+                <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>{{ localeStore.t('dash_settings') }}</span>
+              </router-link>
+
+              <router-link
                 v-if="canAccess('products')"
                 to="/admin/products"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/products') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/products') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5a1.99 1.99 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -172,7 +186,7 @@
           </div>
 
           <!-- STOCK Section -->
-          <div>
+          <div v-if="canAccess('inventory') || canAccess('distribution') || canAccess('transfers/new')">
             <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ localeStore.t('dash_stock_inventory') }}</div>
             <div class="space-y-1">
               <router-link
@@ -180,7 +194,7 @@
                 to="/admin/inventory"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/inventory' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/inventory' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -193,7 +207,7 @@
                 to="/admin/distribution"
                 @click="sidebarOpen = false"
                 class="flex items-center justify-between px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/distribution' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/distribution' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,7 +222,7 @@
                 to="/admin/transfers/new"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/transfers/new') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/transfers/new') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -219,7 +233,7 @@
           </div>
 
           <!-- ORDERS & SALES Section (Only visible to roles with retail order/sales duties) -->
-          <div v-if="canAccess('orders') || canAccess('custom-cakes') || canAccess('payments') || canAccess('seller-reports') || canAccess('manager-reports') || canAccess('reports')">
+          <div v-if="canAccess('orders') || canAccess('custom-cakes') || canAccess('payments') || canAccess('seller-reports') || canAccess('manager-reports')">
             <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ localeStore.t('dash_orders_sales') }}</div>
             <div class="space-y-1">
               <router-link
@@ -227,12 +241,12 @@
                 to="/admin/orders"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/orders' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/orders' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
-                <span>{{ currentRole === 'Branch Staff' ? localeStore.t('dash_order_preparation') : (['Branch Manager', 'Main Branch Manager', 'Branch Admin'].includes(currentRole) ? localeStore.t('dash_branch_orders') : localeStore.t('dash_orders')) }}</span>
+                <span>{{ currentRole === 'Branch Staff' ? localeStore.t('dash_order_preparation') : (['Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole) ? localeStore.t('dash_branch_orders') : localeStore.t('dash_orders')) }}</span>
               </router-link>
 
               <router-link
@@ -240,12 +254,12 @@
                 to="/admin/custom-cakes"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/custom-cakes' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/custom-cakes' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15.5a3.5 3.5 0 01-7 0 3.5 3.5 0 01-7 0M12 4v4m-4-2h8m-9 9.5V20a1 1 0 001 1h16a1 1 0 001-1v-4.5" />
                 </svg>
-                <span>{{ ['Branch Manager', 'Main Branch Manager', 'Branch Admin'].includes(currentRole) ? localeStore.t('dash_branch_custom_cakes') : localeStore.t('dash_custom_cakes') }}</span>
+                <span>{{ ['Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole) ? localeStore.t('dash_branch_custom_cakes') : localeStore.t('dash_custom_cakes') }}</span>
               </router-link>
 
               <router-link
@@ -253,7 +267,7 @@
                 to="/admin/payments"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/payments' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/payments' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -267,7 +281,7 @@
                 to="/admin/seller-reports"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/seller-reports') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/seller-reports') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
@@ -281,7 +295,7 @@
                 to="/admin/manager-reports"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/manager-reports') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/manager-reports') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -292,20 +306,33 @@
           </div>
 
           <!-- SYSTEM Section -->
-          <div v-if="canAccess('notifications') || canAccess('settings') || canAccess('my-account')">
-            <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ localeStore.t('dash_settings_account') }}</div>
+          <div v-if="canAccess('reports') || canAccess('audit-logs') || canAccess('notifications') || canAccess('my-account')">
+            <div class="admin-category-header px-4 pt-3 pb-1.5 text-xs sm:text-[13px] font-bold tracking-wide text-[#E2D4C7] dark:text-[#C8B6A6] uppercase">{{ localeStore.isAmharic ? 'ስርዓት እና መለያ' : 'System & Reports' }}</div>
             <div class="space-y-1">
               <router-link
-                v-if="canAccess('my-account')"
-                to="/admin/my-account"
+                v-if="canAccess('reports')"
+                to="/admin/reports"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path.startsWith('/admin/my-account') ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/reports') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                <span>{{ localeStore.t('dash_my_account') }}</span>
+                <span>{{ localeStore.isAmharic ? 'የቅርንጫፍ ሪፖርቶች' : 'Branch Reports' }}</span>
+              </router-link>
+
+              <router-link
+                v-if="canAccess('audit-logs')"
+                to="/admin/audit-logs"
+                @click="sidebarOpen = false"
+                class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
+                :class="$route.path.startsWith('/admin/audit-logs') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+              >
+                <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>{{ localeStore.isAmharic ? 'የኦዲት መዝገብ' : 'Audit Logs' }}</span>
               </router-link>
 
               <router-link
@@ -313,7 +340,7 @@
                 to="/admin/notifications"
                 @click="sidebarOpen = false"
                 class="flex items-center justify-between px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/notifications' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path === '/admin/notifications' ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <div class="flex items-center">
                   <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -325,17 +352,16 @@
               </router-link>
 
               <router-link
-                v-if="canAccess('settings')"
-                to="/admin/settings"
+                v-if="canAccess('my-account')"
+                to="/admin/my-account"
                 @click="sidebarOpen = false"
                 class="flex items-center px-4 py-3 text-[15.5px] sm:text-base font-semibold rounded-xl transition-all duration-200"
-                :class="$route.path === '/admin/settings' ? 'bg-[#57392C] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
+                :class="$route.path.startsWith('/admin/my-account') ? 'bg-[#DE1B54] text-white shadow-xs font-bold' : 'text-[#D8CDC5] hover:bg-white/5 hover:text-white'"
               >
                 <svg class="w-5 h-5 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                <span>{{ localeStore.t('dash_settings') }}</span>
+                <span>{{ localeStore.t('dash_my_account') }}</span>
               </router-link>
             </div>
           </div>
@@ -350,7 +376,7 @@
           class="flex items-center space-x-3 min-w-0 pr-2 hover:opacity-95 transition group cursor-pointer"
           title="View My Account"
         >
-          <div class="w-10 h-10 rounded-full overflow-hidden bg-[#57392C] shrink-0 border border-[#6E4636] shadow-xs flex items-center justify-center text-amber-200 text-xs font-bold font-serif">
+          <div class="w-10 h-10 rounded-full overflow-hidden bg-[#DE1B54] shrink-0 border border-[#6E4636] shadow-xs flex items-center justify-center text-amber-200 text-xs font-bold font-serif">
             <img
               v-if="authStore.user?.avatar_url"
               :src="authStore.user.avatar_url"
@@ -386,7 +412,7 @@
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
       <!-- Top Bakery Header Bar: 100% Responsive Single-Row Design -->
-      <header class="h-16 bg-white/95 dark:bg-[#160E09]/95 backdrop-blur-md border-b border-[#EFE8DE] dark:border-[#271810] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 shrink-0 shadow-2xs dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] print:hidden relative overflow-hidden">
+      <header class="h-16 bg-white/95 dark:bg-[#160E09]/95 backdrop-blur-md border-b border-[#EFE8DE] dark:border-[#271810] px-2.5 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 shrink-0 shadow-2xs dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] print:hidden relative overflow-hidden">
         <!-- Left Section: Mobile Drawer Trigger & User Identity | Desktop Persona & Role -->
         <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
           <!-- Mobile Hamburger Toggle (< lg) -->
@@ -403,16 +429,16 @@
           </button>
 
           <!-- Mobile User Identity Pill (< lg) -->
-          <div class="lg:hidden flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-[#FAF5EE] border border-[#DEBE92] p-0.5 shrink-0 flex items-center justify-center shadow-2xs">
+          <div class="lg:hidden flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#FAF5EE] border border-[#DEBE92] p-0.5 shrink-0 flex items-center justify-center shadow-2xs">
               <img src="/images/kenean-logo.png" alt="Kenean" class="w-full h-full object-contain rounded-full" />
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-[#2B1810] dark:text-[#FAF4ED] truncate leading-tight">
+              <div class="text-sm font-bold text-[#29231F] dark:text-[#FAF4ED] truncate leading-tight">
                 {{ authStore.user?.full_name || 'Staff' }}
               </div>
-              <div class="text-[10.5px] font-semibold text-[#8C4A28] dark:text-[#E8A585] truncate leading-tight flex items-center gap-1">
-                <span v-if="['Super Admin', 'Main Branch Manager'].includes(currentRole)">👑</span>
+              <div class="text-xs font-semibold text-[#553B2D] dark:text-[#DFC7B2] truncate leading-tight flex items-center gap-1">
+                <SvgIcon v-if="['Super Admin', 'Main Branch Manager'].includes(currentRole)" name="crown" class="w-3.5 h-3.5 text-[#A87552] shrink-0" />
                 <span class="truncate">{{ localeStore.tRole(displayRole) }}</span>
               </div>
             </div>
@@ -421,16 +447,16 @@
           <!-- Desktop Persona Simulator (lg+) -->
           <div
             v-if="authStore.canSimulatePersona && authStore.availableRoles && authStore.availableRoles.length > 1"
-            class="hidden lg:flex items-center gap-2 text-xs sm:text-sm min-w-0 max-w-[280px] xl:max-w-[340px]"
+            class="hidden lg:flex items-center gap-2.5 text-sm min-w-0 max-w-[300px] xl:max-w-[360px]"
           >
-            <span class="text-[#7D6E64] dark:text-[#A69284] font-semibold text-xs shrink-0 whitespace-nowrap">
+            <span class="text-[#786B60] dark:text-[#B8A597] font-semibold text-sm shrink-0 whitespace-nowrap">
               {{ localeStore.t('dash_simulate_role') }}
             </span>
             <div class="min-w-0 flex-1">
               <select
                 :value="selectedRoleKey"
                 @change="handleRoleChange($event.target.value)"
-                class="w-full bg-[#FAF7F2] dark:bg-[#20130C] border border-[#E2D8CC] dark:border-[#382216] text-[#2B1810] dark:text-[#FAF4ED] text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#3D251E]/20 dark:focus:ring-rose-500/20 focus:border-[#3D251E] dark:focus:border-[#DE1B54] cursor-pointer shadow-2xs truncate"
+                class="w-full bg-[#F8F3EA] dark:bg-[#20130C] border border-[#E6DED3] dark:border-[#382216] text-[#29231F] dark:text-[#FAF4ED] text-sm font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#DE1B54]/20 focus:border-[#DE1B54] cursor-pointer shadow-2xs truncate"
               >
                 <option
                   v-for="(r, idx) in authStore.availableRoles"
@@ -443,38 +469,39 @@
             </div>
           </div>
 
-          <!-- Desktop Badges: Clean, Non-colliding, Gracefully Hidden on Tight Screens -->
-          <div class="hidden lg:flex items-center gap-2 text-xs min-w-0">
+          <!-- Desktop Badges: Restrained Warm Bakery Palette (Cream, Espresso, Berry, Sage Only) -->
+          <div class="hidden lg:flex items-center gap-2 text-sm min-w-0">
             <!-- Active Role Badge -->
             <span
-              class="text-xs px-2.5 py-1 rounded-full font-bold border shrink-0 shadow-2xs flex items-center gap-1 truncate max-w-[160px]"
+              class="text-sm px-3 py-1 rounded-full font-bold border shrink-0 shadow-2xs flex items-center gap-1.5 truncate max-w-[190px]"
               :class="{
-                'bg-[#FEF7E6] dark:bg-[#2E1E09] text-[#B87A14] dark:text-[#F3BA59] border-[#FBEAC2] dark:border-[#523712]': ['Super Admin', 'Main Branch Manager', 'Branch Admin', 'Branch Manager'].includes(currentRole),
-                'bg-[#FFE4E6] dark:bg-[#34111B] text-[#9F1239] dark:text-[#FCA5A5] border-[#FECDD3] dark:border-[#5C1D2D]': ['Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole),
-                'bg-[#FAF7F2] dark:bg-[#20130C] text-[#6B5A4E] dark:text-[#C8B6A6] border-[#E5DCD0] dark:border-[#382216]': !['Super Admin', 'Main Branch Manager', 'Branch Admin', 'Branch Manager', 'Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole)
+                'bg-[#FDF2F5] dark:bg-[#3D1220] text-[#DE1B54] dark:text-[#FDB4C6] border-[#F5C6D4] dark:border-[#7A1F39]': ['Super Admin', 'Main Branch Manager'].includes(currentRole),
+                'bg-[#F3E9DC] dark:bg-[#2E1D14] text-[#553B2D] dark:text-[#EBD9C5] border-[#D9C4AF] dark:border-[#553B2D]': ['Branch Admin', 'Branch Manager'].includes(currentRole),
+                'bg-[#EEF6F1] dark:bg-[#13281C] text-[#2C6343] dark:text-[#8FD4AC] border-[#C5DFCF] dark:border-[#254D34]': ['Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole),
+                'bg-[#FAF7F2] dark:bg-[#1B110B] text-[#6B5C50] dark:text-[#C2B0A2] border-[#E6DED3] dark:border-[#352117]': !['Super Admin', 'Main Branch Manager', 'Branch Admin', 'Branch Manager', 'Branch Seller', 'Branch Seller / Cashier', 'Cashier'].includes(currentRole)
               }"
             >
-              <span v-if="['Super Admin', 'Main Branch Manager'].includes(currentRole)">👑</span>
+              <SvgIcon v-if="['Super Admin', 'Main Branch Manager'].includes(currentRole)" name="crown" class="w-4 h-4 text-[#A87552] shrink-0" />
               <span class="truncate">{{ localeStore.tRole(displayRole) }}</span>
             </span>
 
             <!-- Branch Badge (if branch assigned) -->
             <span
               v-if="authStore.user?.branch?.branch_name"
-              class="hidden 2xl:inline-flex text-xs px-2.5 py-1 rounded-full font-bold bg-[#FAF7F2] dark:bg-[#20130C] text-[#6E5D52] dark:text-[#C8B6A6] border border-[#E5DACD] dark:border-[#382216] truncate max-w-[150px]"
+              class="hidden 2xl:inline-flex text-sm px-3 py-1 rounded-full font-bold bg-[#FAF7F2] dark:bg-[#1B110B] text-[#553B2D] dark:text-[#D7C6B8] border border-[#E6DED3] dark:border-[#352117] truncate max-w-[175px]"
             >
-              📍 {{ localeStore.tBranch(authStore.user.branch.branch_name) }}
+              <span class="inline-flex items-center gap-1.5"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54] shrink-0" /><span>{{ localeStore.tBranch(authStore.user.branch.branch_name) }}</span></span>
             </span>
           </div>
         </div>
 
         <!-- Right Section: Language Toggle, Theme Toggle, Notifications & Store Shortcut -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 z-10">
+        <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 z-10">
           <!-- Bilingual Language Toggle Button: EN | አማ -->
           <button
             @click="localeStore.toggleLocale()"
             data-testid="admin-header-lang-toggle"
-            class="flex items-center px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] dark:hover:border-[#DE1B54] text-[11px] sm:text-xs font-bold transition-all duration-200 shadow-2xs cursor-pointer select-none bg-white dark:bg-[#20130C] text-[#3D251E] dark:text-[#FAF4ED] h-8 sm:h-9 whitespace-nowrap shrink-0"
+            class="flex items-center px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] dark:hover:border-[#DE1B54] text-[11px] sm:text-xs font-bold transition-all duration-200 shadow-2xs cursor-pointer select-none bg-white dark:bg-[#20130C] text-[#3D251E] dark:text-[#FAF4ED] h-8 sm:h-9 whitespace-nowrap shrink-0"
             :title="localeStore.isAmharic ? 'Switch to English' : 'ወደ አማርኛ ቀይር'"
             aria-label="Language Switcher"
           >
@@ -491,14 +518,14 @@
             :title="themeStore.isDark ? (localeStore.isAmharic ? 'ወደ ብሩህ ገጽታ ቀይር (Light Mode)' : 'Switch to Light Mode') : (localeStore.isAmharic ? 'ወደ ጨለማ ገጽታ ቀይር (Dark Mode)' : 'Switch to Dark Mode')"
             aria-label="Theme Switcher"
           >
-            <span v-if="themeStore.isDark" class="text-amber-300 text-sm sm:text-base">☀️</span>
-            <span v-else class="text-gray-600 dark:text-gray-300 text-sm sm:text-base">🌙</span>
+            <SvgIcon v-if="themeStore.isDark" name="sun" class="w-4 h-4 text-amber-400" />
+            <SvgIcon v-else name="moon" class="w-4 h-4 text-gray-600 dark:text-gray-300" />
           </button>
 
           <!-- Notification Bell -->
           <router-link
             to="/admin/notifications"
-            class="relative p-2 sm:p-2.5 text-[#6B5A4E] dark:text-[#C8B6A6] hover:text-[#3D251E] dark:hover:text-white hover:bg-[#FAF7F2] dark:hover:bg-[#24150D] rounded-xl transition cursor-pointer shrink-0"
+            class="relative p-1.5 sm:p-2.5 text-[#6B5A4E] dark:text-[#C8B6A6] hover:text-[#3D251E] dark:hover:text-white hover:bg-[#FAF7F2] dark:hover:bg-[#24150D] rounded-xl transition cursor-pointer shrink-0"
             :title="localeStore.isAmharic ? 'ማሳወቂያዎች' : 'Notifications'"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -511,10 +538,10 @@
           <router-link
             to="/"
             target="_blank"
-            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#8C4A28] dark:text-[#E8A585] bg-[#FAF0E6] dark:bg-[#24150D] hover:bg-[#F5E5D5] dark:hover:bg-[#321C11] border border-[#EED7C5] dark:border-[#3E2316] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shadow-2xs group cursor-pointer shrink-0"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#8C4A28] dark:text-[#E8A585] bg-[#FAF0E6] dark:bg-[#24150D] hover:bg-[#F5E5D5] dark:hover:bg-[#321C11] border border-[#EED7C5] dark:border-[#3E2316] px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shadow-2xs group cursor-pointer shrink-0"
             :title="localeStore.isAmharic ? 'የደንበኛ መደብር በአዲስ ገጽ ይክፈቱ' : 'Open customer bakery store in new tab'"
           >
-            <span class="text-sm">🍰</span>
+            <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" />
             <span class="hidden md:inline whitespace-nowrap">{{ localeStore.t('dash_view_store') }}</span>
             <svg class="w-3.5 h-3.5 text-[#8C4A28] dark:text-[#E8A585] group-hover:translate-x-0.5 transition-transform hidden md:inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -523,13 +550,13 @@
         </div>
       </header>
 
-      <!-- Active Persona Simulation Banner: Visible on Mobile & Desktop -->
+      <!-- Active Persona Simulation Banner: Warm Client Caramel Banner -->
       <div
         v-if="authStore.isSimulating"
-        class="bg-[#FEF7E6] dark:bg-[#2E1E09] border-b border-[#FBEAC2] dark:border-[#523712] px-3 sm:px-6 py-2 flex items-center justify-between text-xs font-semibold text-[#B87A14] dark:text-[#F3BA59] shrink-0"
+        class="bg-[#F3E9DC] dark:bg-[#2A1B13] border-b border-[#D9C4AF] dark:border-[#4A3124] px-3 sm:px-6 py-2.5 flex items-center justify-between text-sm font-semibold text-[#553B2D] dark:text-[#EBD9C5] shrink-0"
       >
         <div class="flex items-center gap-2 truncate">
-          <span class="text-sm">🎭</span>
+          <SvgIcon name="users" class="w-4 h-4 text-[#DE1B54]" />
           <span class="truncate">
             {{ localeStore.isAmharic ? 'በአሁኑ ሰዓት እየተመሰለ ያለው ሚና:' : 'Active Persona Simulation:' }}
             <strong class="font-bold underline ml-1">{{ localeStore.tRole(currentRole) }}</strong>
@@ -537,10 +564,10 @@
         </div>
         <button
           @click="handleExitSimulation"
-          class="ml-3 shrink-0 bg-[#DE1B54] hover:bg-[#B31340] text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition shadow-xs cursor-pointer flex items-center gap-1"
+          class="ml-3 shrink-0 bg-[#DE1B54] hover:bg-[#B31340] text-white font-bold px-3 py-1 rounded-lg text-xs transition shadow-xs cursor-pointer flex items-center gap-1"
           :title="localeStore.isAmharic ? 'ወደ ዋና አስተዳዳሪ ተመለስ' : 'Return to Super Admin'"
         >
-          <span>✕</span>
+          <SvgIcon name="x" class="w-3.5 h-3.5" />
           <span>{{ localeStore.t('dash_exit') }}</span>
         </button>
       </div>
@@ -565,6 +592,9 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useLocaleStore } from '../stores/locale';
 import { useThemeStore } from '../stores/theme';
+import { useDialogStore } from '../stores/dialog';
+import { useToastStore } from '../stores/toast';
+import { useRealtimeStore } from '../stores/realtime';
 import PageTransition from '../components/PageTransition.vue';
 import api from '../api';
 
@@ -573,8 +603,12 @@ const route = useRoute();
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const themeStore = useThemeStore();
+const dialogStore = useDialogStore();
+const toastStore = useToastStore();
+const realtimeStore = useRealtimeStore();
 const unreadCount = ref(0);
 let notificationPollInterval = null;
+let realtimeUnsub = null;
 let adminDomObserver = null;
 let bodyModalObserver = null;
 let isTranslating = false;
@@ -720,10 +754,18 @@ watch(() => localeStore.isAmharic, () => {
   });
 });
 
+let notificationDebounceTimer = null;
+const debouncedFetchNotifications = () => {
+  if (notificationDebounceTimer) clearTimeout(notificationDebounceTimer);
+  notificationDebounceTimer = setTimeout(fetchUnreadNotifications, 400);
+};
+
 const fetchUnreadNotifications = async () => {
   if (!authStore.isAuthenticated) return;
   try {
-    const res = await api.get('/admin/notifications?limit=1');
+    const res = await api.get('/admin/notifications?limit=1', {
+      headers: { 'X-Background-Poll': '1' },
+    });
     if (res.data && typeof res.data.unread_count === 'number') {
       unreadCount.value = res.data.unread_count;
     }
@@ -737,8 +779,11 @@ onMounted(async () => {
     await authStore.fetchAvailableRoles();
   }
   await fetchUnreadNotifications();
-  // Real-time polling every 12 seconds for staff and managers
-  notificationPollInterval = setInterval(fetchUnreadNotifications, 12000);
+  // Real-time polling every 15 seconds for staff and managers
+  notificationPollInterval = setInterval(fetchUnreadNotifications, 15000);
+  realtimeUnsub = realtimeStore.on('notification', () => {
+    debouncedFetchNotifications();
+  });
 
   // Setup Observer for automatic translation of dynamic tables, modals, & tabs
   const container = document.getElementById('admin-main-scroll');
@@ -783,6 +828,10 @@ onBeforeUnmount(() => {
   }
   if (notificationPollInterval) {
     clearInterval(notificationPollInterval);
+  }
+  if (realtimeUnsub) {
+    realtimeUnsub();
+    realtimeUnsub = null;
   }
   if (adminDomObserver) {
     adminDomObserver.disconnect();
@@ -874,15 +923,15 @@ const formatPersonaLabel = (roleItem) => {
   return `${translatedRole}${branchName}`;
 };
 
-// Role-based permission map (Super Admin focuses on central oversight; Branch Managers manage local products/prices, inventory, and staff reports; Sellers manage daily orders and counter sales)
+// Role-based permission map (Super Admin focuses on central oversight; Branch Managers manage local products/prices, inventory, and staff reports; Sellers manage daily orders and counter sales; Payment verification is exclusively restricted to Branch Sellers)
 const permissions = {
-  'Super Admin': ['overview', 'branches', 'users', 'salaries', 'manager-reports', 'my-account', 'inventory', 'distribution', 'transfers/new', 'payments', 'notifications', 'settings'],
-  'Main Branch Manager': ['overview', 'users', 'products', 'orders', 'custom-cakes', 'manager-reports', 'my-account', 'inventory', 'distribution', 'transfers/new', 'notifications'],
-  'Branch Manager': ['overview', 'users', 'products', 'orders', 'custom-cakes', 'manager-reports', 'my-account', 'inventory', 'distribution', 'notifications'],
-  'Branch Admin': ['overview', 'users', 'products', 'orders', 'custom-cakes', 'manager-reports', 'my-account', 'inventory', 'distribution', 'notifications'],
-  'Branch Seller / Cashier': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications'],
-  'Branch Seller': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications'],
-  'Cashier': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications'],
+  'Super Admin': ['overview', 'users', 'branches', 'salaries', 'settings', 'reports', 'audit-logs', 'notifications', 'my-account'],
+  'Main Branch Manager': ['overview', 'users', 'products', 'manager-reports', 'my-account', 'inventory', 'distribution', 'transfers/new', 'audit-logs', 'notifications'],
+  'Branch Manager': ['overview', 'users', 'products', 'manager-reports', 'my-account', 'inventory', 'distribution', 'audit-logs', 'notifications'],
+  'Branch Admin': ['overview', 'users', 'products', 'manager-reports', 'my-account', 'inventory', 'distribution', 'audit-logs', 'notifications'],
+  'Branch Seller / Cashier': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications', 'payments'],
+  'Branch Seller': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications', 'payments'],
+  'Cashier': ['products', 'seller-reports', 'orders', 'custom-cakes', 'inventory', 'my-account', 'notifications', 'payments'],
   'Servant': ['orders', 'inventory', 'my-account', 'notifications'],
   'Delivery Staff': ['orders', 'my-account', 'notifications'],
   'Branch Staff': ['products', 'inventory', 'distribution', 'orders', 'custom-cakes', 'my-account', 'notifications'],
@@ -920,8 +969,19 @@ async function handleExitSimulation() {
   router.push('/admin/overview');
 }
 
-function handleLogout() {
+async function handleLogout() {
+  const confirmed = await dialogStore.confirm({
+    title: localeStore.isAmharic ? 'ከመለያዎ ይውጡ?' : 'Log Out?',
+    message: localeStore.isAmharic
+      ? 'እርግጠኛ ነዎት ከመለያዎ መውጣት ይፈልጋሉ?'
+      : 'Are you sure you want to end your current session and log out?',
+    confirmText: localeStore.isAmharic ? 'ውጣ' : 'Log Out',
+    cancelText: localeStore.isAmharic ? 'ይቅር' : 'Cancel',
+    variant: 'danger',
+  });
+  if (!confirmed) return;
   authStore.logout();
+  toastStore.info(localeStore.isAmharic ? 'በተሳካ ሁኔታ ወጥተዋል።' : 'You have been logged out.');
   router.push('/login');
 }
 </script>

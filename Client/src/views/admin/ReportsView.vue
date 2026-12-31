@@ -4,13 +4,13 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFE8DE] pb-5">
       <div>
         <div class="flex items-center space-x-2.5">
-          <span class="text-2xl">🏛️</span>
+          <SvgIcon name="landmark" class="w-6 h-6 text-[#DE1B54]" />
           <h1 class="font-serif text-2xl sm:text-3xl font-black text-[#2B1810]">
             Branch Sales &amp; Order Reports
           </h1>
         </div>
         <p class="text-sm text-[#7D6E64] mt-1">
-          Centralized headquarters monitoring of verified branch sales reports submitted by Branch Managers.
+          Sales reports submitted by Branch Managers.
         </p>
       </div>
 
@@ -20,7 +20,7 @@
           @click="fetchOverviewData"
           class="px-3.5 py-2 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer flex items-center space-x-1 shadow-2xs"
         >
-          <span>🔄</span>
+          <SvgIcon name="refresh-cw" class="w-4 h-4" />
           <span>Refresh</span>
         </button>
 
@@ -28,7 +28,7 @@
           @click="exportCSV"
           class="px-3.5 py-2 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer flex items-center space-x-1 shadow-2xs"
         >
-          <span>📥</span>
+          <SvgIcon name="download" class="w-4 h-4" />
           <span>Export CSV</span>
         </button>
 
@@ -36,7 +36,7 @@
           @click="printReport"
           class="px-4 py-2 bg-[#3D251E] hover:bg-[#2B1810] text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1.5 shadow-2xs"
         >
-          <span>🖨️</span>
+          <SvgIcon name="printer" class="w-4 h-4" />
           <span>Print / PDF</span>
         </button>
       </div>
@@ -77,90 +77,57 @@
       </div>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- SECTION 5A: OVERVIEW KPI CARDS                                    -->
-    <!-- ================================================================= -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 text-xs">
-      <!-- 1. Total Branches -->
-      <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64]">Total Branches</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-[#2B1810]">
-          {{ kpis.total_branches || 0 }}
+    <!-- OVERVIEW KPI CARDS (Focused 4-Card Summary) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs">
+      <!-- 1. Verified Revenue -->
+      <div class="bg-[#2B1810] dark:bg-[#160E09] border border-[#3D251E] text-white rounded-2xl p-4 sm:p-5 shadow-xs space-y-1">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#D8CDC5]">Verified Revenue</div>
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Approved</span>
         </div>
-        <div class="text-[11px] text-[#7D6E64]">Active operational outlets</div>
+        <div class="text-xl sm:text-2xl font-serif font-black text-white">
+          ETB {{ Number(kpis.verified_revenue !== undefined ? kpis.verified_revenue : (kpis.total_revenue || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+        </div>
+        <div class="text-[11px] text-[#E5DACD] flex items-center justify-between">
+          <span>{{ kpis.total_branches || 0 }} active branches</span>
+          <span v-if="kpis.pending_verification_revenue > 0" class="text-emerald-300 font-semibold text-[10px]">
+            +ETB {{ Number(kpis.pending_verification_revenue).toLocaleString(undefined, { maximumFractionDigits: 0 }) }} pending
+          </span>
+        </div>
       </div>
 
-      <!-- 2. Submitted Reports & Awaiting Review -->
+      <!-- 2. Branch Reports -->
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
         <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64]">Branch Reports</div>
         <div class="text-2xl sm:text-3xl font-serif font-black text-[#2B1810]">
           {{ kpis.total_submitted_reports || 0 }}
         </div>
-        <div class="text-[11px] font-bold flex items-center space-x-1" :class="kpis.awaiting_review_count > 0 ? 'text-amber-700' : 'text-emerald-700'">
-          <span>{{ kpis.awaiting_review_count || 0 }} awaiting review</span>
+        <div class="text-[11px] font-bold flex items-center justify-between">
+          <span :class="kpis.awaiting_review_count > 0 ? 'text-[#DE1B54]' : 'text-emerald-700'">{{ kpis.awaiting_review_count || 0 }} awaiting review</span>
+          <span class="text-emerald-700">{{ kpis.verified_reports_count || 0 }} verified</span>
         </div>
       </div>
 
-      <!-- 3. Verified Reports -->
+      <!-- 3. Orders & Custom Cakes -->
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Verified Reports</div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-emerald-700">
-          {{ kpis.verified_reports_count || 0 }}
+        <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64]">Orders &amp; Custom Cakes</div>
+        <div class="text-2xl sm:text-3xl font-serif font-black text-[#2B1810]">
+          {{ (kpis.total_regular_orders || 0) + (kpis.total_custom_cakes || 0) }}
         </div>
-        <div class="text-[11px] text-[#7D6E64]">Officially approved by HQ</div>
-      </div>
-
-      <!-- 4. Combined Multi-Branch Revenue (Verified Official) -->
-      <div class="bg-gradient-to-r from-[#3D251E] to-[#57392C] text-white rounded-2xl p-4 sm:p-5 shadow-xs space-y-1">
-        <div class="flex items-center justify-between">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-[#D8CDC5]">Verified Revenue (Official)</div>
-          <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">HQ Approved</span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-serif font-black text-amber-200">
-          ETB {{ Number(kpis.verified_revenue !== undefined ? kpis.verified_revenue : (kpis.total_revenue || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-        </div>
-        <div class="text-[11px] text-[#E5DACD] flex items-center justify-between">
-          <span>Official HQ audit approved</span>
-          <span v-if="kpis.pending_verification_revenue > 0" class="text-amber-300 font-semibold text-[10px]">
-            +ETB {{ Number(kpis.pending_verification_revenue).toLocaleString(undefined, { maximumFractionDigits: 0 }) }} in review
-          </span>
+        <div class="text-[11px] text-[#7D6E64]">
+          {{ kpis.total_regular_orders || 0 }} regular &middot; {{ kpis.total_custom_cakes || 0 }} custom cakes
         </div>
       </div>
 
-      <!-- 5. Regular Orders Across All Branches -->
-      <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64]">Total Regular Orders</div>
-        <div class="text-2xl font-serif font-black text-[#2B1810]">
-          {{ kpis.total_regular_orders || 0 }}
-        </div>
-        <div class="text-[11px] text-[#7D6E64]">Bakery retail transactions</div>
-      </div>
-
-      <!-- 6. Custom Cake Orders Across All Branches -->
-      <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-[#7D6E64]">Total Custom Cakes</div>
-        <div class="text-2xl font-serif font-black text-[#2B1810]">
-          {{ kpis.total_custom_cakes || 0 }}
-        </div>
-        <div class="text-[11px] text-[#7D6E64]">Special celebration cakes</div>
-      </div>
-
-      <!-- 7. Advance Payments Collected -->
+      <!-- 4. Deposits & Balances -->
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
         <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Advance Deposits</div>
-        <div class="text-2xl font-serif font-black text-emerald-700">
+        <div class="text-xl sm:text-2xl font-serif font-black text-emerald-700">
           ETB {{ Number(kpis.total_advance_payments || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
         </div>
-        <div class="text-[11px] text-[#7D6E64]">Cash &amp; bank deposits received</div>
-      </div>
-
-      <!-- 8. Outstanding Balances -->
-      <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Outstanding Balances</div>
-        <div class="text-2xl font-serif font-black text-amber-700">
-          ETB {{ Number(kpis.total_outstanding_balances || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
+        <div class="text-[11px] text-[#DE1B54] font-semibold">
+          ETB {{ Number(kpis.total_outstanding_balances || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }} balance due
         </div>
-        <div class="text-[11px] text-[#7D6E64]">Receivable on cake delivery</div>
       </div>
     </div>
 
@@ -209,7 +176,7 @@
             >
               <td class="py-3.5 px-3">
                 <div class="font-bold text-[#2B1810] text-sm">{{ b.branch_name }}</div>
-                <div class="text-[#7D6E64] text-[11px] font-mono">{{ b.branch_code }} • {{ b.city || 'Addis Ababa' }}</div>
+                <div class="text-[#7D6E64] text-[11px] font-mono">{{ b.branch_code }} • {{ b.city || 'Dessie' }}</div>
               </td>
               <td class="py-3.5 px-3 text-center font-bold text-[#2B1810]">
                 {{ b.regular_orders }}
@@ -221,7 +188,7 @@
                 <div class="font-serif font-black text-sm text-[#2B1810]">
                   ETB {{ Number(b.total_revenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
                 </div>
-                <div v-if="b.pending_revenue > 0" class="text-[10px] text-amber-700 font-semibold">
+                <div v-if="b.pending_revenue > 0" class="text-[10px] text-[#553B2D] dark:text-[#DFC7B2] font-semibold">
                   +ETB {{ Number(b.pending_revenue).toLocaleString(undefined, { maximumFractionDigits: 0 }) }} in review
                 </div>
               </td>
@@ -230,12 +197,12 @@
               </td>
               <td class="py-3.5 px-3">
                 <span
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border inline-block"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border inline-block"
                   :class="{
-                    'bg-emerald-50 text-emerald-800 border-emerald-200': b.latest_report_status === 'Verified by Super Admin',
-                    'bg-blue-50 text-blue-800 border-blue-200': b.latest_report_status === 'Submitted to Super Admin',
-                    'bg-rose-50 text-rose-800 border-rose-200': b.latest_report_status === 'Returned for Clarification',
-                    'bg-stone-100 text-stone-600 border-stone-200': b.latest_report_status === 'No Submissions'
+                    'dash-badge-delivered': b.latest_report_status === 'Verified by Super Admin',
+                    'dash-badge-preparing': b.latest_report_status === 'Submitted to Super Admin',
+                    'dash-badge-danger': b.latest_report_status === 'Returned for Clarification',
+                    'dash-badge-neutral': b.latest_report_status === 'No Submissions'
                   }"
                 >
                   {{ b.latest_report_status }}
@@ -288,7 +255,7 @@
             {{ st.label }}
             <span
               v-if="st.val === 'Submitted to Super Admin' && kpis.awaiting_review_count > 0"
-              class="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-amber-400 text-[#3D251E] font-black"
+              class="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-[#DE1B54] text-white font-black"
             >
               {{ kpis.awaiting_review_count }}
             </span>
@@ -345,11 +312,11 @@
               </td>
               <td class="py-3 px-3">
                 <span
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border inline-block"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border inline-block"
                   :class="{
-                    'bg-emerald-50 text-emerald-800 border-emerald-200': r.status === 'Verified by Super Admin',
-                    'bg-blue-50 text-blue-800 border-blue-200': r.status === 'Submitted to Super Admin',
-                    'bg-rose-50 text-rose-800 border-rose-200': r.status === 'Returned for Clarification',
+                    'dash-badge-delivered': r.status === 'Verified by Super Admin',
+                    'dash-badge-preparing': r.status === 'Submitted to Super Admin',
+                    'dash-badge-danger': r.status === 'Returned for Clarification',
                   }"
                 >
                   {{ r.status }}
@@ -392,7 +359,7 @@
               Status: <strong>{{ activeInspection.status }}</strong>
             </p>
           </div>
-          <button @click="activeInspection = null" class="text-[#7D6E64] hover:text-[#2B1810] text-2xl font-bold cursor-pointer">✕</button>
+          <button @click="activeInspection = null" class="text-[#7D6E64] hover:text-[#2B1810] text-2xl font-bold cursor-pointer"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- Verification Status Banner -->
@@ -401,7 +368,7 @@
           class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between shadow-2xs"
         >
           <div class="flex items-center space-x-3">
-            <span class="text-2xl">✅</span>
+            <SvgIcon name="check-circle" class="w-6 h-6 text-emerald-600" />
             <div>
               <div class="font-bold text-sm text-emerald-950">Officially Verified &amp; Recorded in Corporate Ledger</div>
               <div class="text-xs text-emerald-800 mt-0.5">
@@ -416,12 +383,12 @@
 
         <div
           v-else-if="activeInspection.status === 'Returned for Clarification'"
-          class="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center space-x-3 shadow-2xs"
+          class="p-4 bg-rose-50 border border-rose-200 dark:bg-rose-950/40 dark:border-rose-900 rounded-2xl flex items-center space-x-3 shadow-2xs"
         >
-          <span class="text-2xl">⚠️</span>
+          <SvgIcon name="alert-triangle" class="w-6 h-6 text-amber-500" />
           <div>
-            <div class="font-bold text-sm text-amber-950">Returned for Branch Manager Clarification</div>
-            <div class="text-xs text-amber-800 mt-0.5">
+            <div class="font-bold text-sm text-rose-900 dark:text-rose-200">Returned for Branch Manager Clarification</div>
+            <div class="text-xs text-rose-800 dark:text-rose-300 mt-0.5">
               Awaiting Branch Manager {{ activeInspection.manager?.full_name || '' }} to provide clarification and re-submit this report.
             </div>
           </div>
@@ -429,12 +396,12 @@
 
         <div
           v-else
-          class="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex items-center space-x-3 shadow-2xs"
+          class="p-4 bg-[#F3E9DC] dark:bg-[#2A1B13] border border-[#D9C4AF] dark:border-[#4A3124] rounded-2xl flex items-center space-x-3 shadow-2xs"
         >
-          <span class="text-2xl">📥</span>
+          <SvgIcon name="download" class="w-6 h-6 text-[#DE1B54]" />
           <div>
-            <div class="font-bold text-sm text-blue-950">Awaiting Super Admin Audit &amp; Verification</div>
-            <div class="text-xs text-blue-800 mt-0.5">
+            <div class="font-bold text-sm text-[#29231F] dark:text-[#FAF4ED]">Awaiting Super Admin Audit &amp; Verification</div>
+            <div class="text-sm text-[#553B2D] dark:text-[#D7C6B8] mt-0.5">
               Submitted by Branch Manager {{ activeInspection.manager?.full_name || '' }}. Please audit products, custom cakes, deposits, and verify below.
             </div>
           </div>
@@ -475,7 +442,7 @@
             <div class="font-serif font-black text-base text-emerald-700">
               ETB {{ Number(activeInspection.total_advance_payments).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}
             </div>
-            <div class="text-[10px] text-amber-700">Due: ETB {{ Number(activeInspection.total_outstanding_balances).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</div>
+            <div class="text-[10px] text-[#DE1B54]">Due: ETB {{ Number(activeInspection.total_outstanding_balances).toLocaleString(undefined, { minimumFractionDigits: 2 }) }}</div>
           </div>
 
           <div>
@@ -559,7 +526,7 @@
                     <td class="p-2.5 text-right font-bold">{{ c.quantity }}</td>
                     <td class="p-2.5 text-right font-bold text-[#2B1810]">ETB {{ Number(c.total).toFixed(2) }}</td>
                     <td class="p-2.5 text-right font-bold text-emerald-700">ETB {{ Number(c.advance).toFixed(2) }}</td>
-                    <td class="p-2.5 text-right font-bold text-amber-700">ETB {{ Number(c.balance).toFixed(2) }}</td>
+                    <td class="p-2.5 text-right font-bold text-[#DE1B54]">ETB {{ Number(c.balance).toFixed(2) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -598,7 +565,7 @@
                   </td>
                   <td class="p-2.5 text-right font-bold text-[#2B1810]">ETB {{ Number(c.total_price).toFixed(2) }}</td>
                   <td class="p-2.5 text-right font-bold text-emerald-700">ETB {{ Number(c.advance_payment).toFixed(2) }}</td>
-                  <td class="p-2.5 text-right font-bold text-amber-700">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
+                  <td class="p-2.5 text-right font-bold text-[#DE1B54]">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
                   <td class="p-2.5 text-center">
                     <button
                       v-if="c.system_custom_cake?.snapshot_url || c.system_custom_cake?.images?.length"
@@ -606,7 +573,7 @@
                       @click.stop="previewCakeModal = c.system_custom_cake"
                       class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[9px] font-bold bg-rose-50 hover:bg-rose-100 text-[#DE1B54] border border-rose-200 cursor-pointer shadow-2xs transition"
                     >
-                      <span>🎂 View 3D Snapshot</span>
+                      <span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>View 3D Snapshot</span></span>
                     </button>
                     <span v-else class="text-[10px] text-[#B29E91] italic">Standard</span>
                   </td>
@@ -647,7 +614,7 @@
                 :disabled="decisionSubmitting"
                 class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-xs rounded-xl transition cursor-pointer"
               >
-                ↩️ Return for Clarification
+                <span class="inline-flex items-center gap-1"><SvgIcon name="arrow-left" class="w-3.5 h-3.5 text-amber-600" /><span>Return for Clarification</span></span>
               </button>
 
               <button
@@ -655,7 +622,7 @@
                 :disabled="decisionSubmitting"
                 class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-xs"
               >
-                ✅ Mark as Verified
+                <span class="inline-flex items-center gap-1"><SvgIcon name="check-circle" class="w-3.5 h-3.5 text-emerald-600" /><span>Mark as Verified</span></span>
               </button>
             </div>
           </div>
@@ -684,7 +651,7 @@
         <div class="flex items-start justify-between border-b border-[#F2ECE4] pb-4">
           <div>
             <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FAF7F2] text-[#3D251E] border border-[#E9E0D4] mb-1">
-              <span>🎂 Super Admin 3D Design Audit</span>
+              <span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>Super Admin 3D Design Audit</span></span>
             </div>
             <h3 class="font-serif font-black text-xl text-[#2B1810]">
               {{ previewCakeModal.cake_type || previewCakeModal.cake_type_design || 'Custom 3D Cake Design' }}
@@ -697,16 +664,14 @@
           <button
             @click="previewCakeModal = null"
             class="w-8 h-8 rounded-full bg-[#FAF7F2] hover:bg-[#F2ECE4] text-[#7D6E64] hover:text-[#2B1810] flex items-center justify-center font-bold text-lg cursor-pointer transition"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- 3D Snapshot Display -->
         <div v-if="previewCakeModal.snapshot_url" class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#2B1810] flex items-center space-x-1">
-              <span>✨ 3D Studio Snapshot</span>
+              <span class="inline-flex items-center gap-1"><SvgIcon name="sparkles" class="w-4 h-4 text-[#DE1B54]" /><span>3D Studio Snapshot</span></span>
             </span>
             <span class="text-[10px] font-medium text-[#7D6E64]">Captured from Customer 3D Cake Builder</span>
           </div>
@@ -722,7 +687,7 @@
         <!-- Reference Photos Uploaded by Customer -->
         <div v-if="previewCakeModal.images && previewCakeModal.images.length" class="space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-[#2B1810] flex items-center space-x-1">
-            <span>📸 Customer Reference Photos ({{ previewCakeModal.images.length }})</span>
+            <span class="inline-flex items-center gap-1"><SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" /><span>Customer Reference Photos ({{ previewCakeModal.images.length }})</span></span>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div
@@ -766,16 +731,16 @@
             <div class="font-bold text-emerald-700 mt-0.5">ETB {{ Number(previewCakeModal.advance_payment || 0).toFixed(2) }}</div>
           </div>
           <div>
-            <div class="text-[10px] font-bold text-amber-800 uppercase">Balance Due</div>
-            <div class="font-bold text-amber-700 mt-0.5">ETB {{ Number(previewCakeModal.remaining_balance || 0).toFixed(2) }}</div>
+            <div class="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase">Balance Due</div>
+            <div class="font-bold text-[#DE1B54] mt-0.5">ETB {{ Number(previewCakeModal.remaining_balance || 0).toFixed(2) }}</div>
           </div>
         </div>
 
         <!-- Dedication & Special Instructions -->
         <div v-if="previewCakeModal.dedication_text || previewCakeModal.special_instructions" class="space-y-2 text-xs">
-          <div v-if="previewCakeModal.dedication_text" class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl">
-            <span class="font-bold text-amber-900 block mb-0.5">🎂 Inscription / Plaque Text:</span>
-            <span class="italic text-amber-950 font-serif text-sm">&ldquo;{{ previewCakeModal.dedication_text }}&rdquo;</span>
+          <div v-if="previewCakeModal.dedication_text" class="p-3 bg-slate-50 border border-slate-200 dark:bg-slate-900/60 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200">
+            <span class="font-bold text-[#2B1810] dark:text-[#FAF4ED] block mb-0.5"><span class="inline-flex items-center gap-1"><SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" /><span>Inscription / Plaque Text:</span></span></span>
+            <span class="italic font-serif text-sm">&ldquo;{{ previewCakeModal.dedication_text }}&rdquo;</span>
           </div>
           <div v-if="previewCakeModal.special_instructions" class="p-3 bg-[#FAF7F2] border border-[#E9E0D4] rounded-xl text-[#2B1810]">
             <strong class="text-[#7D6E64] block mb-0.5">Customer Instructions:</strong>

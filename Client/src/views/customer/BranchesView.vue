@@ -1,12 +1,12 @@
 <template>
   <div class="bg-[#FAF7F5] dark:bg-[#170E0A] min-h-screen text-[#29231F] dark:text-[#FAF3EE] font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54] pb-12">
-    <!-- 1. HERO BANNER: Responsive with fluid typography and dark mode overlay -->
-    <section class="relative overflow-hidden bg-gradient-to-r from-[#FFF5F2] via-[#FDF3EE] to-[#FCEEE8] dark:from-[#22130C] dark:via-[#1E110A] dark:to-[#170E0A] min-h-[170px] sm:min-h-[220px] lg:min-h-[240px] flex items-center border-b border-[#F2E5DD] dark:border-[#382318]">
+    <!-- 1. HERO BANNER: Half-Transparent Glass Style (Consistent with Homepage) -->
+    <section class="relative overflow-hidden bg-gradient-to-r from-[#FFF5F2]/90 via-[#FDF3EE]/85 to-[#FCEEE8]/90 dark:from-[#22130C]/90 dark:via-[#1E110A]/85 dark:to-[#170E0A]/90 backdrop-blur-md min-h-[170px] sm:min-h-[220px] lg:min-h-[240px] flex items-center border-b border-[#F2E5DD]/80 dark:border-[#382318]">
       <!-- Background Bakery Imagery on Right -->
       <div class="absolute right-0 top-0 bottom-0 w-full lg:w-[55%] overflow-hidden pointer-events-none">
         <img
           src="/mockup/shop_banner_right.jpg"
-          alt="SweetBakes Branches Banner"
+          alt="Kenean Branches Banner"
           class="w-full h-full object-cover object-center lg:object-left"
           loading="eager"
         />
@@ -20,27 +20,27 @@
           <!-- Script Subtitle with Dash Flourishes -->
           <div class="flex items-center justify-center lg:justify-start space-x-2 font-script text-xl sm:text-3xl text-[#DE1B54]">
             <span class="text-gray-300 dark:text-gray-600 select-none">&mdash;</span>
-            <span>{{ localeStore.t('our_bakehouses_sub') }}</span>
+            <span>{{ localeStore.isAmharic ? 'የከነአን ኬክ እና ዳቦ መጋገሪያዎች' : 'Kenean Artisan Bakehouses' }}</span>
             <span class="text-gray-300 dark:text-gray-600 select-none">&mdash;</span>
           </div>
 
           <!-- Large Bold Serif Title -->
-          <h1 class="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] tracking-tight leading-tight">
-            {{ localeStore.t('find_switch_branches') }}
+          <h1 class="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] tracking-tight leading-tight">
+            {{ localeStore.isAmharic ? 'ቅርንጫፎቻችን' : 'Our Branches' }}
           </h1>
 
           <!-- Tagline with Pink Heart -->
           <p class="text-xs sm:text-sm text-[#6E5D53] dark:text-[#C5B7AF] flex items-center justify-center lg:justify-start space-x-1.5">
-            <span>{{ localeStore.t('freshly_baked_local') }}</span>
-            <span class="text-[#DE1B54] text-base font-bold font-script">♡</span>
+            <span>{{ localeStore.isAmharic ? 'በደሴ የሚገኙ ቅርንጫፎች፣ የስራ ሰዓታት እና የቀጥታ GPS ካርታ' : 'Explore all Kenean locations across Dessie, hours, and live GPS map' }}</span>
+            <SvgIcon name="heart" class="inline-block w-4 h-4 text-[#DE1B54]" />
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 2. SEARCH, FILTER & ACTIVE BRANCH TOOLBAR -->
+    <!-- 2. SEARCH, FILTER & ACTIVE BRANCH TOOLBAR (Half-Transparent Frosted Glass) -->
     <div class="sweetbakes-container py-4 sm:py-6">
-      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-[#1E120B] p-4 sm:p-5 rounded-2xl border border-[#EFE8E1] dark:border-[#382318] shadow-xs">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 bg-white/80 dark:bg-[#1E120B]/80 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/60 dark:border-[#382318] shadow-xs">
         
         <!-- Search Input -->
         <div class="relative flex-1 min-w-0">
@@ -48,28 +48,29 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
+            id="branch-search-query"
+            name="branch-search-query"
             v-model="searchQuery"
             type="text"
             :placeholder="localeStore.t('search_branch_placeholder')"
             class="w-full pl-10 pr-8 py-2 min-h-[42px] bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition"
           />
-          <button
-            v-if="searchQuery"
+          <button v-if="searchQuery"
             type="button"
             @click="searchQuery = ''"
             class="absolute right-2.5 top-2.5 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer p-0.5"
             aria-label="Clear search"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- Dynamic Filter Dropdowns & Active Branch Indicator -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <select
+            id="branch-area-filter"
+            name="branch-area-filter"
             v-model="areaFilter"
             data-testid="branch-area-filter"
-            class="bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] font-semibold focus:outline-none transition cursor-pointer min-h-[42px]"
+            class="w-full sm:w-auto min-w-0 bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] font-semibold focus:outline-none transition cursor-pointer min-h-[42px]"
           >
             <option value="all">{{ localeStore.isAmharic ? 'ሁሉም አካባቢዎች (ደሴ)' : 'All Areas' }}</option>
             <option v-for="area in areaFilterOptions" :key="area" :value="area">
@@ -78,8 +79,10 @@
           </select>
 
           <select
+            id="branch-fulfillment-filter"
+            name="branch-fulfillment-filter"
             v-model="fulfillmentFilter"
-            class="bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] font-semibold focus:outline-none transition cursor-pointer min-h-[42px]"
+            class="w-full sm:w-auto min-w-0 bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3 py-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] font-semibold focus:outline-none transition cursor-pointer min-h-[42px]"
           >
             <option value="all">{{ localeStore.t('all_fulfillment') }}</option>
             <option value="delivery">{{ localeStore.t('delivery_fleet_only') }}</option>
@@ -112,7 +115,7 @@
 
           <!-- Empty State -->
           <div v-else-if="filteredBranches.length === 0" class="py-12 text-center bg-white dark:bg-[#1E120B] rounded-2xl border border-[#EFE8E1] dark:border-[#382318] p-6 space-y-3">
-            <div class="text-3xl">🔍</div>
+            <SvgIcon name="search" class="w-8 h-8 mx-auto text-gray-400" />
             <h3 class="font-serif font-bold text-base sm:text-lg text-[#2A1810] dark:text-[#FAF3EE]">
               {{ localeStore.isAmharic ? 'ከፍለጋዎ ጋር የሚዛመድ ቅርንጫፍ አልተገኘም' : 'No branches found matching your search' }}
             </h3>
@@ -128,51 +131,75 @@
             </button>
           </div>
 
-          <!-- Branch Cards -->
+          <!-- Branch Cards (Half-Transparent Frosted Glass Style) -->
           <div
             v-for="branch in filteredBranches"
             :key="branch.branch_id"
-            class="bg-white dark:bg-[#1E120B] rounded-2xl border transition-all duration-300 p-5 sm:p-6 relative space-y-4 shadow-xs"
+            class="rounded-3xl border transition-all duration-300 p-5 sm:p-6 relative space-y-4 shadow-sm backdrop-blur-md"
             :class="[
               branchStore.selectedBranchId === branch.branch_id
-                ? 'border-[#DE1B54] ring-2 ring-[#DE1B54]/20 bg-rose-50/10 dark:bg-[#341822]/20'
+                ? 'bg-[#FFF5F8]/90 dark:bg-[#341822]/40 border-[#DE1B54] ring-2 ring-[#DE1B54]/25 shadow-md'
                 : focusedBranchId === branch.branch_id
-                  ? 'border-[#DE1B54]/60 shadow-md'
-                  : 'border-[#EFE8E1] dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-md'
+                  ? 'bg-white/90 dark:bg-[#1E120B]/90 border-[#DE1B54]/60 shadow-md'
+                  : 'bg-white/80 dark:bg-[#1E120B]/80 border-white/70 dark:border-[#382318] hover:border-[#DE1B54]/40 hover:shadow-lg'
             ]"
           >
+            <!-- Branch Photograph Showcase Banner -->
+            <div class="relative w-full h-36 sm:h-44 rounded-2xl overflow-hidden border border-gray-100/80 dark:border-[#382318] shadow-2xs group">
+              <img
+                :src="getBranchImage(branch)"
+                :alt="branch.branch_name"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+              
+              <!-- Badges on Photo -->
+              <div class="absolute top-3 left-3">
+                <span
+                  class="px-3 py-1 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-sm"
+                  :class="branch.branch_type === 'Main' || branch.is_main 
+                    ? 'bg-[#DE1B54] text-white' 
+                    : 'bg-black/60 text-white border border-white/20'"
+                >
+                  {{ branch.branch_type === 'Main' || branch.is_main
+                    ? (localeStore.isAmharic ? 'ዋና መጋገሪያ ማዕከል' : 'Central Kitchen HQ')
+                    : (branch.branch_code || (localeStore.isAmharic ? `ቅርንጫፍ ${String(branch.branch_id).padStart(2, '0')}` : `Branch ${String(branch.branch_id).padStart(2, '0')}`)) }}
+                </span>
+              </div>
+
+              <!-- Location & Hours on Photo Bottom -->
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-bold drop-shadow-sm">
+                <span class="flex items-center space-x-1">
+                  <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
+                  <span>{{ branch.city || 'Dessie' }}</span>
+                </span>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs border border-white/20">
+                  {{ branch.opening_hours || '06:00 – 22:00' }}
+                </span>
+              </div>
+            </div>
+
             <!-- Top Row: Name, Badge & Live Status -->
             <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base sm:text-lg font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                    {{ localeStore.tBranch(branch.branch_name) }}
-                  </h3>
-                  <span
-                    class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"
-                    :class="branch.branch_type === 'Main' || branch.is_main 
-                      ? 'bg-[#24150D] text-white' 
-                      : 'bg-rose-50 dark:bg-[#341822] text-[#DE1B54] border border-rose-200 dark:border-[#58263A]'"
-                  >
-                    {{ branch.branch_type === 'Main' || branch.is_main
-                      ? (localeStore.isAmharic ? 'ዋና መጋገሪያ ማዕከል' : 'Central Kitchen HQ')
-                      : (branch.branch_code || (localeStore.isAmharic ? `ቅርንጫፍ ${String(branch.branch_id).padStart(2, '0')}` : `Branch ${String(branch.branch_id).padStart(2, '0')}`)) }}
-                  </span>
-                </div>
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <h3 class="text-base sm:text-lg font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
+                  {{ localeStore.tBranch(branch.branch_name) }}
+                </h3>
 
                 <p class="text-xs sm:text-[13px] text-[#6E5D53] dark:text-[#C5B7AF] flex items-start space-x-1.5">
-                  <span class="text-[#DE1B54] shrink-0">📍</span>
+                  <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54] shrink-0" />
                   <span>{{ formatBranchLocation(branch, localeStore.isAmharic) }}</span>
                 </p>
 
                 <div class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
                   <span class="flex items-center space-x-1">
-                    <span>📞</span>
-                    <a :href="`tel:${branch.phone || '+251911123456'}`" class="hover:text-[#DE1B54] font-semibold">{{ branch.phone || '+251 911 123 456' }}</a>
+                    <SvgIcon name="phone" class="w-3.5 h-3.5 text-[#DE1B54]" />
+                    <a :href="`tel:${branch.phone || '+251911223344'}`" class="hover:text-[#DE1B54] font-semibold">{{ branch.phone || '+251 91 122 3344' }}</a>
                   </span>
                   <span class="text-gray-300 dark:text-gray-600">&middot;</span>
                   <span class="flex items-center space-x-1">
-                    <span>⏰</span>
+                    <SvgIcon name="clock" class="w-3.5 h-3.5 text-gray-500" />
                     <span>{{ branch.opening_hours || (localeStore.isAmharic ? 'በየቀኑ 07:00 – 21:00' : 'Mon–Sun 07:00 – 21:00') }}</span>
                   </span>
                 </div>
@@ -193,19 +220,27 @@
               </span>
             </div>
 
+            <!-- Short Branch Narrative Description -->
+            <p class="text-xs text-[#5D4E44] dark:text-[#C5B7AF] leading-relaxed">
+              {{ getBranchDescription(branch, localeStore.isAmharic) }}
+            </p>
+
             <!-- Capability Tags -->
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[11px] font-medium text-[#2A1810] dark:text-[#FAF3EE]">
-                🛵 {{ localeStore.isAmharic ? 'ፈጣን ማድረስ' : 'Fast Delivery' }}
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="truck" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "ፈጣን ማድረስ" : "Fast Delivery" }}</span></span>
               </span>
               <span class="px-2.5 py-0.5 rounded-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[11px] font-medium text-[#2A1810] dark:text-[#FAF3EE]">
-                🛍️ {{ localeStore.isAmharic ? 'ከቅርንጫፍ መውሰድ' : 'In-Store Pickup' }}
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="shopping-bag" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "ከቅርንጫፍ መውሰድ" : "In-Store Pickup" }}</span></span>
               </span>
               <span class="px-2.5 py-0.5 rounded-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[11px] font-medium text-[#2A1810] dark:text-[#FAF3EE]">
-                🎂 {{ localeStore.isAmharic ? 'ልዩ የኬክ ስቱዲዮ' : 'Custom Cake Studio' }}
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="cake" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "ልዩ የኬክ ስቱዲዮ" : "Custom Cake Studio" }}</span></span>
               </span>
               <span class="px-2.5 py-0.5 rounded-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[11px] font-medium text-[#2A1810] dark:text-[#FAF3EE]">
-                ☕ {{ localeStore.isAmharic ? 'ካፌ' : 'Espresso Cafe' }}
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="coffee" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "ካፌ" : "Espresso Cafe" }}</span></span>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="leaf" class="w-3.5 h-3.5 text-emerald-600" /><span>{{ localeStore.isAmharic ? "የጾም አማራጮች" : "Ye'Tsom (Fasting)" }}</span></span>
               </span>
             </div>
 
@@ -241,7 +276,7 @@
                   @click="focusBranchOnMap(branch, true)"
                   class="px-3.5 py-2.5 min-h-[40px] bg-[#FAF7F5] dark:bg-[#2A1810] border border-[#E5DAD1] dark:border-[#382318] hover:border-[#DE1B54] text-[#2A1810] dark:text-[#FAF3EE] hover:text-[#DE1B54] text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1"
                 >
-                  <span>📍</span>
+                  <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
                   <span>{{ localeStore.isAmharic ? 'በካርታ ላይ እይ' : 'Show on Map' }}</span>
                 </button>
 
@@ -251,7 +286,7 @@
                   @click="showZonesFor(branch)"
                   class="px-3.5 py-2.5 min-h-[40px] bg-white dark:bg-[#1E120B] border border-[#DE1B54]/60 hover:border-[#DE1B54] hover:bg-rose-50 dark:hover:bg-[#341822] text-[#DE1B54] text-xs font-bold rounded-xl transition shadow-2xs cursor-pointer"
                 >
-                  🚚 {{ localeStore.isAmharic ? 'የማድረሻ ዞኖች' : 'Delivery Areas' }}
+                  <span class="inline-flex items-center gap-1.5"><SvgIcon name="truck" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "የማድረሻ ዞኖች" : "Delivery Areas" }}</span></span>
                 </button>
               </div>
 
@@ -273,7 +308,7 @@
             <!-- Header -->
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-[#382318] pb-3">
               <div class="flex items-center space-x-2 min-w-0">
-                <span class="text-[#DE1B54] text-base shrink-0">📍</span>
+                <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54] shrink-0" />
                 <div class="min-w-0">
                   <h2 class="font-serif font-bold text-sm sm:text-base text-[#2A1810] dark:text-[#FAF3EE] truncate">
                     {{ localeStore.isAmharic ? 'የደሴ ቅርንጫፎች ካርታ' : 'Dessie Town Branch Map' }}
@@ -297,7 +332,7 @@
                   class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer"
                   :class="mapLayerMode === 'route' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'text-[#6E5D53] dark:text-[#C5B7AF]'"
                 >
-                  📍 {{ localeStore.isAmharic ? 'የመንገድ ካርታ' : 'Route Map' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ localeStore.isAmharic ? "የመንገድ ካርታ" : "Route Map" }}</span></span>
                 </button>
                 <button
                   type="button"
@@ -305,7 +340,7 @@
                   class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer"
                   :class="mapLayerMode === 'street' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'text-[#6E5D53] dark:text-[#C5B7AF]'"
                 >
-                  🗺️ {{ localeStore.isAmharic ? 'መንገድ' : 'Street Map' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="map" class="w-3.5 h-3.5" /><span>{{ localeStore.isAmharic ? "መንገድ" : "Street Map" }}</span></span>
                 </button>
                 <button
                   type="button"
@@ -313,7 +348,7 @@
                   class="px-2.5 py-1 rounded-md font-bold transition cursor-pointer"
                   :class="mapLayerMode === 'satellite' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'text-[#6E5D53] dark:text-[#C5B7AF]'"
                 >
-                  🛰️ {{ localeStore.isAmharic ? 'ሳተላይት' : 'Satellite' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="satellite" class="w-3.5 h-3.5" /><span>{{ localeStore.isAmharic ? "ሳተላይት" : "Satellite" }}</span></span>
                 </button>
               </div>
 
@@ -325,7 +360,7 @@
                   class="px-2.5 py-1 rounded-lg bg-[#FAF7F5] dark:bg-[#2A1810] border border-[#E5DAD1] dark:border-[#382318] hover:border-[#DE1B54] text-[#2A1810] dark:text-[#FAF3EE] font-semibold transition cursor-pointer"
                   title="Zoom to fit all branches in Dessie"
                 >
-                  🎯 {{ localeStore.isAmharic ? 'ሁሉንም አሳይ' : 'Show All' }}
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="compass" class="w-3.5 h-3.5" /><span>{{ localeStore.isAmharic ? "ሁሉንም አሳይ" : "Show All" }}</span></span>
                 </button>
                 <button
                   type="button"
@@ -334,7 +369,7 @@
                   class="px-2.5 py-1 rounded-lg bg-[#FAF7F5] dark:bg-[#2A1810] border border-[#E5DAD1] dark:border-[#382318] hover:border-[#DE1B54] text-[#2A1810] dark:text-[#FAF3EE] font-semibold transition cursor-pointer disabled:opacity-50"
                   title="Refresh branches from server"
                 >
-                  {{ branchStore.loading ? '⏳' : '↻' }}
+                  <SvgIcon name="refresh-cw" class="w-3.5 h-3.5" :class="{ 'animate-spin': branchStore.loading }" />
                 </button>
               </div>
             </div>
@@ -430,7 +465,7 @@
                     </h3>
                   </div>
                   <p class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] mt-0.5">
-                    📍 {{ formatBranchLocation(focusedBranch, localeStore.isAmharic) }}
+                    <span class="inline-flex items-center gap-1"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ formatBranchLocation(focusedBranch, localeStore.isAmharic) }}</span></span>
                   </p>
                 </div>
                 <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#1E120B] border border-[#EFE8E1] dark:border-[#382318] text-[#DE1B54] shrink-0">
@@ -440,12 +475,13 @@
 
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#2A1810] dark:text-[#FAF3EE]">
                 <a :href="`tel:${focusedBranch.phone || '+251911123456'}`" class="font-semibold hover:text-[#DE1B54] flex items-center space-x-1">
-                  <span>📞</span>
+                  <SvgIcon name="phone" class="w-3.5 h-3.5 text-[#DE1B54]" />
                   <span>{{ focusedBranch.phone || '+251 911 123 456' }}</span>
                 </a>
                 <span class="text-gray-300 dark:text-gray-600">|</span>
-                <span class="text-[#6E5D53] dark:text-[#C5B7AF]">
-                  ⏰ {{ focusedBranch.opening_hours || '07:00 – 21:00' }}
+                <span class="text-[#6E5D53] dark:text-[#C5B7AF] inline-flex items-center gap-1">
+                  <SvgIcon name="clock" class="w-3.5 h-3.5 text-gray-400" />
+                  <span>{{ focusedBranch.opening_hours || '07:00 – 21:00' }}</span>
                 </span>
               </div>
 
@@ -456,7 +492,7 @@
                   class="flex-1 min-w-[140px] px-3.5 py-2 min-h-[38px] bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold rounded-lg shadow-2xs transition cursor-pointer active:scale-98 flex items-center justify-center space-x-1.5"
                 >
                   <span>{{ branchStore.selectedBranchId === focusedBranch.branch_id
-                    ? (localeStore.isAmharic ? '✓ አሁን የተመረጠ · ይዘዙ →' : '✓ Active Branch · Shop →')
+                    ? (localeStore.isAmharic ? 'አሁን የተመረጠ · ይዘዙ →' : 'Active Branch · Shop →')
                     : (localeStore.isAmharic ? 'ይህን ቅርንጫፍ ምረጥ →' : 'Select & Shop Here →') }}</span>
                 </button>
                 <a
@@ -465,7 +501,7 @@
                   rel="noopener noreferrer"
                   class="px-3 py-2 min-h-[38px] bg-white dark:bg-[#1E120B] border border-[#E5DAD1] dark:border-[#382318] hover:border-[#DE1B54] text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] hover:text-[#DE1B54] rounded-lg transition inline-flex items-center space-x-1"
                 >
-                  <span>🧭</span>
+                  <SvgIcon name="compass" class="w-4 h-4" />
                   <span>{{ localeStore.isAmharic ? 'አቅጣጫ' : 'Directions' }}</span>
                 </a>
               </div>
@@ -479,7 +515,7 @@
           <!-- Why Choose a Branch Callout Box -->
           <div class="bg-gradient-to-br from-[#FFF5F2] to-[#FAF7F5] dark:from-[#24150E] dark:to-[#1C100A] rounded-2xl border border-rose-100 dark:border-[#382318] p-5 space-y-2 text-xs">
             <div class="font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5 uppercase tracking-wider text-[11px]">
-              <span>💡</span>
+              <SvgIcon name="info" class="w-4 h-4 text-amber-500" />
               <span>{{ localeStore.isAmharic ? 'ለምን ቅርንጫፍ መጀመሪያ ይምረጡ?' : 'Why choose a branch first?' }}</span>
             </div>
             <p class="text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
@@ -558,15 +594,14 @@
     </div>
 
     <!-- 5. DECORATIVE WAVE RIBBON ABOVE FOOTER -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-rose-50 via-rose-100/60 to-rose-50 dark:from-[#25150E] dark:via-[#20110A] dark:to-[#170E0A] border-t border-rose-200/60 dark:border-[#382318] py-4 mt-8">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#F8F3EA] via-[#F2E9DB] to-[#F8F3EA] dark:from-[#25150E] dark:via-[#20110A] dark:to-[#170E0A] border-t border-[#E6DED3] dark:border-[#382318] py-4 mt-8">
       <div class="sweetbakes-container flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <div class="flex items-center space-x-1.5 font-script text-2xl text-[#DE1B54]">
-          <span class="font-bold">SweetBakes</span>
-          <span>♡</span>
+        <div class="flex items-center space-x-1.5 font-serif text-lg text-[#29231F] dark:text-[#FAF3EE]">
+          <span class="font-bold">{{ localeStore.isAmharic ? 'ከነአን ኬክ እና ዳቦ · ደሴ' : 'Kenean Cake & Bread · Dessie' }}</span>
+          <SvgIcon name="heart" class="w-4 h-4 text-[#DE1B54]" />
         </div>
-        <div class="font-script text-lg sm:text-xl text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-          <span class="italic">Because life is sweeter with cake!</span>
-          <span class="text-[#DE1B54] not-italic">♡</span>
+        <div class="font-serif text-sm sm:text-base text-[#553B2D] dark:text-[#D7C6B8] flex items-center space-x-1.5">
+          <span class="italic">{{ localeStore.isAmharic ? 'በየቀኑ በፍቅር የተጋገረ ትኩስ ጣዕም' : 'Baked fresh every dawn in Dessie' }}</span>
         </div>
       </div>
     </div>
@@ -579,6 +614,7 @@ import 'leaflet/dist/leaflet.css';
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBranchStore } from '../../stores/branch';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useToastStore } from '../../stores/toast';
 import { useLocaleStore } from '../../stores/locale';
 import { DESSIE_CENTER, resolveBranchesForMap, formatBranchLocation } from '../../utils/ethiopiaGeo';
@@ -586,6 +622,7 @@ import api from '../../api';
 
 const router = useRouter();
 const branchStore = useBranchStore();
+const realtimeStore = useRealtimeStore();
 const toast = useToastStore();
 const localeStore = useLocaleStore();
 
@@ -614,6 +651,40 @@ function escapeHtml(raw) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+const branchPhotoFallbacks = [
+  '/mockup/kenean_storefront.jpg',
+  '/mockup/about_hero_banner.jpg',
+  '/mockup/hero_banner_hq.jpg',
+  '/mockup/about_story_showcase.jpg',
+  '/mockup/cake_studio_hero_bg.jpg'
+];
+
+function getBranchImage(branch) {
+  if (branch?.image_url) return branch.image_url;
+  if (branch?.image) return branch.image;
+  if (branch?.photo_url) return branch.photo_url;
+  if (branch?.branch_type === 'Main' || branch?.is_main) {
+    return '/mockup/kenean_storefront.jpg';
+  }
+  const id = Number(branch?.branch_id || 0);
+  return branchPhotoFallbacks[id % branchPhotoFallbacks.length] || '/mockup/kenean_storefront.jpg';
+}
+
+function getBranchDescription(branch, isAmharic = false) {
+  if (branch?.description) {
+    return branch.description;
+  }
+  const isMain = branch?.branch_type === 'Main' || branch?.is_main;
+  if (isMain) {
+    return isAmharic
+      ? 'የከነአን ዋና መጋገሪያ ማዕከል በደሴ ፒያሳ። ትኩስ የእጅ ጥበብ ኬኮች፣ የፈረንሳይ ክሩአሳን እና የተፈጥሮ ዳቦዎች በየማለዳው የሚጋገሩበት ዋና ማዕከል::'
+      : 'Central baking HQ in Dessie Piazza. Fresh artisanal celebration cakes, buttery croissants, and daily artisan loaves crafted hourly from our signature stone hearth ovens.';
+  }
+  return isAmharic
+    ? `${branch?.branch_name || 'ቅርንጫፍ'} — ፈጣን የጠረጴዛ አገልግሎት፣ በየሰዓቱ የሚወጡ ትኩስ ፔስትሪዎች እና ፈጣን የአካባቢ ማድረሻ አገልግሎት ይሰጣል::`
+    : `${branch?.branch_name || 'Bakery location'} — walk-in service counter, oven-fresh daily pastries, handcrafted celebration cakes, and rapid neighborhood delivery.`;
 }
 
 const branchesList = computed(() => {
@@ -747,14 +818,14 @@ function buildPinIcon(branch, idx, isFocused) {
 function buildPopupContent(branch) {
   const name = escapeHtml(localeStore.tBranch(branch.branch_name));
   const loc = escapeHtml(formatBranchLocation(branch, localeStore.isAmharic));
-  const phone = escapeHtml(branch.phone || '+251 911 123 456');
+  const phone = escapeHtml(branch.phone || '+251 91 122 3344');
   const hours = escapeHtml(branch.opening_hours || '07:00 – 21:00');
   return `
     <div style="min-width:190px;font-family:Poppins,system-ui,sans-serif;line-height:1.45;">
       <div style="font-weight:800;font-size:13px;color:#2A1810;margin-bottom:3px;">${name}</div>
-      <div style="font-size:11px;color:#6E5D53;margin-bottom:4px;">📍 ${loc}</div>
-      <div style="font-size:11px;color:#DE1B54;font-weight:700;">📞 ${phone}</div>
-      <div style="font-size:10px;color:#786B60;margin-top:2px;">⏰ ${hours}</div>
+      <div style="font-size:11px;color:#6E5D53;margin-bottom:4px;">${loc}</div>
+      <div style="font-size:11px;color:#DE1B54;font-weight:700;">${phone}</div>
+      <div style="font-size:10px;color:#786B60;margin-top:2px;">Hours: ${hours}</div>
     </div>
   `;
 }
@@ -911,10 +982,17 @@ watch(() => localeStore.currentLocale, () => {
   syncMapMarkers(false);
 });
 
+let realtimeBranchUnsub = null;
+
 onMounted(async () => {
   await branchStore.fetchBranches();
   await nextTick();
   initLeafletMap();
+
+  realtimeBranchUnsub = realtimeStore.on('branch', async () => {
+    await branchStore.fetchBranches();
+    syncMapMarkers(false);
+  });
 
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', handleWindowFocusRefresh);
@@ -923,6 +1001,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  if (realtimeBranchUnsub) realtimeBranchUnsub();
   if (typeof window !== 'undefined') {
     window.removeEventListener('focus', handleWindowFocusRefresh);
     document.removeEventListener('visibilitychange', handleWindowFocusRefresh);

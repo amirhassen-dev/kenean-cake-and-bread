@@ -17,7 +17,7 @@
 
       <!-- Error Alert -->
       <div v-if="errorMessage" class="p-3 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 rounded-2xl text-xs text-[#B84B42] font-semibold flex items-center space-x-2">
-        <span>⚠️</span>
+        <SvgIcon name="alert-triangle" class="w-4 h-4 text-rose-500 shrink-0" />
         <span>{{ errorMessage }}</span>
       </div>
 
@@ -46,7 +46,7 @@
             />
             <!-- Real-time Valid / Invalid Feedback Icon -->
             <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-              <span v-if="touched.full_name && !errors.full_name && form.full_name.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
+              <SvgIcon v-if="touched.full_name && !errors.full_name && form.full_name.trim()" name="check" class="w-4 h-4 text-emerald-500 shrink-0" />
               <span v-else-if="touched.full_name && errors.full_name" class="text-rose-500 font-bold text-sm">!</span>
             </div>
           </div>
@@ -82,7 +82,7 @@
             />
             <!-- Real-time Valid / Invalid Feedback Icon -->
             <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-              <span v-if="touched.email && !errors.email && form.email.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
+              <SvgIcon v-if="touched.email && !errors.email && form.email.trim()" name="check" class="w-4 h-4 text-emerald-500 shrink-0" />
               <span v-else-if="touched.email && errors.email" class="text-rose-500 font-bold text-sm">!</span>
             </div>
           </div>
@@ -309,7 +309,11 @@ async function handleRegister() {
     const res = await api.post('/auth/register', form.value);
     authStore.setAuth(res.data.token, res.data.user);
     wishlistStore.fetchWishlist();
-    toastStore.success(`Welcome to Kenean Cake & Bread, ${res.data.user.full_name}!`);
+    if (res.data.email_verification_required) {
+      toastStore.success(`Welcome ${res.data.user.full_name}! We sent a 6-digit verification code to ${res.data.user.email}.`);
+    } else {
+      toastStore.success(`Welcome to Kenean Cake & Bread, ${res.data.user.full_name}!`);
+    }
 
     // Process pending add-to-cart item if present
     try {
@@ -324,7 +328,19 @@ async function handleRegister() {
       }
     } catch (e) {}
 
-    const redirectPath = route.query.redirect || '/account';
+    const redirectPath = route.query.redirect ? String(route.query.redirect) : '/account';
+    if (res.data.email_verification_required) {
+      router.push({
+        path: '/verify-email',
+        query: {
+          sent: '1',
+          email: res.data.user.email,
+          redirect: redirectPath,
+        },
+      });
+      return;
+    }
+
     router.push(redirectPath);
   } catch (err) {
     const data = err.response?.data;

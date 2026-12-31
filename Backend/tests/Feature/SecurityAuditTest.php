@@ -175,10 +175,15 @@ class SecurityAuditTest extends TestCase
         Schema::create('payments', function (Blueprint $table) {
             $table->id('payment_id');
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('branch_id')->nullable();
             $table->string('payment_method');
             $table->decimal('amount', 10, 2);
             $table->string('payment_status')->default('Pending');
             $table->string('transaction_reference')->nullable();
+            $table->string('payment_screenshot')->nullable();
+            $table->text('rejection_reason')->nullable();
+            $table->unsignedBigInteger('verified_by')->nullable();
+            $table->timestamp('verified_at')->nullable();
             $table->decimal('refund_amount', 10, 2)->nullable();
             $table->text('refund_reason')->nullable();
             $table->timestamps();

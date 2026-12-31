@@ -23,7 +23,9 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       const publicPaths = [
         '/login',
+        '/forgot-password',
         '/register',
+        '/verify-email',
         '/',
         '/home',
         '/shop',
@@ -36,11 +38,17 @@ api.interceptors.response.use(
       ];
       const currentPath = window.location.pathname;
       const isPublic = publicPaths.some((p) => currentPath === p || currentPath.startsWith('/product/'));
+      const isInactivityExpired = error.response?.data?.code === 'SESSION_EXPIRED_INACTIVITY';
 
-      if (!isPublic && localStorage.getItem('token')) {
+      if ((isInactivityExpired || !isPublic) && localStorage.getItem('token')) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = '/login?expired=1';
+        localStorage.removeItem('actual_user');
+        localStorage.removeItem('kenean_last_activity');
+
+        if (currentPath !== '/login') {
+          window.location.href = '/login?expired=inactivity';
+        }
       }
     }
     return Promise.reject(error);

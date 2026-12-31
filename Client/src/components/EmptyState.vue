@@ -1,8 +1,8 @@
 <template>
   <div class="text-center py-12 sm:py-16 px-4 rounded-3xl bg-rose-50/40 dark:bg-[#1E120B]/80 border border-rose-100 dark:border-[#382318] max-w-lg mx-auto space-y-4 shadow-xs">
     <!-- Icon or Illustration Badge -->
-    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-white dark:bg-[#281810] border border-rose-100 dark:border-[#422518] shadow-md flex items-center justify-center text-3xl sm:text-4xl transform hover:scale-105 transition-transform">
-      <span>{{ icon || '🧁' }}</span>
+    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-white dark:bg-[#281810] border border-rose-100 dark:border-[#422518] shadow-md flex items-center justify-center text-[#DE1B54] transform hover:scale-105 transition-transform">
+      <SvgIcon :name="iconName" class="w-8 h-8 sm:w-10 sm:h-10 text-[#DE1B54]" />
     </div>
 
     <!-- Title & Description -->
@@ -40,8 +40,8 @@
 <script setup>
 import { computed } from 'vue';
 
-defineProps({
-  icon: { type: String, default: '🧁' },
+const props = defineProps({
+  icon: { type: String, default: 'cupcake' },
   title: { type: String, default: '' },
   description: { type: String, default: '' },
   actionLabel: { type: String, default: '' },
@@ -52,6 +52,18 @@ defineEmits(['action']);
 
 const isAmharic = computed(() => {
   return typeof document !== 'undefined' && document.documentElement.lang === 'am';
+});
+
+const iconName = computed(() => {
+  if (!props.icon) return 'cupcake';
+  const raw = String(props.icon).trim();
+  if (raw === 'cupcake') return 'cupcake';
+  if (raw === 'croissant') return 'croissant';
+  if (raw === 'search') return 'search';
+  if (raw === 'package') return 'package';
+  if (raw === 'cake') return 'cake';
+  if (raw === 'heart') return 'heart';
+  return raw;
 });
 </script>
 

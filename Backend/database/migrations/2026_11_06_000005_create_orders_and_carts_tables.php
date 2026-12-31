@@ -89,10 +89,15 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id('payment_id');
             $table->unsignedBigInteger('order_id');
-            $table->enum('payment_method', ['Chapa', 'Telebirr', 'CBE Birr', 'Pay on pickup', 'Pay on delivery']);
+            $table->unsignedBigInteger('branch_id')->nullable();
+            $table->string('payment_method');
             $table->decimal('amount', 10, 2);
-            $table->enum('payment_status', ['Pending', 'Paid', 'Failed', 'Refunded'])->default('Pending');
+            $table->string('payment_status')->default('Pending');
             $table->string('transaction_reference')->unique()->nullable();
+            $table->string('payment_screenshot', 500)->nullable();
+            $table->text('rejection_reason')->nullable();
+            $table->unsignedBigInteger('verified_by')->nullable();
+            $table->timestamp('verified_at')->nullable();
             $table->text('refund_reason')->nullable();
             $table->decimal('refund_amount', 10, 2)->nullable();
             $table->timestamps();

@@ -59,7 +59,9 @@ const OrderStatusView = () => import('../views/customer/OrderStatusView.vue');
 const OrderTrackingView = () => import('../views/customer/OrderTrackingView.vue');
 const LoginView = () => import('../views/customer/LoginView.vue');
 const RegisterView = () => import('../views/customer/RegisterView.vue');
+const VerifyEmailView = () => import('../views/customer/VerifyEmailView.vue');
 const ContactView = () => import('../views/customer/ContactView.vue');
+const AboutView = () => import('../views/customer/AboutView.vue');
 const AccountView = () => import('../views/customer/AccountView.vue');
 const FAQView = () => import('../views/customer/FAQView.vue');
 
@@ -70,31 +72,31 @@ const routes = [
     component: AdminLayout,
     redirect: () => {
       const user = getStoredUser();
-      if (user?.role === 'Branch Staff') {
+      if (['Branch Staff', 'Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Servant', 'Delivery Staff'].includes(user?.role)) {
         return '/admin/orders';
       }
       return '/admin/overview';
     },
     children: [
       { path: 'overview', component: OverviewView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'] } },
-      { path: 'branches', component: BranchManagementView, meta: { roles: ['Super Admin'] } },
+      { path: 'branches', name: 'admin-branches', component: BranchManagementView, meta: { roles: ['Super Admin'] } },
       { path: 'users', component: UsersRolesView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'] } },
       { path: 'salaries', component: SalariesView, meta: { roles: ['Super Admin'] } },
       { path: 'staff-reports', redirect: '/admin/seller-reports' },
-      { path: 'my-account', component: MyAccountView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Servant', 'Delivery Staff'] } },
+      { path: 'my-account', component: MyAccountView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
       { path: 'products', component: ProductsPricesView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier'] } },
-      { path: 'inventory', component: InventoryView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Servant'] } },
-      { path: 'distribution', component: DistributionView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff'] } },
-      { path: 'transfers/new', component: NewTransferView, meta: { roles: ['Super Admin', 'Main Branch Manager'] } },
-      { path: 'orders', component: OrdersView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
-      { path: 'custom-cakes', component: CustomCakesView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
-      { path: 'payments', component: PaymentsView, meta: { roles: ['Super Admin'] } },
+      { path: 'inventory', component: InventoryView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant'] } },
+      { path: 'distribution', component: DistributionView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff'] } },
+      { path: 'transfers/new', component: NewTransferView, meta: { roles: ['Main Branch Manager'] } },
+      { path: 'orders', component: OrdersView, meta: { roles: ['Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
+      { path: 'custom-cakes', component: CustomCakesView, meta: { roles: ['Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
+      { path: 'payments', component: PaymentsView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier'] } },
       { path: 'seller-reports', component: SellerDailyReportView, meta: { roles: ['Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier'] } },
-      { path: 'manager-reports', component: ManagerOrderReportsView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'] } },
-      { path: 'reports', redirect: '/admin/overview' },
-      { path: 'notifications', component: NotificationsView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Servant', 'Delivery Staff'] } },
+      { path: 'manager-reports', component: ManagerOrderReportsView, meta: { roles: ['Main Branch Manager', 'Branch Manager', 'Branch Admin'] } },
+      { path: 'reports', component: ReportsView, meta: { roles: ['Super Admin'] } },
+      { path: 'notifications', component: NotificationsView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin', 'Branch Staff', 'Branch Seller / Cashier', 'Branch Seller', 'Cashier', 'Servant', 'Delivery Staff'] } },
       { path: 'settings', component: SettingsView, meta: { roles: ['Super Admin'] } },
-      { path: 'audit-logs', redirect: '/admin/overview' },
+      { path: 'audit-logs', component: AuditLogView, meta: { roles: ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'] } },
     ],
   },
 
@@ -116,9 +118,11 @@ const routes = [
       { path: 'orders/:order_number', component: OrderStatusView, meta: { title: 'Order Status & Receipt | Kenean Cake' } },
       { path: 'track-order', component: OrderTrackingView, meta: { title: 'Track Your Order | Kenean Cake', description: 'Check live preparation, baking, and delivery progress for your bakery order.' } },
       { path: 'login', component: LoginView, meta: { title: 'Sign In | Kenean Cake' } },
+      { path: 'forgot-password', component: LoginView, meta: { title: 'Password Recovery | Kenean Cake', openForgotPassword: true } },
       { path: 'register', component: RegisterView, meta: { title: 'Create Account | Kenean Cake' } },
+      { path: 'verify-email', component: VerifyEmailView, meta: { title: 'Verify Email | Kenean Cake' } },
       { path: 'contact', component: ContactView, meta: { title: 'Contact Us | Kenean Cake', description: 'Reach our Dessie bakery branches for custom cake inquiries, catering, and customer support.' } },
-      { path: 'about', redirect: '/#about' },
+      { path: 'about', component: AboutView, meta: { title: 'About Us | Kenean Cake & Bread', description: 'Discover the artisanal baking story, master pastry chefs, and heritage of Kenean Cake & Bread in Dessie.' } },
       { path: 'faq', component: FAQView, meta: { title: 'Frequently Asked Questions | Kenean Cake', description: 'Answers on cake customization, delivery zones in Dessie, ordering lead times, and payments.' } },
       { path: 'account', component: AccountView, meta: { title: 'My Account | Kenean Cake' } },
       { path: 'my-orders', redirect: '/account' },
@@ -234,7 +238,7 @@ router.beforeEach((to, from) => {
       let hasAccess = allowed.includes(role);
 
       if (!hasAccess) {
-        if (role === 'Super Admin' && !['/admin/products', '/admin/orders', '/admin/custom-cakes', '/admin/staff-reports'].includes(to.path)) hasAccess = true;
+        if (role === 'Super Admin' && !['/admin/products', '/admin/orders', '/admin/custom-cakes', '/admin/payments', '/admin/staff-reports', '/admin/manager-reports', '/admin/seller-reports'].includes(to.path)) hasAccess = true;
         if (allowed.includes('Branch Manager') && role === 'Branch Admin') hasAccess = true;
         if (allowed.includes('Branch Admin') && role === 'Branch Manager') hasAccess = true;
         if (allowed.includes('Branch Staff') && [
@@ -268,7 +272,7 @@ router.afterEach((to) => {
   const pageTitle = to.meta?.title || (to.path.startsWith('/admin') ? 'Management Portal | Kenean Cake' : 'Kenean Cake & Bread | Artisan Bakery');
   document.title = pageTitle;
 
-  const defaultDesc = 'Kenean Cake & Bread (SweetBakes) in Dessie, Ethiopia — freshly baked celebration cakes, custom 3D cake studio, pastries, and branch delivery.';
+  const defaultDesc = 'Kenean Cake & Bread in Dessie, Ethiopia — freshly baked celebration cakes, custom 3D cake studio, pastries, and branch delivery.';
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) {
     metaDesc.setAttribute('content', to.meta?.description || defaultDesc);

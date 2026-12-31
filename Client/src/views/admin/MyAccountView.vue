@@ -1,63 +1,45 @@
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-poppins pb-16">
     <!-- ======================================================== -->
-    <!-- 1. LUXURY BAKERY HEADER BANNER                           -->
+    <!-- 1. UNIFIED CLIENT-ALIGNED ACCOUNT HEADER                 -->
     <!-- ======================================================== -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#FFF5F2] via-[#FFF0EC] to-[#FCE7E1] border border-[#F7E1D7] p-6 sm:p-7 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+    <div class="dash-card p-6 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center space-x-4">
-          <div class="w-13 h-13 rounded-2xl bg-[#FFE4DC] text-[#BA5420] flex items-center justify-center text-2xl shrink-0 shadow-2xs border border-[#FAD2C5]">
+          <div class="w-12 h-12 rounded-2xl bg-[#F8F3EA] dark:bg-[#2A1B13] text-[#DE1B54] flex items-center justify-center shrink-0 border border-[#E6DED3] dark:border-[#4A3124]">
             <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </div>
           <div>
-            <h1 class="font-serif text-2xl sm:text-3xl font-black text-[#2B1810] tracking-tight">
+            <h1 class="dash-title">
               My Staff Account
             </h1>
-            <p class="text-xs sm:text-sm text-[#7D6E64] font-medium mt-1">
-              Your official employee profile and salary details
+            <p class="dash-subtitle mt-1">
+              Your official Dessie staff profile and monthly salary breakdown
             </p>
           </div>
         </div>
 
         <div class="flex items-center space-x-2 self-start sm:self-auto">
-          <!-- View Switcher (Helper for testing Seller vs Manager layout) -->
-          <button
-            v-if="isSuperAdmin"
-            @click="forceManagerMode = !forceManagerMode"
-            class="px-3 py-2 bg-white/80 hover:bg-white text-[#3D251E] text-xs font-bold rounded-xl border border-[#E8DFD5] transition shadow-2xs"
-            title="Toggle between Seller View (Image 1) and Manager View (Image 3)"
-          >
-            Switch View: {{ currentDisplayMode === 'manager' ? '👔 Manager Mode' : '🧁 Seller Mode' }}
-          </button>
+
 
           <button
+            v-if="!isSuperAdmin"
             @click="openRequestModal"
-            class="px-4 py-2.5 bg-[#3D251E] hover:bg-[#2B1810] text-white text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer flex items-center space-x-2 shadow-xs"
+            class="dash-btn-primary py-2.5 px-4 text-sm"
           >
-            <span>✏️</span>
+            <SvgIcon name="pencil" class="w-4 h-4 text-white" />
             <span>Request Correction</span>
           </button>
         </div>
-      </div>
-
-      <!-- Cupcakes Banner Artwork on the Right (Exact Reference) -->
-      <div class="absolute right-0 top-0 bottom-0 w-1/3 max-w-[340px] pointer-events-none hidden md:block overflow-hidden">
-        <img
-          src="/mockup/dashboard_banner_cupcakes.jpg"
-          alt="SweetBakes Cupcakes"
-          class="w-full h-full object-cover object-left opacity-90 mix-blend-multiply"
-          onerror="this.style.display='none'"
-        />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#FFF5F2] via-transparent to-transparent"></div>
       </div>
     </div>
 
     <!-- Alert / Messages -->
     <div v-if="successMsg" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 flex items-center justify-between shadow-2xs">
       <div class="flex items-center space-x-2">
-        <span>✓</span>
+        <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
         <span>{{ successMsg }}</span>
       </div>
       <button @click="successMsg = ''" class="text-emerald-800 font-bold ml-2 cursor-pointer">&times;</button>
@@ -71,7 +53,7 @@
         <!-- Left: Avatar + Identity -->
         <div class="flex items-center space-x-4 sm:space-x-5 min-w-0">
           <div class="relative shrink-0 group">
-            <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-[#57392C] border-2 border-amber-200/60 shadow-xs flex items-center justify-center text-white text-xl sm:text-2xl font-bold font-serif relative">
+            <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-[#2B1810] border-2 border-[#E9E0D4] shadow-xs flex items-center justify-center text-white text-xl sm:text-2xl font-bold font-serif relative">
               <img
                 v-if="userProfile.avatar_url || authStore.user?.avatar_url"
                 :src="userProfile.avatar_url || authStore.user?.avatar_url"
@@ -86,16 +68,16 @@
                 class="absolute inset-0 bg-black/55 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                 title="Click to change profile photo"
               >
-                <svg class="w-5 h-5 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span class="text-[9px] font-bold text-amber-100 mt-0.5">Change</span>
+                <span class="text-[9px] font-bold text-white mt-0.5">Change</span>
               </div>
 
               <!-- Uploading state overlay -->
               <div v-if="uploadingPhoto" class="absolute inset-0 bg-black/70 flex items-center justify-center z-20">
-                <svg class="animate-spin w-6 h-6 text-amber-300" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin w-6 h-6 text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
@@ -121,10 +103,10 @@
                 {{ userProfile.full_name || authStore.user?.full_name || 'Staff Member' }}
               </h2>
               <span
-                class="px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0"
+                class="px-3 py-0.5 rounded-full text-xs font-bold border shrink-0"
                 :class="currentDisplayMode === 'manager'
-                  ? 'bg-[#FEF7E6] text-[#B87A14] border-[#FBEAC2]'
-                  : 'bg-[#FFE4E6] text-[#9F1239] border-[#FECDD3]'"
+                  ? 'dash-badge-preparing'
+                  : 'dash-badge-danger'"
               >
                 {{ currentDisplayMode === 'manager' ? 'Main Branch Manager' : (displayRole || 'Branch Seller / Cashier') }}
               </span>
@@ -132,12 +114,12 @@
 
             <div class="flex flex-wrap items-center gap-2 text-xs text-[#7D6E64] font-medium">
               <span class="flex items-center space-x-1">
-                <span>✉️</span>
+                <SvgIcon name="mail" class="w-4 h-4 text-gray-500" />
                 <span>{{ userProfile.email || authStore.user?.email || '—' }}</span>
               </span>
               <span class="text-[#D8CDC5] hidden sm:inline">|</span>
               <span class="flex items-center space-x-1">
-                <span>📞</span>
+                <SvgIcon name="phone" class="w-4 h-4 text-gray-500" />
                 <span>{{ userProfile.phone || authStore.user?.phone || '—' }}</span>
               </span>
             </div>
@@ -149,7 +131,7 @@
               </span>
 
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF7F2] text-[#6E5D52] border border-[#E5DACD] flex items-center space-x-1">
-                <span>📍</span>
+                <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
                 <span>{{ userProfile.branch?.branch_name || 'Main Branch' }}</span>
               </span>
 
@@ -161,7 +143,7 @@
                 class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF7F2] hover:bg-[#F2ECE4] text-[#3D251E] border border-[#E5DACD] transition cursor-pointer flex items-center space-x-1"
                 title="Upload or change profile photo"
               >
-                <span>📷</span>
+                <SvgIcon name="camera" class="w-4 h-4" />
                 <span>{{ (userProfile.avatar_url || authStore.user?.avatar_url) ? 'Change Photo' : 'Upload Photo' }}</span>
               </button>
 
@@ -173,7 +155,7 @@
                 class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer flex items-center space-x-1"
                 title="Remove current photo"
               >
-                <span>🗑️</span>
+                <SvgIcon name="trash" class="w-4 h-4 text-red-500" />
                 <span>Remove</span>
               </button>
             </div>
@@ -183,9 +165,7 @@
         <!-- Right: Wage Card (Seller View - Image 1) OR Employee ID + Join Date (Manager View - Image 3) -->
         <template v-if="currentDisplayMode === 'seller'">
           <div class="bg-[#FFF8F4] border border-[#F4E3D7] rounded-2xl p-4 sm:p-5 flex items-center justify-between sm:justify-end space-x-4 shrink-0 shadow-2xs">
-            <div class="w-11 h-11 rounded-xl bg-[#FFEBDC] text-[#BA5420] flex items-center justify-center text-xl shrink-0">
-              💰
-            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#FFEBDC] text-[#DE1B54] flex items-center justify-center text-xl shrink-0"><SvgIcon name="coins" class="w-6 h-6 text-amber-500" /></div>
             <div class="text-right">
               <div class="text-[10px] font-bold text-[#8C7A6D] uppercase tracking-wider">
                 Assigned Monthly Wage
@@ -210,7 +190,7 @@
             <div class="border-l border-[#EADFD4] pl-6 sm:pl-8">
               <div class="text-[11px] font-medium text-[#7D6E64]">Join Date</div>
               <div class="text-sm sm:text-base font-bold text-[#2B1810] flex items-center space-x-1.5 mt-0.5">
-                <span>📅</span>
+                <SvgIcon name="calendar" class="w-4 h-4 text-gray-500" />
                 <span>{{ formattedJoinDate }}</span>
               </div>
             </div>
@@ -230,7 +210,7 @@
           class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center space-x-2 shadow-2xs"
           :class="sellerTab === 'profile' ? 'bg-[#3D251E] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#6E5D52] hover:bg-[#EAE0D5]'"
         >
-          <span>👤</span>
+          <SvgIcon name="user" class="w-4 h-4 text-gray-500" />
           <span>Profile Details</span>
         </button>
 
@@ -239,7 +219,7 @@
           class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center space-x-2 shadow-2xs"
           :class="sellerTab === 'employment' ? 'bg-[#3D251E] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#6E5D52] hover:bg-[#EAE0D5]'"
         >
-          <span>💼</span>
+          <SvgIcon name="briefcase" class="w-4 h-4 text-emerald-600" />
           <span>Employment Record</span>
         </button>
 
@@ -248,8 +228,17 @@
           class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center space-x-2 shadow-2xs"
           :class="sellerTab === 'permissions' ? 'bg-[#3D251E] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#6E5D52] hover:bg-[#EAE0D5]'"
         >
-          <span>🛡️</span>
+          <SvgIcon name="shield-check" class="w-4 h-4 text-[#DE1B54]" />
           <span>Role &amp; Permissions</span>
+        </button>
+
+        <button
+          @click="sellerTab = 'security'"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center space-x-2 shadow-2xs"
+          :class="sellerTab === 'security' ? 'bg-[#3D251E] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#6E5D52] hover:bg-[#EAE0D5]'"
+        >
+          <SvgIcon name="lock" class="w-4 h-4 text-amber-600" />
+          <span>Security &amp; Password</span>
         </button>
       </div>
 
@@ -259,14 +248,14 @@
         <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
           <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3.5">
             <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2">
-              <span>💼</span>
+              <SvgIcon name="briefcase" class="w-4 h-4 text-emerald-600" />
               <span>Staff Information</span>
             </h3>
             <button
               @click="openEditModal"
               class="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer flex items-center space-x-1 shadow-2xs"
             >
-              <span>✏️</span>
+              <SvgIcon name="pencil" class="w-4 h-4" />
               <span>Edit Profile</span>
             </button>
           </div>
@@ -290,7 +279,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between py-1.5 border-b border-[#F6F0E8] gap-1">
               <span class="text-[#7D6E64] font-medium">Branch</span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FAF7F2] text-[#6E5D52] border border-[#E5DACD] flex items-center space-x-1">
-                <span>📍</span>
+                <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
                 <span>{{ userProfile.branch?.branch_name || authStore.user?.branch?.branch_name || 'Main Branch - Dessie Piazza' }}</span>
               </span>
             </div>
@@ -303,14 +292,14 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between py-1.5 border-b border-[#F6F0E8] gap-1">
               <span class="text-[#7D6E64] font-medium">Employment Status</span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                🟢 {{ userProfile.status || 'Active' }}
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>{{ userProfile.status || "Active" }}</span></span>
               </span>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between py-1.5 gap-1">
               <span class="text-[#7D6E64] font-medium">Hire Date</span>
               <span class="font-semibold text-[#2B1810] flex items-center space-x-1">
-                <span>📅</span>
+                <SvgIcon name="calendar" class="w-4 h-4 text-gray-500" />
                 <span>{{ userProfile.hire_date || '2026-11-08' }}</span>
               </span>
             </div>
@@ -320,16 +309,14 @@
         <!-- Right Card: Role Scope & Permissions with Cupcake Corner Graphic -->
         <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5 relative overflow-hidden">
           <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
-            <span>🛡️</span>
+            <SvgIcon name="shield-check" class="w-4 h-4 text-[#DE1B54]" />
             <span>Role Scope &amp; Permissions</span>
           </h3>
 
           <!-- Pink Branch Access Inner Card (Image 1) -->
           <div class="p-4 bg-[#FFF0F2] border border-[#FCD5DC] rounded-2xl flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-white text-rose-800 flex items-center justify-center text-lg font-bold shadow-2xs border border-[#FAD2C5]">
-                🏬
-              </div>
+              <div class="w-10 h-10 rounded-xl bg-white text-rose-800 flex items-center justify-center text-lg font-bold shadow-2xs border border-[#FAD2C5]"><SvgIcon name="building-2" class="w-6 h-6 text-blue-500" /></div>
               <div>
                 <div class="text-[10px] font-bold text-[#8C4A5A] uppercase tracking-wider">Branch Access</div>
                 <div class="font-bold text-sm text-[#2B1810]">{{ userProfile.branch?.branch_name || 'Main Branch' }}</div>
@@ -337,7 +324,7 @@
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-              ✓ Branch Access
+              <span class="inline-flex items-center gap-1"><SvgIcon name="check" class="w-3.5 h-3.5 text-emerald-600" /><span>Branch Access</span></span>
             </span>
           </div>
 
@@ -346,19 +333,19 @@
             <div class="text-xs font-bold uppercase tracking-wider text-[#7D6E64]">Your Permissions</div>
             <ul class="space-y-2.5 text-xs text-[#2B1810] font-medium">
               <li class="flex items-center space-x-2.5">
-                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">✓</span>
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0"><SvgIcon name="check" class="w-3 h-3 text-emerald-800" /></span>
                 <span>Manage your daily orders and custom cake sales</span>
               </li>
               <li class="flex items-center space-x-2.5">
-                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">✓</span>
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0"><SvgIcon name="check" class="w-3 h-3 text-emerald-800" /></span>
                 <span>View your staff information</span>
               </li>
               <li class="flex items-center space-x-2.5">
-                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">✓</span>
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0"><SvgIcon name="check" class="w-3 h-3 text-emerald-800" /></span>
                 <span>Submit daily sales reports</span>
               </li>
               <li class="flex items-center space-x-2.5">
-                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0">✓</span>
+                <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center shrink-0"><SvgIcon name="check" class="w-3 h-3 text-emerald-800" /></span>
                 <span>Access your account settings</span>
               </li>
             </ul>
@@ -379,7 +366,7 @@
       <!-- TAB 2: EMPLOYMENT RECORD -->
       <div v-show="sellerTab === 'employment'" class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
         <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
-          <span>💼</span>
+          <SvgIcon name="briefcase" class="w-4 h-4 text-emerald-600" />
           <span>Official Employment &amp; Wage Record</span>
         </h3>
 
@@ -391,7 +378,7 @@
           </div>
           <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E8DFD5]">
             <div class="text-[10px] font-bold text-[#7D6E64] uppercase">Monthly Wage</div>
-            <div class="text-base font-serif font-black text-[#BA5420] mt-1">ETB {{ Number(userProfile.salary || 0).toLocaleString() }}</div>
+            <div class="text-base font-serif font-black text-[#DE1B54] mt-1">ETB {{ Number(userProfile.salary || 0).toLocaleString() }}</div>
             <div class="text-[11px] text-[#7D6E64] mt-0.5">Disbursed on 30th</div>
           </div>
           <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E8DFD5]">
@@ -410,13 +397,110 @@
       <!-- TAB 3: ROLE & PERMISSIONS BREAKDOWN -->
       <div v-show="sellerTab === 'permissions'" class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
         <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
-          <span>🛡️</span>
+          <SvgIcon name="shield-check" class="w-4 h-4 text-[#DE1B54]" />
           <span>Security &amp; Authorization Matrix</span>
         </h3>
         <div class="p-4 bg-[#FEF9E7] border border-[#FBEEC8] rounded-2xl text-xs text-[#8A5A00] space-y-1">
-          <div class="font-bold">🔒 Multi-Branch Data Isolation Active</div>
+          <div class="font-bold"><span class="inline-flex items-center gap-1"><SvgIcon name="lock" class="w-3.5 h-3.5 text-gray-500" /><span>Multi-Branch Data Isolation Active</span></span></div>
           <div>Your account is strictly isolated to <strong>{{ userProfile.branch?.branch_name || 'Main Branch' }}</strong>. You can only record orders and sales for your designated branch counter.</div>
         </div>
+      </div>
+
+      <!-- TAB 4: SECURITY & PASSWORD -->
+      <div v-show="sellerTab === 'security'" class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5 max-w-2xl">
+        <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3.5">
+          <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2">
+            <SvgIcon name="lock" class="w-4 h-4 text-amber-600" />
+            <span>Account Security &amp; Change Password</span>
+          </h3>
+        </div>
+
+        <div v-if="passwordError" class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center justify-between">
+          <span>{{ passwordError }}</span>
+          <button @click="passwordError = ''" class="font-bold cursor-pointer text-rose-800 ml-2">&times;</button>
+        </div>
+        <div v-if="passwordSuccess" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs flex items-center justify-between">
+          <span>{{ passwordSuccess }}</span>
+          <button @click="passwordSuccess = ''" class="font-bold cursor-pointer text-emerald-800 ml-2">&times;</button>
+        </div>
+
+        <form @submit.prevent="changePassword" class="space-y-4 text-xs">
+          <div>
+            <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Current Password *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+              <input
+                v-model="passwordForm.current_password"
+                :type="showCurrentPassword ? 'text' : 'password'"
+                required
+                placeholder="Enter your current password"
+                class="w-full pl-9 pr-10 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+              />
+              <button
+                type="button"
+                @click="showCurrentPassword = !showCurrentPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+              >
+                <SvgIcon :name="showCurrentPassword ? 'eye-off' : 'eye'" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">New Password (at least 8 characters) *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+              <input
+                v-model="passwordForm.password"
+                :type="showNewPassword ? 'text' : 'password'"
+                required
+                minlength="8"
+                placeholder="Enter new strong password"
+                class="w-full pl-9 pr-10 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+              />
+              <button
+                type="button"
+                @click="showNewPassword = !showNewPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+              >
+                <SvgIcon :name="showNewPassword ? 'eye-off' : 'eye'" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Confirm New Password *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+              <input
+                v-model="passwordForm.password_confirmation"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                required
+                minlength="8"
+                placeholder="Re-enter new password"
+                class="w-full pl-9 pr-10 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+              />
+              <button
+                type="button"
+                @click="showConfirmPassword = !showConfirmPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+              >
+                <SvgIcon :name="showConfirmPassword ? 'eye-off' : 'eye'" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-3 border-t border-[#F4EFEA]">
+            <button
+              type="submit"
+              :disabled="changingPassword"
+              class="px-6 py-2.5 bg-[#DE1B54] hover:bg-[#C21545] text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-1.5"
+            >
+              <SvgIcon name="shield-check" class="w-4 h-4" />
+              <span>{{ changingPassword ? 'Updating...' : 'Change Password' }}</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -429,7 +513,7 @@
         <!-- Total Staff -->
         <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-[#FFF5F2] text-rose-700 flex items-center justify-center text-lg font-bold">👥</div>
+            <div class="w-10 h-10 rounded-xl bg-[#FFF5F2] text-rose-700 flex items-center justify-center text-lg font-bold"><SvgIcon name="users" class="w-5 h-5 text-rose-700" /></div>
             <div>
               <div class="text-xl sm:text-2xl font-serif font-black text-[#2B1810]">{{ managerStats.totalStaff }}</div>
               <div class="text-[11px] text-[#7D6E64] font-medium">Total Staff</div>
@@ -441,7 +525,7 @@
         <!-- Branches -->
         <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-[#FEF7E6] text-amber-700 flex items-center justify-center text-lg font-bold">🏬</div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center text-lg font-bold"><SvgIcon name="building-2" class="w-6 h-6 text-blue-500" /></div>
             <div>
               <div class="text-xl sm:text-2xl font-serif font-black text-[#2B1810]">{{ managerStats.totalBranches }}</div>
               <div class="text-[11px] text-[#7D6E64] font-medium">Branch</div>
@@ -453,7 +537,7 @@
         <!-- Managers -->
         <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-[#F5F3FF] text-purple-700 flex items-center justify-center text-lg font-bold">🛡️</div>
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#DE1B54] flex items-center justify-center text-lg font-bold"><SvgIcon name="shield-check" class="w-5 h-5 text-[#DE1B54]" /></div>
             <div>
               <div class="text-xl sm:text-2xl font-serif font-black text-[#2B1810]">{{ managerStats.totalManagers }}</div>
               <div class="text-[11px] text-[#7D6E64] font-medium">Managers</div>
@@ -465,7 +549,7 @@
         <!-- Active Staff -->
         <div class="bg-white border border-[#E9E0D4] rounded-2xl p-4 shadow-2xs flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-[#F0FDF4] text-emerald-700 flex items-center justify-center text-lg font-bold">👤</div>
+            <div class="w-10 h-10 rounded-xl bg-[#F0FDF4] text-emerald-700 flex items-center justify-center text-lg font-bold"><SvgIcon name="user" class="w-5 h-5 text-emerald-700" /></div>
             <div>
               <div class="text-xl sm:text-2xl font-serif font-black text-[#2B1810]">{{ managerStats.activeStaff }}</div>
               <div class="text-[11px] text-[#7D6E64] font-medium">Active Staff</div>
@@ -477,12 +561,14 @@
 
       <!-- Main Two-Column Layout (Exact Image 3) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- LEFT COLUMN (7 cols / ~58%): Personal Information Edit Form -->
-        <div class="lg:col-span-7 bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
-          <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
-            <span>👤</span>
-            <span>Personal Information</span>
-          </h3>
+        <!-- LEFT COLUMN (7 cols / ~58%): Personal Information & Security Cards -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Card 1: Personal Information Edit Form -->
+          <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
+            <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
+              <SvgIcon name="user" class="w-4 h-4 text-gray-500" />
+              <span>Personal Information</span>
+            </h3>
 
           <form @submit.prevent="updateProfile" class="space-y-4 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -490,7 +576,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Full Name *</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]">👤</span>
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="user" class="w-4 h-4" /></span>
                   <input
                     v-model="editForm.full_name"
                     type="text"
@@ -504,7 +590,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Email Address *</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]">✉️</span>
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="mail" class="w-4 h-4" /></span>
                   <input
                     v-model="editForm.email"
                     type="email"
@@ -518,7 +604,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Phone Number *</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]">📞</span>
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="phone" class="w-4 h-4" /></span>
                   <input
                     v-model="editForm.phone"
                     type="text"
@@ -532,7 +618,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Role</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]">💼</span>
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="briefcase" class="w-4 h-4" /></span>
                   <input
                     :value="'Main Branch Manager'"
                     disabled
@@ -545,7 +631,7 @@
               <div>
                 <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Branch ⌵</label>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]">🏬</span>
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="building-2" class="w-4 h-4" /></span>
                   <select
                     disabled
                     class="w-full pl-9 pr-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D8CC] rounded-xl font-bold text-[#2B1810] cursor-not-allowed"
@@ -567,7 +653,7 @@
                     <span>{{ userProfile.status || 'Active' }}</span>
                   </span>
                   <span class="text-[10px] text-stone-400 font-medium select-none" title="Only the Super Admin can change a Branch Manager's account status">
-                    🔒 Managed by Super Admin
+                    <span class="inline-flex items-center gap-1"><SvgIcon name="lock" class="w-3.5 h-3.5 text-gray-500" /><span>Managed by Super Admin</span></span>
                   </span>
                 </div>
               </div>
@@ -579,7 +665,7 @@
                 @click="resetEditForm"
                 class="px-5 py-2.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer flex items-center space-x-1"
               >
-                <span>🔄</span>
+                <SvgIcon name="refresh-cw" class="w-4 h-4" />
                 <span>Reset</span>
               </button>
 
@@ -588,38 +674,134 @@
                 :disabled="savingProfile"
                 class="px-6 py-2.5 bg-[#3D251E] hover:bg-[#2B1810] text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-1.5"
               >
-                <span>💾</span>
+                <SvgIcon name="save" class="w-4 h-4" />
                 <span>{{ savingProfile ? 'Saving...' : 'Update Profile' }}</span>
               </button>
             </div>
           </form>
         </div>
 
+        <!-- Card 2: Security & Change Password -->
+        <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
+          <h3 class="font-serif font-black text-lg text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3.5">
+            <SvgIcon name="lock" class="w-4 h-4 text-amber-600" />
+            <span>Security &amp; Change Password</span>
+          </h3>
+
+          <div v-if="passwordError" class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center justify-between">
+            <span>{{ passwordError }}</span>
+            <button @click="passwordError = ''" class="font-bold cursor-pointer text-rose-800 ml-2">&times;</button>
+          </div>
+          <div v-if="passwordSuccess" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs flex items-center justify-between">
+            <span>{{ passwordSuccess }}</span>
+            <button @click="passwordSuccess = ''" class="font-bold cursor-pointer text-emerald-800 ml-2">&times;</button>
+          </div>
+
+          <form @submit.prevent="changePassword" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Current Password *</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+                  <input
+                    v-model="passwordForm.current_password"
+                    :type="showCurrentPassword ? 'text' : 'password'"
+                    required
+                    placeholder="Current password"
+                    class="w-full pl-9 pr-8 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+                  />
+                  <button
+                    type="button"
+                    @click="showCurrentPassword = !showCurrentPassword"
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+                  >
+                    <SvgIcon :name="showCurrentPassword ? 'eye-off' : 'eye'" class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">New Password *</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+                  <input
+                    v-model="passwordForm.password"
+                    :type="showNewPassword ? 'text' : 'password'"
+                    required
+                    minlength="8"
+                    placeholder="Min 8 chars"
+                    class="w-full pl-9 pr-8 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+                  />
+                  <button
+                    type="button"
+                    @click="showNewPassword = !showNewPassword"
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+                  >
+                    <SvgIcon :name="showNewPassword ? 'eye-off' : 'eye'" class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#7D6E64] uppercase mb-1">Confirm Password *</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7D6E64]"><SvgIcon name="lock" class="w-4 h-4" /></span>
+                  <input
+                    v-model="passwordForm.password_confirmation"
+                    :type="showConfirmPassword ? 'text' : 'password'"
+                    required
+                    minlength="8"
+                    placeholder="Confirm new"
+                    class="w-full pl-9 pr-8 py-2.5 bg-white border border-[#E2D8CC] rounded-xl font-semibold text-[#2B1810] focus:ring-2 focus:ring-[#3D251E]/20"
+                  />
+                  <button
+                    type="button"
+                    @click="showConfirmPassword = !showConfirmPassword"
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#7D6E64] hover:text-[#2B1810] cursor-pointer"
+                  >
+                    <SvgIcon :name="showConfirmPassword ? 'eye-off' : 'eye'" class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-[#F4EFEA]">
+              <button
+                type="submit"
+                :disabled="changingPassword"
+                class="px-6 py-2.5 bg-[#DE1B54] hover:bg-[#C21545] text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-1.5"
+              >
+                <SvgIcon name="shield-check" class="w-4 h-4" />
+                <span>{{ changingPassword ? 'Updating...' : 'Change Password' }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
         <!-- RIGHT COLUMN (5 cols / ~42%): Stacked Role & Scope Card + Recent Activity Card -->
         <div class="lg:col-span-5 space-y-6">
           <!-- Card 1: Role & Scope -->
           <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 shadow-xs space-y-4">
             <h3 class="font-serif font-black text-sm uppercase tracking-wider text-[#2B1810] flex items-center space-x-2 border-b border-[#F4EFEA] pb-3">
-              <span>🛡️</span>
+              <SvgIcon name="shield-check" class="w-4 h-4 text-[#DE1B54]" />
               <span>Role &amp; Scope</span>
             </h3>
 
             <!-- Crown + Manager Role Subcard -->
-            <div class="p-3.5 bg-[#FFF5F2] border border-[#FAD2C5] rounded-2xl flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-[#FFE4DC] text-amber-700 flex items-center justify-center text-xl shrink-0 shadow-2xs">
-                👑
-              </div>
+            <div class="p-3.5 bg-[#F3E9DC] dark:bg-[#2A1B13] border border-[#D9C4AF] dark:border-[#4A3124] rounded-2xl flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-[#29231F] text-[#FAF4ED] flex items-center justify-center shrink-0 shadow-2xs"><SvgIcon name="crown" class="w-5 h-5 text-[#A87552]" /></div>
               <div>
-                <div class="font-bold text-sm text-[#2B1810]">Main Branch Manager</div>
-                <div class="text-[11px] text-[#7D6E64]">Manage your branch staff, sales, and reports</div>
+                <div class="font-bold text-sm text-[#29231F] dark:text-[#FAF4ED]">Main Branch Manager</div>
+                <div class="text-xs text-[#6E5D52] dark:text-[#D7C6B8]">Manage your branch staff, sales, and reports</div>
               </div>
             </div>
 
             <!-- Assigned Branch & Scope Split Row -->
             <div class="grid grid-cols-2 gap-3 pt-1">
-              <div class="p-3 bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl">
-                <div class="text-[10px] font-bold text-[#7D6E64] uppercase flex items-center space-x-1">
-                  <span>🏬</span>
+              <div class="p-3 bg-[#F8F3EA] dark:bg-[#21140E] border border-[#E6DED3] dark:border-[#352117] rounded-xl">
+                <div class="text-xs font-bold text-[#786B60] uppercase flex items-center space-x-1">
+                  <SvgIcon name="building-2" class="w-4 h-4 text-[#DE1B54]" />
                   <span>Assigned Branch</span>
                 </div>
                 <div class="text-xs font-bold text-[#2B1810] mt-1">Main Branch</div>
@@ -627,7 +809,7 @@
 
               <div class="p-3 bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl">
                 <div class="text-[10px] font-bold text-[#7D6E64] uppercase flex items-center space-x-1">
-                  <span>🟢</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
                   <span>Scope</span>
                 </div>
                 <div class="text-xs font-bold text-[#2B1810] mt-1">Main Branch Only</div>
@@ -639,10 +821,10 @@
           <div class="bg-white border border-[#E9E0D4] rounded-3xl p-6 shadow-xs space-y-4">
             <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3">
               <h3 class="font-serif font-black text-sm uppercase tracking-wider text-[#2B1810] flex items-center space-x-1.5">
-                <span>🕒</span>
+                <SvgIcon name="clock" class="w-4 h-4 text-gray-500" />
                 <span>Recent Activity</span>
               </h3>
-              <a href="#" class="text-[11px] font-bold text-[#BA5420] hover:underline flex items-center space-x-0.5">
+              <a href="#" class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-0.5">
                 <span>View All</span>
                 <span>→</span>
               </a>
@@ -687,7 +869,7 @@
           <h3 class="font-serif font-black text-lg text-[#2B1810]">
             Edit Staff Information
           </h3>
-          <button @click="showEditModal = false" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer">✕</button>
+          <button @click="showEditModal = false" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <form @submit.prevent="updateProfileModal" class="space-y-4 text-xs">
@@ -753,7 +935,7 @@
           <h3 class="font-serif font-black text-lg text-[#2B1810]">
             Request Salary / Wage Correction
           </h3>
-          <button @click="showModal = false" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer">✕</button>
+          <button @click="showModal = false" class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold cursor-pointer"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <form @submit.prevent="submitRequest" class="space-y-4 text-xs">
@@ -814,22 +996,36 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
+import { useDialogStore } from '../../stores/dialog';
 import api from '../../api';
 
 const authStore = useAuthStore();
 const toast = useToastStore();
+const dialog = useDialogStore();
 
 const sellerTab = ref('profile');
-const forceManagerMode = ref(null);
 const showModal = ref(false);
 const showEditModal = ref(false);
 const submitting = ref(false);
 const savingProfile = ref(false);
 const successMsg = ref('');
+const errorMsg = ref('');
 const managerActiveToggle = ref(true);
 
 const fileInputRef = ref(null);
 const uploadingPhoto = ref(false);
+
+const passwordForm = reactive({
+  current_password: '',
+  password: '',
+  password_confirmation: '',
+});
+const showCurrentPassword = ref(false);
+const showNewPassword = ref(false);
+const showConfirmPassword = ref(false);
+const changingPassword = ref(false);
+const passwordError = ref('');
+const passwordSuccess = ref('');
 
 const userProfile = reactive({
   user_id: authStore.user?.user_id || null,
@@ -924,11 +1120,8 @@ const isManager = computed(() => {
 
 const isSuperAdmin = computed(() => currentRole.value === 'Super Admin');
 
-// Display mode: adapts to Seller (Image 1) or Manager (Image 3)
+// Display mode: adapts to Seller or Manager
 const currentDisplayMode = computed(() => {
-  if (forceManagerMode.value !== null) {
-    return forceManagerMode.value ? 'manager' : 'seller';
-  }
   return isManager.value || isSuperAdmin.value ? 'manager' : 'seller';
 });
 
@@ -1020,6 +1213,18 @@ async function loadProfile() {
       Object.assign(userProfile, res.data);
       resetEditForm();
     }
+    // Load personal salary/wage info where authorized
+    try {
+      const salaryRes = await api.get('/admin/salaries/my-account');
+      if (salaryRes.data?.user) {
+        userProfile.salary = salaryRes.data.user.salary ?? userProfile.salary;
+        userProfile.bonus = salaryRes.data.user.bonus ?? userProfile.bonus;
+        userProfile.bank_name = salaryRes.data.user.bank_name ?? userProfile.bank_name;
+        userProfile.account_number = salaryRes.data.user.account_number ?? userProfile.account_number;
+      }
+    } catch {
+      // Non-staff or roles without salary records
+    }
   } catch (e) {
     console.error('Failed to load user profile:', e);
   }
@@ -1065,6 +1270,40 @@ async function updateProfileModal() {
   showEditModal.value = false;
 }
 
+async function changePassword() {
+  passwordError.value = '';
+  passwordSuccess.value = '';
+
+  if (!passwordForm.password || passwordForm.password.length < 8) {
+    passwordError.value = 'New password must be at least 8 characters.';
+    return;
+  }
+  if (passwordForm.password !== passwordForm.password_confirmation) {
+    passwordError.value = 'New password and confirmation do not match.';
+    return;
+  }
+
+  changingPassword.value = true;
+  try {
+    const res = await api.post('/auth/change-password', {
+      current_password: passwordForm.current_password,
+      password: passwordForm.password,
+      password_confirmation: passwordForm.password_confirmation,
+    });
+    passwordSuccess.value = res.data?.message || 'Password changed successfully!';
+    toast.success('Password updated successfully!');
+    passwordForm.current_password = '';
+    passwordForm.password = '';
+    passwordForm.password_confirmation = '';
+  } catch (err) {
+    const msg = err.response?.data?.message || err.response?.data?.errors?.current_password?.[0] || 'Failed to update password.';
+    passwordError.value = msg;
+    toast.error(msg);
+  } finally {
+    changingPassword.value = false;
+  }
+}
+
 function openRequestModal() {
   form.requested_salary = userProfile.salary || null;
   form.reason = '';
@@ -1074,9 +1313,9 @@ function openRequestModal() {
 async function submitRequest() {
   submitting.value = true;
   try {
-    const res = await api.post('/admin/salary-correction-requests', form);
+    const res = await api.post('/admin/salary-requests', form);
     if (res.data) {
-      const msg = 'Salary correction request submitted to Super Admin.';
+      const msg = res.data.message || 'Salary correction request submitted to Super Admin.';
       successMsg.value = msg;
       toast.success(msg);
       showModal.value = false;

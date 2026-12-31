@@ -15,6 +15,7 @@ use App\Models\InventoryTransaction;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Models\AppSetting;
+use App\Services\RealtimeService;
 use Carbon\Carbon;
 
 class TransferController extends Controller
@@ -308,6 +309,8 @@ class TransferController extends Controller
             return $transfer;
         });
 
+        RealtimeService::record('transfer.created', 'StockTransfer', $transfer->transfer_id, $transfer->source_branch_id, $transfer->destination_branch_id, null, null, 'created', ['transfer_number' => $transfer->transfer_number]);
+
         return response()->json($transfer->load(['items.product', 'destinationBranch']), 201);
     }
 
@@ -338,6 +341,8 @@ class TransferController extends Controller
             'new_value' => 'Approved',
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('transfer.approved', 'StockTransfer', $transfer->transfer_id, $transfer->source_branch_id, $transfer->destination_branch_id, null, null, 'approved', ['transfer_number' => $transfer->transfer_number]);
 
         return response()->json($transfer);
     }
@@ -402,6 +407,9 @@ class TransferController extends Controller
                 'created_at' => now(),
             ]);
         });
+
+        RealtimeService::record('transfer.dispatched', 'StockTransfer', $transfer->transfer_id, $transfer->source_branch_id, $transfer->destination_branch_id, null, null, 'dispatched', ['transfer_number' => $transfer->transfer_number]);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $transfer->source_branch_id, null, null, null, 'dispatched');
 
         return response()->json($transfer->fresh(['items.product', 'destinationBranch']));
     }
@@ -537,6 +545,9 @@ class TransferController extends Controller
             ]);
         });
 
+        RealtimeService::record('transfer.received', 'StockTransfer', $transfer->transfer_id, $transfer->destination_branch_id, $transfer->source_branch_id, null, null, 'received', ['transfer_number' => $transfer->transfer_number]);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $transfer->destination_branch_id, null, null, null, 'received');
+
         return response()->json($transfer->fresh(['items.product', 'destinationBranch', 'sourceBranch']));
     }
 
@@ -633,6 +644,9 @@ class TransferController extends Controller
             ]);
         });
 
+        RealtimeService::record('transfer.received', 'StockTransfer', $transfer->transfer_id, $transfer->destination_branch_id, $transfer->source_branch_id, null, null, 'received', ['transfer_number' => $transfer->transfer_number]);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $transfer->destination_branch_id, null, null, null, 'received');
+
         return response()->json($transfer->fresh(['items.product', 'destinationBranch', 'sourceBranch']));
     }
 
@@ -676,6 +690,8 @@ class TransferController extends Controller
             'new_value' => 'Cancelled',
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('transfer.approved', 'StockTransfer', $transfer->transfer_id, $transfer->source_branch_id, $transfer->destination_branch_id, null, null, 'approved', ['transfer_number' => $transfer->transfer_number]);
 
         return response()->json($transfer);
     }

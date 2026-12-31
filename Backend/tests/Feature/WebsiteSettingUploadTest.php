@@ -27,6 +27,8 @@ class WebsiteSettingUploadTest extends TestCase
             $table->id('branch_id');
             $table->string('branch_name');
             $table->string('branch_type')->default('Regular');
+            $table->string('status')->default('Active');
+            $table->softDeletes();
             $table->timestamps();
         });
 

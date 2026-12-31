@@ -33,79 +33,53 @@
       <button @click="errorMsg = ''" class="text-[#B91C1C] font-bold ml-2">&times;</button>
     </div>
 
-    <!-- 2 Rows of 4 Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Row 1 -->
+    <!-- Summary Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
         <div class="text-xs font-medium text-[#7D6E64] mb-1">Main branch stock</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ Number(data.main_branch_stock ?? 0).toLocaleString() }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1">units on hand</div>
+        <div class="text-2xl sm:text-3xl font-bold text-[#241710]">{{ Number(data.main_branch_stock ?? 0).toLocaleString() }}</div>
+        <div class="text-xs text-[#8A7B71] mt-1">units on hand · {{ data.sent_today_units ?? 0 }} sent today</div>
       </div>
 
-      <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
-        <div class="text-xs font-medium text-[#7D6E64] mb-1">Sent today</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ data.sent_today_units ?? 0 }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1">{{ data.sent_today_count ?? 0 }} transfer{{ data.sent_today_count === 1 ? '' : 's' }}</div>
-      </div>
-
-      <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
-        <div class="text-xs font-medium text-[#7D6E64] mb-1">Sent this week</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ data.sent_week_units ?? 0 }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1">{{ data.sent_week_count ?? 0 }} transfers</div>
-      </div>
-
-      <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
-        <div class="text-xs font-medium text-[#7D6E64] mb-1">Sent this month</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ Number(data.sent_month_units ?? 0).toLocaleString() }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1">{{ data.sent_month_count ?? 0 }} transfers</div>
-      </div>
-
-      <!-- Row 2 -->
       <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
         <div class="text-xs font-medium text-[#7D6E64] mb-1">Awaiting dispatch</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ data.awaiting_dispatch ?? 0 }}</div>
+        <div class="text-2xl sm:text-3xl font-bold text-[#241710]">{{ data.awaiting_dispatch ?? 0 }}</div>
         <div class="text-xs text-[#8A7B71] mt-1">Draft or approved</div>
       </div>
 
       <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
         <div class="text-xs font-medium text-[#7D6E64] mb-1">In transit</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ data.in_transit_units ?? 0 }}</div>
+        <div class="text-2xl sm:text-3xl font-bold text-[#241710]">{{ data.in_transit_units ?? 0 }}</div>
         <div class="text-xs text-[#8A7B71] mt-1 truncate">{{ data.in_transit_note || 'None' }}</div>
       </div>
 
       <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
-        <div class="text-xs font-medium text-[#7D6E64] mb-1">Received</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ Number(data.received_units ?? 0).toLocaleString() }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1">units confirmed</div>
-      </div>
-
-      <div class="bg-white border border-[#E9E0D4] rounded-xl p-5 shadow-sm">
-        <div class="text-xs font-medium text-[#7D6E64] mb-1">Missing / damaged</div>
-        <div class="text-3xl font-bold text-[#241710]">{{ data.missing_units ?? 0 }} / {{ data.damaged_units ?? 0 }}</div>
-        <div class="text-xs text-[#8A7B71] mt-1 truncate">{{ data.dispute_note || 'None' }}</div>
+        <div class="text-xs font-medium text-[#7D6E64] mb-1">Received / issues</div>
+        <div class="text-2xl sm:text-3xl font-bold text-[#241710]">{{ Number(data.received_units ?? 0).toLocaleString() }}</div>
+        <div class="text-xs text-[#8A7B71] mt-1 truncate">
+          {{ (data.missing_units || data.damaged_units) ? `${data.missing_units ?? 0} missing / ${data.damaged_units ?? 0} damaged` : 'All confirmed intact' }}
+        </div>
       </div>
     </div>
 
     <!-- Incoming Shipments from Main Branch (Dispatches) -->
     <div
       v-if="incomingDispatches.length > 0"
-      class="bg-gradient-to-br from-amber-50/90 via-[#FFFDF8] to-emerald-50/80 border-2 border-amber-300 rounded-2xl p-5 shadow-sm space-y-4 animate-in fade-in"
+      class="bg-[#F3E9DC] dark:bg-[#2A1B13] border border-[#D9C4AF] dark:border-[#4A3124] rounded-2xl p-5 shadow-xs space-y-4 animate-in fade-in"
     >
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200/70 pb-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DFD1C0] dark:border-[#4A3124] pb-3">
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
-            🚚
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#29231F] dark:bg-[#160E09] text-white flex items-center justify-center shrink-0 shadow-xs"><SvgIcon name="truck" class="w-4 h-4 text-[#DE1B54]" /></div>
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="font-serif font-black text-base sm:text-lg text-[#2A1D15]">
+              <h3 class="dash-section-title">
                 Incoming Stock Dispatches from Main Branch
               </h3>
-              <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-200 text-amber-900 border border-amber-300 animate-pulse">
+              <span class="dash-badge-danger">
                 {{ incomingDispatches.length }} Awaiting Receipt
               </span>
             </div>
-            <p class="text-xs text-[#7A6B60]">
+            <p class="dash-subtitle">
               Shipments sent by the Main Branch. Click <strong>Confirm Receiving</strong> to verify and immediately add items to your branch inventory.
             </p>
           </div>
@@ -116,15 +90,15 @@
         <div
           v-for="dsp in incomingDispatches"
           :key="dsp.dispatch_id"
-          class="bg-white border border-amber-200/80 rounded-xl p-4 shadow-2xs space-y-3"
+          class="bg-white dark:bg-[#1C120C] border border-[#E6DED3] dark:border-[#352117] rounded-xl p-4 shadow-2xs space-y-3"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4ECE3] pb-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold px-2.5 py-0.5 bg-[#FAF0E6] text-[#BA5420] border border-[#F0D5C1] rounded-lg">
-                  📦 Manifest: {{ dsp.reference_number }}
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 bg-[#FAF0E6] text-[#DE1B54] border border-[#F0D5C1] rounded-lg">
+                  <span class="inline-flex items-center gap-1"><SvgIcon name="package" class="w-3.5 h-3.5" /><span>Manifest: {{ dsp.reference_number }}</span></span>
                 </span>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+                <span class="dash-badge-preparing">
                   {{ dsp.status === 'partially_received' ? 'Partially Received' : 'In Transit' }}
                 </span>
                 <span class="text-xs text-[#8A7B71]">
@@ -141,7 +115,7 @@
               @click="openConfirmDispatchModal(dsp)"
               class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0 border border-emerald-600"
             >
-              <span>✓</span>
+              <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
               <span>Confirm Receiving ({{ dsp.items.reduce((s, it) => s + (it.remaining_to_receive ?? it.quantity_dispatched), 0) }} pcs)</span>
             </button>
           </div>
@@ -182,7 +156,7 @@
         <h3 class="font-serif font-bold text-base sm:text-lg text-[#2A1D15]">Latest transfer per branch</h3>
         <button
           @click="loadDashboard"
-          class="text-xs font-semibold text-[#BA5420] hover:text-[#9E4314] font-poppins cursor-pointer"
+          class="text-xs font-semibold text-[#DE1B54] hover:text-[#C51345] font-poppins cursor-pointer"
         >
           Refresh
         </button>
@@ -203,7 +177,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-[#F3EDE4]">
-            <tr v-for="t in data.latest_transfers" :key="t.transfer" class="hover:bg-[#FCFAF7] transition">
+            <tr v-for="t in paginatedTransfers" :key="t.transfer" class="hover:bg-[#FCFAF7] transition">
               <td class="py-3.5 px-5 font-medium text-[#382C24]">{{ t.branch }}</td>
               <td class="py-3.5 px-4 font-mono text-xs text-[#55463D]">{{ t.transfer }}</td>
               <td class="py-3.5 px-4 text-center text-[#2A1D15]">{{ t.sent }}</td>
@@ -214,115 +188,134 @@
                 <span
                   class="inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full"
                   :class="{
-                    'bg-[#FDEAEA] text-[#C62828] border border-[#FFCDD2]': t.status === 'Disputed',
-                    'bg-[#EBF3FB] text-[#1565C0] border border-[#BBDEFB]': t.status === 'In transit' || t.status === 'Dispatched',
-                    'bg-[#FFF3E0] text-[#E65100] border border-[#FFE0B2]': t.status === 'Partially received' || t.status === 'Approved',
-                    'bg-[#EAF5EA] text-[#2E7D32] border border-[#C8E6C9]': t.status === 'Received',
-                    'bg-[#EAE2D8] text-[#55463C] border border-[#D5C7B8]': t.status === 'Draft' || t.status === 'Cancelled'
+                    'dash-badge-danger': t.status === 'Disputed',
+                    'dash-badge-preparing': t.status === 'In transit' || t.status === 'Dispatched' || t.status === 'Partially received' || t.status === 'Approved',
+                    'dash-badge-delivered': t.status === 'Received',
+                    'dash-badge-pending': t.status === 'Draft' || t.status === 'Cancelled'
                   }"
                 >
                   {{ t.status }}
                 </span>
               </td>
-              <td class="py-3.5 px-5 text-right space-x-2">
-                <!-- Disputed: Resolve -->
-                <button
-                  v-if="t.status === 'Disputed'"
-                  @click="openResolveModal(t)"
-                  class="px-3 py-1 text-xs font-medium bg-[#BA5420] text-white hover:bg-[#9E4314] rounded-md shadow-sm transition"
-                >
-                  Resolve
-                </button>
+              <td class="py-3.5 px-5 text-right relative">
+                <!-- 3-Dot Action Menu for Stock Transfers (Requirement 13) -->
+                <div class="inline-block text-left relative">
+                  <button
+                    @click.stop="toggleTransferMenu(t.transfer)"
+                    class="p-1.5 text-stone-500 hover:text-stone-800 rounded-lg hover:bg-stone-100 transition cursor-pointer border border-stone-200"
+                    title="Actions"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="5" r="1.5" fill="currentColor"/>
+                      <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                      <circle cx="12" cy="19" r="1.5" fill="currentColor"/>
+                    </svg>
+                  </button>
 
-                <!-- In transit or Dispatched: Receive & Remind -->
-                <template v-else-if="t.status === 'In transit' || t.status === 'Dispatched'">
-                  <button
-                    @click="openReceiveModal(t)"
-                    class="px-3 py-1 text-xs font-medium bg-[#2E7D32] hover:bg-[#1B5E20] text-white rounded-md shadow-sm transition"
+                  <div
+                    v-if="activeTransferMenu === t.transfer"
+                    class="absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-stone-200 py-1 z-40 text-left text-xs divide-y divide-stone-100"
+                    @click.stop
                   >
-                    Receive
-                  </button>
-                  <button
-                    @click="sendReminder(t)"
-                    class="px-3 py-1 text-xs font-medium bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#4A3B32] rounded-md shadow-sm transition"
-                  >
-                    Remind
-                  </button>
-                </template>
+                    <div class="py-1">
+                      <button
+                        @click="openViewModal(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-[#382C24] hover:bg-[#FAF7F5] flex items-center space-x-2 font-medium cursor-pointer"
+                      >
+                        <SvgIcon name="eye" class="w-4 h-4" />
+                        <span>Check Details</span>
+                      </button>
+                    </div>
 
-                <!-- Approved: Dispatch & Cancel -->
-                <template v-else-if="t.status === 'Approved'">
-                  <button
-                    v-if="canCreateDispatch"
-                    @click="dispatchTransfer(t)"
-                    class="px-3 py-1 text-xs font-medium bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-md shadow-sm transition"
-                  >
-                    Dispatch
-                  </button>
-                  <button
-                    v-if="canCreateDispatch"
-                    @click="cancelTransfer(t)"
-                    class="px-2 py-1 text-xs font-medium text-red-600 hover:text-red-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    v-else
-                    @click="openViewModal(t)"
-                    class="px-3 py-1 text-xs font-medium bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#4A3B32] rounded-md shadow-sm transition"
-                  >
-                    View
-                  </button>
-                </template>
+                    <div class="py-1" v-if="t.status === 'Draft' && canCreateDispatch">
+                      <button
+                        @click="approveTransfer(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-emerald-700 hover:bg-emerald-50 flex items-center space-x-2 font-semibold cursor-pointer"
+                      >
+                        <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
+                        <span>Approve Transfer</span>
+                      </button>
+                      <button
+                        @click="cancelTransfer(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-red-600 hover:bg-red-50 flex items-center space-x-2 font-medium cursor-pointer"
+                      >
+                        <SvgIcon name="x" class="w-4 h-4" />
+                        <span>Reject / Cancel</span>
+                      </button>
+                    </div>
 
-                <!-- Draft: Approve & Cancel -->
-                <template v-else-if="t.status === 'Draft'">
-                  <button
-                    v-if="canCreateDispatch"
-                    @click="approveTransfer(t)"
-                    class="px-3 py-1 text-xs font-medium bg-[#2E7D32] hover:bg-[#1B5E20] text-white rounded-md shadow-sm transition"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    v-if="canCreateDispatch"
-                    @click="cancelTransfer(t)"
-                    class="px-2 py-1 text-xs font-medium text-red-600 hover:text-red-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    v-else
-                    @click="openViewModal(t)"
-                    class="px-3 py-1 text-xs font-medium bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#4A3B32] rounded-md shadow-sm transition"
-                  >
-                    View
-                  </button>
-                </template>
+                    <div class="py-1" v-else-if="t.status === 'Approved' && canCreateDispatch">
+                      <button
+                        @click="dispatchTransfer(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-[#DE1B54] hover:bg-rose-50 flex items-center space-x-2 font-semibold cursor-pointer"
+                      >
+                        <SvgIcon name="truck" class="w-4 h-4" />
+                        <span>Dispatch Stock</span>
+                      </button>
+                      <button
+                        @click="cancelTransfer(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-red-600 hover:bg-red-50 flex items-center space-x-2 font-medium cursor-pointer"
+                      >
+                        <SvgIcon name="x" class="w-4 h-4" />
+                        <span>Cancel Transfer</span>
+                      </button>
+                    </div>
 
-                <!-- Partially received: Receive remaining -->
-                <template v-else-if="t.status === 'Partially received'">
-                  <button
-                    @click="openReceiveModal(t)"
-                    class="px-3 py-1 text-xs font-medium bg-[#2E7D32] hover:bg-[#1B5E20] text-white rounded-md shadow-sm transition"
-                  >
-                    Receive
-                  </button>
-                </template>
+                    <div class="py-1" v-else-if="t.status === 'In transit' || t.status === 'Dispatched'">
+                      <button
+                        @click="openReceiveModal(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-emerald-700 hover:bg-emerald-50 flex items-center space-x-2 font-semibold cursor-pointer"
+                      >
+                        <SvgIcon name="package" class="w-4 h-4" />
+                        <span>Receive Stock</span>
+                      </button>
+                      <button
+                        @click="sendReminder(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-[#553B2D] dark:text-[#E8D8C4] hover:bg-[#F8F3EA] dark:hover:bg-[#2A1B13] flex items-center space-x-2 font-medium cursor-pointer"
+                      >
+                        <SvgIcon name="bell" class="w-4 h-4 text-[#DE1B54]" />
+                        <span>Send Reminder</span>
+                      </button>
+                    </div>
 
-                <!-- Received or Cancelled: View -->
-                <button
-                  v-else
-                  @click="openViewModal(t)"
-                  class="px-3 py-1 text-xs font-medium bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#4A3B32] rounded-md shadow-sm transition"
-                >
-                  View
-                </button>
+                    <div class="py-1" v-else-if="t.status === 'Partially received'">
+                      <button
+                        @click="openReceiveModal(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-emerald-700 hover:bg-emerald-50 flex items-center space-x-2 font-semibold cursor-pointer"
+                      >
+                        <SvgIcon name="package" class="w-4 h-4" />
+                        <span>Receive Remaining</span>
+                      </button>
+                    </div>
+
+                    <div class="py-1" v-else-if="t.status === 'Disputed'">
+                      <button
+                        @click="openResolveModal(t); activeTransferMenu = null"
+                        class="w-full text-left px-3.5 py-1.5 text-[#DE1B54] hover:bg-rose-50 flex items-center space-x-2 font-semibold cursor-pointer"
+                      >
+                        <SvgIcon name="scale" class="w-4 h-4" />
+                        <span>Resolve Dispute</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <!-- Standard Pagination Bar -->
+      <PaginationBar
+        v-if="transfersList.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="transfersList.length"
+        :perPageOptions="perPageOptions"
+        itemName="transfers"
+        itemNameAm="የዝውውር መዝገቦች"
+        class="p-4 border-t border-[#EFE8DF]"
+      />
     </div>
 
     <!-- Bottom Two Columns: Stock Requests + Rules -->
@@ -461,7 +454,7 @@
             v-model="receiveDiscrepancyReason"
             type="text"
             placeholder="e.g. 5 units crushed during transport or not in delivery crate"
-            class="w-full bg-[#FDFBF7] border border-[#E57373] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+            class="w-full bg-[#FDFBF7] border border-[#E57373] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
           />
         </div>
 
@@ -530,7 +523,7 @@
           </button>
           <button
             @click="submitResolve"
-            class="px-4 py-2 text-xs font-medium bg-[#BA5420] text-white hover:bg-[#9E4314] rounded-lg shadow-sm"
+            class="px-4 py-2 text-xs font-medium bg-[#DE1B54] text-white hover:bg-[#C51345] rounded-lg shadow-sm"
           >
             Confirm Resolution
           </button>
@@ -597,9 +590,7 @@
       <div class="bg-white rounded-3xl border border-[#D8CDC0] max-w-xl w-full p-6 space-y-4 shadow-2xl animate-in zoom-in-95 max-h-[92vh] overflow-y-auto">
         <div class="flex items-start justify-between border-b border-[#F2EAE0] pb-3">
           <div class="flex items-center space-x-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0 font-bold">
-              📥
-            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0 font-bold"><SvgIcon name="download" class="w-4 h-4" /></div>
             <div>
               <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded uppercase tracking-wider">
                 Receive Stock Manifest
@@ -612,9 +603,7 @@
               </p>
             </div>
           </div>
-          <button @click="activeConfirmDispatch = null" class="text-stone-400 hover:text-stone-700 font-bold text-xl cursor-pointer p-1">
-            ✕
-          </button>
+          <button @click="activeConfirmDispatch = null" class="text-stone-400 hover:text-stone-700 font-bold text-xl cursor-pointer p-1"><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <p class="text-xs text-[#55463C] leading-relaxed">
@@ -635,7 +624,7 @@
               <tr v-for="it in confirmDispatchLines" :key="it.product_id" class="hover:bg-[#FCFAF7]">
                 <td class="py-2.5 px-3 font-product font-bold text-[#2A1D15]">
                   <div>{{ it.product_name }}</div>
-                  <div class="text-[10px] text-stone-500 font-normal">🏷️ {{ it.category_name }}</div>
+                  <div class="text-[10px] text-stone-500 font-normal"><span class="inline-flex items-center gap-1"><SvgIcon name="tag" class="w-3 h-3 text-stone-500" /><span>{{ it.category_name }}</span></span></div>
                 </td>
                 <td class="py-2.5 px-2 text-center font-bold text-stone-700">
                   {{ it.quantity_dispatched }} pcs
@@ -683,7 +672,7 @@
             :disabled="isSubmittingConfirmDispatch"
             class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-2"
           >
-            <span>✓</span>
+            <SvgIcon name="check" class="w-4 h-4 text-emerald-600" />
             <span>{{ isSubmittingConfirmDispatch ? 'Adding to Stock...' : 'Confirm & Add to Stock' }}</span>
           </button>
         </div>
@@ -693,13 +682,17 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import api from '../../api';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useToastStore } from '../../stores/toast';
 import { useDialogStore } from '../../stores/dialog';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
 const toast = useToastStore();
 const dialog = useDialogStore();
 const canCreateDispatch = computed(() => {
@@ -728,6 +721,14 @@ const data = ref({
   stock_requests: [],
 });
 
+const transfersList = computed(() => data.value?.latest_transfers || []);
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedTransfers,
+} = usePagination(transfersList, 10);
+
 const activeDispute = ref(null);
 const activeReceiveTransfer = ref(null);
 const activeViewTransfer = ref(null);
@@ -741,6 +742,12 @@ const activeConfirmDispatch = ref(null);
 const confirmDispatchLines = ref([]);
 const confirmDispatchNotes = ref('');
 const isSubmittingConfirmDispatch = ref(false);
+
+// State for 3-dot dropdown menu in stock transfers table (Requirement 13)
+const activeTransferMenu = ref(null);
+const toggleTransferMenu = (transferId) => {
+  activeTransferMenu.value = activeTransferMenu.value === transferId ? null : transferId;
+};
 
 const openConfirmDispatchModal = (dsp) => {
   activeConfirmDispatch.value = dsp;
@@ -950,7 +957,31 @@ const scrollToRequests = () => {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 };
 
+const closeMenus = () => {
+  activeTransferMenu.value = null;
+};
+
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(() => {
   loadDashboard();
+  window.addEventListener('click', closeMenus);
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('transfer', () => loadDashboard()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadDashboard();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('click', closeMenus);
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>

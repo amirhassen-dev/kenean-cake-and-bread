@@ -1,31 +1,16 @@
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-poppins relative">
-    <!-- Decorative Background Botanical Wheat Accent (Top Right) -->
-    <div class="absolute -top-3 right-0 pointer-events-none opacity-40 select-none overflow-hidden pr-2 hidden md:block">
-      <svg class="w-40 h-24 text-[#D9A371]" viewBox="0 0 160 100" fill="currentColor">
-        <path d="M10,85 Q60,65 140,20" stroke="#C88E57" stroke-width="1.8" fill="none" opacity="0.6"/>
-        <ellipse cx="140" cy="20" rx="8" ry="4" transform="rotate(-30 140 20)" fill="#D9A371"/>
-        <ellipse cx="126" cy="28" rx="8" ry="4" transform="rotate(-40 126 28)" fill="#D9A371"/>
-        <ellipse cx="120" cy="37" rx="8" ry="4" transform="rotate(-15 120 37)" fill="#D9A371"/>
-        <ellipse cx="106" cy="42" rx="7.5" ry="3.8" transform="rotate(-45 106 42)" fill="#D9A371"/>
-        <ellipse cx="100" cy="51" rx="7.5" ry="3.8" transform="rotate(-20 100 51)" fill="#D9A371"/>
-        <ellipse cx="86" cy="56" rx="7" ry="3.5" transform="rotate(-45 86 56)" fill="#D9A371"/>
-        <ellipse cx="80" cy="65" rx="7" ry="3.5" transform="rotate(-25 80 65)" fill="#D9A371"/>
-        <ellipse cx="66" cy="70" rx="6.5" ry="3" transform="rotate(-45 66 70)" fill="#D9A371"/>
-      </svg>
-    </div>
-
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+    <!-- Header (Unified Client Style, Zero Extra Clutter) -->
+    <div class="dash-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center space-x-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-[#F6EFE6] text-[#3D251E] flex items-center justify-center shrink-0 border border-[#E8DFD3] shadow-xs">
-          <svg class="w-5 h-5 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="w-12 h-12 rounded-2xl bg-[#F8F3EA] dark:bg-[#2A1B13] text-[#DE1B54] flex items-center justify-center shrink-0 border border-[#E6DED3] dark:border-[#4A3124]">
+          <svg class="w-6 h-6 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
         </div>
         <div>
-          <h2 class="dash-title text-xl sm:text-2xl">{{ localeStore.isAmharic ? 'የቅርንጫፎች አስተዳደር' : 'Branch Management' }}</h2>
-          <p class="dash-subtitle mt-0.5">{{ localeStore.isAmharic ? 'የዳቦ እና ኬክ ቅርንጫፎችን በብቃት ያስተዳድሩ' : 'Manage your bakery branches efficiently' }}</p>
+          <h1 class="dash-title">{{ localeStore.isAmharic ? 'የቅርንጫፎች አስተዳደር' : 'Dessie Branch Management' }}</h1>
+          <p class="dash-subtitle mt-0.5">{{ localeStore.isAmharic ? 'የደሴ ዳቦ እና ኬክ ቅርንጫፎችን በብቃት ያስተዳድሩ' : 'Manage Kenean Cake & Bread outlets across Dessie City' }}</p>
         </div>
       </div>
       <button
@@ -35,7 +20,7 @@
         <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span>{{ localeStore.isAmharic ? '+ ቅርንጫፍ ጨምር' : '+ Add Branch' }}</span>
+        <span>{{ localeStore.isAmharic ? '+ ቅርንጫፍ ጨምር' : 'Add Branch' }}</span>
       </button>
     </div>
 
@@ -67,13 +52,42 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-[#F3EDE4]">
-            <tr v-if="!branches || branches.length === 0">
-              <td colspan="9" class="py-12 text-center text-sm text-[#7A6B60]">
-                No branches registered yet. Click <button @click="openAddBranchModal" class="font-bold text-[#BA5420] underline cursor-pointer">+ Add Branch</button> to add your first bakery branch.
+            <!-- 1. Skeleton Loading State -->
+            <tr v-if="isLoading" v-for="n in 5" :key="`branch-skel-${n}`" class="animate-pulse">
+              <td class="py-4 px-5"><div class="h-3.5 w-14 bg-stone-200 dark:bg-stone-700 rounded"></div></td>
+              <td class="py-4 px-4"><div class="h-4 w-36 bg-stone-200 dark:bg-stone-700 rounded"></div></td>
+              <td class="py-4 px-4"><div class="h-4 w-16 bg-stone-200 dark:bg-stone-700 rounded-full"></div></td>
+              <td class="py-4 px-4"><div class="h-3.5 w-28 bg-stone-200 dark:bg-stone-700 rounded"></div></td>
+              <td class="py-4 px-4"><div class="h-3.5 w-16 bg-stone-200 dark:bg-stone-700 rounded"></div></td>
+              <td class="py-4 px-4"><div class="h-3.5 w-24 bg-stone-200 dark:bg-stone-700 rounded"></div></td>
+              <td class="py-4 px-4 text-center"><div class="h-4 w-14 bg-stone-200 dark:bg-stone-700 rounded-full mx-auto"></div></td>
+              <td class="py-4 px-4 text-center"><div class="h-4 w-20 bg-stone-200 dark:bg-stone-700 rounded-full mx-auto"></div></td>
+              <td class="py-4 px-5 text-right"><div class="h-6 w-16 bg-stone-200 dark:bg-stone-700 rounded ml-auto"></div></td>
+            </tr>
+
+            <!-- 2. Error State -->
+            <tr v-else-if="fetchError">
+              <td colspan="9" class="py-12 text-center text-sm text-[#B91C1C]">
+                <div class="flex flex-col items-center justify-center space-y-2">
+                  <span>{{ fetchError }}</span>
+                  <button @click="loadBranches(false)" class="px-4 py-1.5 rounded-lg bg-[#DE1B54] text-white font-bold text-xs hover:bg-[#C51345] transition shadow-xs cursor-pointer">
+                    {{ localeStore.isAmharic ? 'እንደገና ይሞክሩ' : 'Retry' }}
+                  </button>
+                </div>
               </td>
             </tr>
+
+            <!-- 3. Empty State -->
+            <tr v-else-if="!branches || branches.length === 0">
+              <td colspan="9" class="py-12 text-center text-sm text-[#7A6B60]">
+                No branches registered yet. Click <button @click="openAddBranchModal" class="font-bold text-[#DE1B54] underline cursor-pointer">+ Add Branch</button> to add your first bakery branch.
+              </td>
+            </tr>
+
+            <!-- 4. Real Branches List -->
             <tr
-              v-for="b in branches"
+              v-else
+              v-for="b in paginatedBranches"
               :key="b.branch_id"
               class="hover:bg-[#FCFAF7] transition cursor-pointer"
               :class="editingBranch?.branch_id === b.branch_id ? 'bg-[#FAF3EC]' : ''"
@@ -83,19 +97,19 @@
               <td class="py-3.5 px-4 font-bold text-[#2A1D15]">{{ b.branch_name }}</td>
               <td class="py-3.5 px-4">
                 <span
-                  class="px-2 py-0.5 text-xs font-semibold rounded-full"
-                  :class="b.branch_type === 'Main' ? 'bg-[#FFF3E0] text-[#E65100]' : 'bg-[#EAE2D8] text-[#55463C]'"
+                  class="px-2.5 py-0.5 text-xs font-semibold rounded-full border"
+                  :class="b.branch_type === 'Main' ? 'bg-[#FDF2F5] text-[#DE1B54] border-[#F5C6D4]' : 'bg-[#F3E9DC] text-[#553B2D] border-[#DFD1C0]'"
                 >
                   {{ localeStore.isAmharic ? (b.branch_type === 'Main' ? 'ዋና' : 'መደበኛ') : b.branch_type }}
                 </span>
               </td>
-              <td class="py-3.5 px-4 text-xs text-[#5A4B41]">{{ b.manager?.full_name || (localeStore.isAmharic ? 'የተመደበ' : 'Assigned') }}</td>
-              <td class="py-3.5 px-4 text-xs text-[#5A4B41]">{{ b.city }}</td>
-              <td class="py-3.5 px-4 text-xs text-[#6A5A50] font-mono">{{ b.phone }}</td>
+              <td class="py-3.5 px-4 text-sm text-[#5A4B41]">{{ b.manager?.full_name || (localeStore.isAmharic ? 'የተመደበ' : 'Assigned') }}</td>
+              <td class="py-3.5 px-4 text-sm text-[#5A4B41]">{{ b.city }}</td>
+              <td class="py-3.5 px-4 text-sm text-[#6A5A50] font-mono">{{ b.phone }}</td>
               <td class="py-3.5 px-4 text-center">
                 <span
                   class="inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full border"
-                  :class="b.status === 'Active' ? 'bg-[#EAF5EA] text-[#2E7D32] border-[#C8E6C9]' : 'bg-[#F3EFE9] text-[#7A6B60] border-[#DDD3C7]'"
+                  :class="b.status === 'Active' ? 'dash-badge-delivered' : 'dash-badge-neutral'"
                 >
                   {{ localeStore.isAmharic ? (b.status === 'Active' ? 'ንቁ' : 'ቦዝኗል') : b.status }}
                 </span>
@@ -103,19 +117,19 @@
               <td class="py-3.5 px-4 text-center" @click.stop>
                 <div class="inline-flex items-center gap-1.5">
                   <span
-                    class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold rounded-full border"
-                    :class="b.is_shopping_enabled !== false ? 'bg-[#EAF5EA] text-[#2E7D32] border-[#C8E6C9]' : 'bg-[#FAF0F0] text-[#B84B42] border-[#E8C4C4]'"
+                    class="inline-flex items-center px-2.5 py-0.5 text-xs font-bold rounded-full border"
+                    :class="b.is_shopping_enabled !== false ? 'dash-badge-delivered' : 'dash-badge-danger'"
                   >
-                    <span class="w-1.5 h-1.5 rounded-full mr-1" :class="b.is_shopping_enabled !== false ? 'bg-[#2E7D32]' : 'bg-[#B84B42]'"></span>
+                    <span class="w-1.5 h-1.5 rounded-full mr-1" :class="b.is_shopping_enabled !== false ? 'bg-[#387A54]' : 'bg-[#DE1B54]'"></span>
                     {{ localeStore.isAmharic ? (b.is_shopping_enabled !== false ? 'የተፈቀደ' : 'የታገደ') : (b.is_shopping_enabled !== false ? 'Enabled' : 'Disabled') }}
                   </span>
                   <button
                     @click="toggleShopping(b)"
                     :disabled="togglingBranchId === b.branch_id"
-                    class="px-2.5 py-1 text-[11px] font-bold rounded-lg border transition shadow-2xs cursor-pointer disabled:opacity-50"
+                    class="px-2.5 py-1 text-xs font-bold rounded-lg border transition shadow-2xs cursor-pointer disabled:opacity-50"
                     :class="b.is_shopping_enabled !== false
-                      ? 'border-rose-300 text-rose-700 bg-rose-50 hover:bg-rose-100 hover:border-rose-400'
-                      : 'border-emerald-400 text-white bg-[#2E7D32] hover:bg-[#256628] shadow-xs'"
+                      ? 'border-[#F5C6D4] text-[#DE1B54] bg-[#FDF2F5] hover:bg-[#FCE7ED]'
+                      : 'border-[#387A54] text-white bg-[#387A54] hover:bg-[#2C6343] shadow-xs'"
                     :title="b.is_shopping_enabled !== false ? (localeStore.isAmharic ? 'የደንበኛ ግዢን ለማገድ ይጫኑ' : 'Click to disable customer shopping for this branch') : (localeStore.isAmharic ? 'የደንበኛ ግዢን ለመፍቀድ ይጫኑ' : 'Click to enable customer shopping for this branch')"
                   >
                     <span v-if="togglingBranchId === b.branch_id">...</span>
@@ -150,19 +164,43 @@
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        v-if="branches.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="branches.length"
+        :perPageOptions="perPageOptions"
+        itemName="branches"
+        itemNameAm="ቅርንጫፎች"
+        class="p-4 border-t border-[#EFE8DF]"
+      />
     </div>
 
-    <!-- Bottom Two Columns: Branch Details Editor + Delivery Zones -->
-    <div v-if="editingBranch" id="branch-details-editor" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start scroll-mt-6">
-      <!-- Left: Branch Details (Col span 2) -->
-      <div class="lg:col-span-2 bg-white border border-[#E9E0D4] rounded-2xl shadow-sm p-6 space-y-4">
+    <!-- Centered Modal: Edit Branch (Super Admin) -->
+    <div
+      v-if="editingBranch"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
+      @click.self="editingBranch = null"
+    >
+      <div class="bg-white rounded-3xl shadow-2xl border border-[#E9E0D4] max-w-5xl w-full p-6 sm:p-7 space-y-5 my-auto max-h-[90vh] overflow-y-auto animate-in fade-in">
         <div class="flex items-center justify-between border-b border-[#EFE8DF] pb-3">
           <div class="flex items-center space-x-2">
-            <span class="text-base">🏪</span>
-            <h3 class="font-serif font-bold text-base sm:text-lg text-[#2A1D15]">Branch Details</h3>
+            <SvgIcon name="store" class="w-5 h-5 text-[#DE1B54]" />
+            <h3 class="font-serif font-black text-xl text-[#2A1D15]">Edit Branch</h3>
           </div>
-          <span class="text-xs text-[#8A7B71]">Editing: <strong class="text-[#BA5420]">{{ editingBranch.branch_name }}</strong></span>
+          <div class="flex items-center space-x-3">
+            <span class="text-xs text-[#8A7B71]">Editing: <strong class="text-[#DE1B54]">{{ editingBranch.branch_name }}</strong></span>
+            <button @click="editingBranch = null" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-[#8A7B71] hover:text-[#2A1D15] text-base font-bold flex items-center justify-center transition cursor-pointer">&times;</button>
+          </div>
         </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Left: Branch Details (Col span 2) -->
+          <div class="lg:col-span-2 bg-[#FDFBF7] border border-[#E9E0D4] rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE8DF] pb-2">
+              <span class="text-xs font-bold text-[#2A1D15] uppercase tracking-wider">Branch Core Configuration</span>
+              <span class="text-xs font-mono text-[#8A7B71]">Code: {{ editingBranch.branch_code }}</span>
+            </div>
 
         <form @submit.prevent="saveBranch" class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
@@ -171,7 +209,7 @@
               <input
                 v-model="editForm.branch_name"
                 type="text"
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
                 required
               />
             </div>
@@ -200,7 +238,7 @@
               <label class="block text-xs font-medium text-[#7D6E64] mb-1">Assigned Branch Manager</label>
               <select
                 v-model="editForm.manager_id"
-                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420] cursor-pointer"
+                class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54] cursor-pointer"
               >
                 <option :value="null">-- Select / Unassigned --</option>
                 <option v-for="m in managersList" :key="m.user_id" :value="m.user_id">
@@ -329,7 +367,7 @@
               <input
                 type="checkbox"
                 v-model="editForm.isActive"
-                class="w-4 h-4 text-[#BA5420] rounded border-[#D8CDC0]"
+                class="w-4 h-4 text-[#DE1B54] rounded border-[#D8CDC0]"
               />
               <span class="text-xs font-semibold text-[#2D231D]">Branch is active</span>
             </label>
@@ -345,7 +383,7 @@
               <button
                 type="submit"
                 :disabled="isSavingBranch"
-                class="px-4 py-2 text-xs font-medium bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-sm transition disabled:opacity-50"
+                class="px-4 py-2 text-xs font-medium bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-sm transition disabled:opacity-50"
               >
                 {{ isSavingBranch ? 'Saving...' : 'Save branch' }}
               </button>
@@ -362,7 +400,7 @@
       <div class="bg-white border border-[#E9E0D4] rounded-xl shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-full bg-[#FAF0E6] text-[#BA5420] flex items-center justify-center shrink-0 border border-[#F0DFD0]">
+            <div class="w-8 h-8 rounded-full bg-[#FAF0E6] text-[#DE1B54] flex items-center justify-center shrink-0 border border-[#F0DFD0]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -375,7 +413,7 @@
           </div>
           <button
             @click="isAddZoneModalOpen = true"
-            class="text-xs font-semibold text-[#BA5420] hover:text-[#9E4314] px-2.5 py-1 bg-[#FAF3EC] border border-[#E0D2C2] rounded-lg transition font-poppins cursor-pointer"
+            class="text-xs font-semibold text-[#DE1B54] hover:text-[#C51345] px-2.5 py-1 bg-[#FAF3EC] border border-[#E0D2C2] rounded-lg transition font-poppins cursor-pointer"
           >
             + Add zone
           </button>
@@ -397,8 +435,8 @@
                 <td class="py-2.5 px-3 text-center font-bold text-[#2A1D15]">ETB {{ Number(z.delivery_fee).toFixed(0) }}</td>
                 <td class="py-2.5 px-3 text-center">
                   <span
-                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
-                    :class="z.status === 'Active' ? 'bg-[#EAF5EA] text-[#2E7D32]' : 'bg-[#FFF3E0] text-[#E65100]'"
+                    class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                    :class="z.status === 'Active' ? 'dash-badge-delivered' : 'dash-badge-neutral'"
                   >
                     {{ z.status }}
                   </span>
@@ -427,6 +465,8 @@
         </p>
       </div>
     </div>
+    </div>
+  </div>
 
     <!-- MODAL 1: Add New Branch Modal -->
     <div v-if="isAddBranchModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-4">
@@ -560,7 +600,7 @@
             <label class="block text-xs font-medium text-[#7D6E64] mb-1">Assign Branch Manager (Optional)</label>
             <select
               v-model="newBranch.manager_id"
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420] cursor-pointer"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54] cursor-pointer"
             >
               <option :value="null">-- Select / Unassigned --</option>
               <option v-for="m in managersList" :key="m.user_id" :value="m.user_id">
@@ -580,7 +620,7 @@
             <button
               type="submit"
               :disabled="isSubmittingBranch"
-              class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-sm transition disabled:opacity-50"
+              class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-sm transition disabled:opacity-50"
             >
               {{ isSubmittingBranch ? 'Creating...' : 'Register Branch' }}
             </button>
@@ -608,7 +648,7 @@
             <input
               v-model="newZone.zone_name"
               type="text"
-              placeholder="e.g. Bole Medhanialem"
+              placeholder="e.g. Piazza Commercial Area, Dessie"
               required
               class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D]"
             />
@@ -637,7 +677,7 @@
             <button
               type="submit"
               :disabled="isSubmittingZone"
-              class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-sm transition disabled:opacity-50"
+              class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-sm transition disabled:opacity-50"
             >
               {{ isSubmittingZone ? 'Adding...' : 'Save Zone' }}
             </button>
@@ -649,20 +689,33 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useDialogStore } from '../../stores/dialog';
 import { useBranchStore } from '../../stores/branch';
 import { useLocaleStore } from '../../stores/locale';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import api from '../../api';
 
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
 const dialog = useDialogStore();
 const branchStore = useBranchStore();
 const localeStore = useLocaleStore();
 const isSuperAdmin = computed(() => authStore.user?.role === 'Super Admin');
 
 const branches = ref([]);
+const isLoading = ref(true);
+const fetchError = ref(null);
+
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedBranches,
+} = usePagination(branches, 10);
 const editingBranch = ref(null);
 const managersList = ref([]);
 const successMsg = ref('');
@@ -724,15 +777,16 @@ const loadManagers = async () => {
   }
 };
 
-const loadBranches = async () => {
+const loadBranches = async (silent = false) => {
+  if (!silent && branches.value.length === 0) {
+    isLoading.value = true;
+  }
+  fetchError.value = null;
   try {
     const res = await api.get('/branches');
-    branches.value = res.data;
+    branches.value = Array.isArray(res.data) ? res.data : [];
     branchStore.branches = Array.isArray(res.data) ? res.data : branchStore.branches;
-    if (!editingBranch.value && branches.value.length > 0) {
-      // Automatically load the first branch details
-      selectBranchForEdit(branches.value[0], false);
-    } else if (editingBranch.value) {
+    if (editingBranch.value) {
       const refreshed = branches.value.find(b => b.branch_id === editingBranch.value.branch_id);
       if (refreshed) {
         editingBranch.value = refreshed;
@@ -740,6 +794,9 @@ const loadBranches = async () => {
     }
   } catch (err) {
     console.error('Failed to load branches', err);
+    fetchError.value = err.response?.data?.message || 'Failed to load branches. Please check network connection.';
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -818,6 +875,7 @@ const saveBranch = async () => {
       is_shopping_enabled: editForm.value.isShoppingEnabled,
     });
     successMsg.value = `Branch ${editForm.value.branch_name} details saved successfully!`;
+    editingBranch.value = null;
     await loadBranches();
   } catch (err) {
     errorMsg.value = err.response?.data?.message || 'Failed to update branch';
@@ -898,7 +956,32 @@ const deleteDeliveryZone = async (zone) => {
   }
 };
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+let branchReloadDebounce = null;
+
+const debouncedLoadBranches = () => {
+  if (branchReloadDebounce) clearTimeout(branchReloadDebounce);
+  branchReloadDebounce = setTimeout(() => loadBranches(true), 400);
+};
+
 onMounted(async () => {
-  await Promise.all([loadBranches(), loadManagers()]);
+  await Promise.all([loadBranches(false), loadManagers()]);
+
+  // Automatic real-time UI updates with debouncing
+  realtimeUnsubs = [
+    realtimeStore.on('branch', debouncedLoadBranches),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadBranches(true);
+    }
+  }, 15000);
+});
+
+onUnmounted(() => {
+  if (branchReloadDebounce) clearTimeout(branchReloadDebounce);
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>

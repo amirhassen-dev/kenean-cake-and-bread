@@ -8,12 +8,12 @@
       class="w-full max-w-lg bg-white dark:bg-[#1E120B] rounded-3xl shadow-2xl border border-gray-200 dark:border-[#382318] overflow-hidden text-[#29231F] dark:text-[#FAF3EE] transform transition-all animate-in fade-in zoom-in-95 duration-200"
     >
       <!-- Top Test Mode Banner -->
-      <div class="bg-amber-500/10 dark:bg-amber-500/20 border-b border-amber-500/20 px-5 py-2.5 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 font-bold">
+      <div class="bg-slate-100 dark:bg-stone-900 border-b border-slate-200 dark:border-stone-800 px-5 py-2.5 flex items-center justify-between text-xs text-slate-700 dark:text-stone-300 font-bold">
         <span class="flex items-center space-x-1.5">
-          <span>🧪</span>
+          <SvgIcon name="flask" class="w-4 h-4 text-slate-600 dark:text-stone-300" />
           <span class="uppercase tracking-wider font-mono text-[11px]">{{ isAmharic ? 'የሙከራ የክፍያ ሥርዓት (ቴስት ሞድ)' : 'SIMULATED TEST PAYMENT (SANDBOX)' }}</span>
         </span>
-        <span class="bg-amber-500/20 dark:bg-amber-500/30 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full text-[10px]">
+        <span class="bg-slate-200 dark:bg-stone-800 text-slate-700 dark:text-stone-300 px-2 py-0.5 rounded-full text-[10px]">
           {{ isAmharic ? 'እውነተኛ ገንዘብ አይቀነስም' : 'No Real Money Charged' }}
         </span>
       </div>
@@ -31,9 +31,9 @@
           <div class="space-y-1">
             <div class="flex items-center space-x-2">
               <span class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center text-sm font-bold shadow-xs">
-                <span v-if="resolvedMethod === 'Telebirr'">📱</span>
-                <span v-else-if="resolvedMethod === 'CBE Birr'">🏦</span>
-                <span v-else>💳</span>
+                <SvgIcon v-if="resolvedMethod === 'Telebirr'" name="smartphone" class="w-4 h-4 text-white" />
+                <SvgIcon v-else-if="resolvedMethod === 'CBE Birr'" name="landmark" class="w-4 h-4 text-white" />
+                <SvgIcon v-else name="credit-card" class="w-4 h-4 text-white" />
               </span>
               <h3 class="font-bold text-lg sm:text-xl font-serif tracking-tight">
                 {{ gatewayTitle }}
@@ -83,7 +83,7 @@
           class="p-4 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-900 rounded-2xl text-xs text-red-700 dark:text-rose-300 space-y-1 animate-shake"
         >
           <div class="font-bold flex items-center space-x-1.5">
-            <span>⚠️</span>
+            <SvgIcon name="alert-triangle" class="w-4 h-4 text-red-500 shrink-0" />
             <span>{{ isAmharic ? 'የክፍያ ሙከራው አልተሳካም (የተመሰለ)' : 'Simulated Payment Failed' }}</span>
           </div>
           <p class="text-red-600 dark:text-rose-200 text-[11px] leading-relaxed">
@@ -131,7 +131,7 @@
 
           <div class="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 rounded-xl text-[11px] text-[#0060B2] dark:text-blue-300 space-y-1">
             <div class="font-bold flex items-center space-x-1">
-              <span>💡</span>
+              <SvgIcon name="info" class="w-4 h-4 text-[#0060B2] dark:text-blue-300 shrink-0" />
               <span>{{ isAmharic ? 'የቴሌብር ሙከራ መመሪያ' : 'Telebirr Test Instructions' }}</span>
             </div>
             <p class="leading-relaxed">
@@ -163,22 +163,22 @@
             <button
               type="button"
               @click="cbeForm.account = '0911223344'"
-              class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-[#7B2CBF] dark:text-purple-300 font-mono text-[10px] hover:bg-purple-100 cursor-pointer transition border border-purple-200 dark:border-purple-800"
+              class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-[#DE1B54] dark:text-rose-300 font-mono text-[10px] hover:bg-rose-100 cursor-pointer transition border border-rose-200 dark:border-rose-800"
             >
               0911 22 33 44
             </button>
             <button
               type="button"
               @click="cbeForm.account = '1000198273645'"
-              class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-[#7B2CBF] dark:text-purple-300 font-mono text-[10px] hover:bg-purple-100 cursor-pointer transition border border-purple-200 dark:border-purple-800"
+              class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-[#DE1B54] dark:text-rose-300 font-mono text-[10px] hover:bg-rose-100 cursor-pointer transition border border-rose-200 dark:border-rose-800"
             >
               1000-CBE-Acct
             </button>
           </div>
 
-          <div class="p-3 bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 rounded-xl text-[11px] text-[#6B21A8] dark:text-purple-300 space-y-1">
+          <div class="p-3 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40 rounded-xl text-[11px] text-[#DE1B54] dark:text-rose-300 space-y-1">
             <div class="font-bold flex items-center space-x-1">
-              <span>🏛️</span>
+              <SvgIcon name="landmark" class="w-4 h-4 text-[#DE1B54] dark:text-rose-300 shrink-0" />
               <span>{{ isAmharic ? 'የኢትዮጵያ ንግድ ባንክ (ሲቢኢ) የሙከራ ሥርዓት' : 'CBE Birr & Mobile Banking Sandbox' }}</span>
             </div>
             <p class="leading-relaxed">
@@ -257,7 +257,7 @@
           <div class="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 rounded-xl text-[11px] text-[#007A60] dark:text-emerald-300 space-y-1">
             <div class="flex items-center justify-between">
               <span class="font-bold flex items-center space-x-1">
-                <span>🛡️</span>
+                <SvgIcon name="shield-check" class="w-4 h-4 text-[#007A60] dark:text-emerald-300 shrink-0" />
                 <span>{{ isAmharic ? 'የተፈቀደ የሙከራ ካርድ መረጃ' : 'Accepted Test Card Details' }}</span>
               </span>
               <button
@@ -286,8 +286,8 @@
             :disabled="isLoading"
             class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center space-x-2"
           >
-            <span v-if="isLoading && currentAction === 'success'" class="animate-spin inline-block">⌛</span>
-            <span v-else>✓</span>
+            <span v-if="isLoading && currentAction === 'success'" ><SvgIcon name="refresh-cw" class="w-4 h-4 animate-spin" /></span>
+            <SvgIcon v-else name="check" class="w-4 h-4 text-white" />
             <span>
               {{ isAmharic ? 'የተሳካ ክፍያ ሞክር (Simulate Success)' : 'Simulate Successful Payment' }}
             </span>
@@ -300,8 +300,8 @@
             :disabled="isLoading"
             class="w-full py-3 px-4 bg-white dark:bg-[#1E120B] border-2 border-red-300 dark:border-rose-800 hover:bg-red-50 dark:hover:bg-rose-950/30 text-red-600 dark:text-rose-400 rounded-2xl font-bold text-xs uppercase tracking-wider transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center space-x-2"
           >
-            <span v-if="isLoading && currentAction === 'fail'" class="animate-spin inline-block">⌛</span>
-            <span v-else>✕</span>
+            <span v-if="isLoading && currentAction === 'fail'" ><SvgIcon name="refresh-cw" class="w-4 h-4 animate-spin" /></span>
+            <SvgIcon v-else name="x" class="w-4 h-4 text-red-600 dark:text-rose-400" />
             <span>
               {{ isAmharic ? 'ያልተሳካ ክፍያ ሞክር (Simulate Failure)' : 'Simulate Failed Payment' }}
             </span>

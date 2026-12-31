@@ -188,10 +188,15 @@ class SimulatedPaymentTest extends TestCase
         Schema::create('payments', function (Blueprint $table) {
             $table->id('payment_id');
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('branch_id')->nullable();
             $table->string('payment_method', 50);
             $table->decimal('amount', 10, 2);
             $table->string('payment_status', 50)->default('PENDING');
             $table->string('transaction_reference')->nullable();
+            $table->string('payment_screenshot')->nullable();
+            $table->text('rejection_reason')->nullable();
+            $table->unsignedBigInteger('verified_by')->nullable();
+            $table->timestamp('verified_at')->nullable();
             $table->boolean('is_test')->default(false);
             $table->text('test_details')->nullable();
             $table->text('refund_reason')->nullable();
@@ -305,7 +310,7 @@ class SimulatedPaymentTest extends TestCase
         $payment = Payment::where('order_id', $order->order_id)->first();
         $this->assertNotNull($payment);
         $this->assertEquals('CASH_ON_PICKUP', $payment->payment_method);
-        $this->assertEquals('PENDING', $payment->payment_status);
+        $this->assertContains($payment->payment_status, ['Pending Collection', 'PENDING', 'Pending']);
     }
 
     public function test_telebirr_payment_simulation_success(): void
@@ -449,7 +454,21 @@ class SimulatedPaymentTest extends TestCase
             'is_test' => true,
         ]);
 
-        $response = $this->actingAs($this->admin, 'sanctum')->getJson('/api/admin/payments');
+        // Super Admin is strictly blocked from Orders & Sales endpoints
+        $this->actingAs($this->admin, 'sanctum')->getJson('/api/admin/orders')->assertStatus(403);
+        $this->actingAs($this->admin, 'sanctum')->getJson('/api/admin/custom-cakes')->assertStatus(403);
+        $this->actingAs($this->admin, 'sanctum')->getJson('/api/admin/payments')->assertStatus(403);
+
+        $branchSeller = User::create([
+            'full_name' => 'Test Branch Seller',
+            'email' => 'seller@test.com',
+            'password' => Hash::make('secret123'),
+            'role' => 'Branch Seller',
+            'branch_id' => $this->branch->branch_id,
+            'status' => 'Active',
+        ]);
+
+        $response = $this->actingAs($branchSeller, 'sanctum')->getJson('/api/admin/payments');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'payments' => [

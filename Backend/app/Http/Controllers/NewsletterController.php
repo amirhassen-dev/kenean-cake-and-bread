@@ -20,7 +20,7 @@ class NewsletterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Thank you for subscribing to SweetBakes news & special offers!',
+            'message' => 'Thank you for subscribing to Kenean Cake & Bread news & special offers!',
             'subscription' => $sub,
         ], 200);
     }

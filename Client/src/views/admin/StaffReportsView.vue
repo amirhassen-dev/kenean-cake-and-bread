@@ -10,10 +10,10 @@
         </div>
         <div>
           <h1 class="dash-title text-xl sm:text-2xl">
-            {{ isSuperAdmin ? 'Executive Branch Reports' : (isManager ? 'Branch Operational Reports Desk' : 'Submit Shift / Work Report') }}
+            {{ isSuperAdmin ? 'Branch Reports' : (isManager ? 'Team Reports' : 'Work Reports') }}
           </h1>
           <p class="dash-subtitle mt-0.5">
-            {{ isSuperAdmin ? 'Central monitoring of reports and sales summaries submitted by branch managers' : (isManager ? 'Review branch staff daily reports and submit consolidated reports to Super Admin' : 'Report daily sales, order activities, deliveries, and shift findings to your Branch Manager') }}
+            {{ isSuperAdmin ? 'Reports submitted by branch managers' : (isManager ? 'Review team reports and send summaries to Super Admin' : 'Send daily shift or delivery updates to your Branch Manager') }}
           </p>
         </div>
       </div>
@@ -33,33 +33,6 @@
     <div v-if="successMsg" class="p-3 bg-[#EBF7EB] border border-[#C5E9C6] rounded-xl text-xs text-[#1E7422] flex items-center justify-between">
       <span>{{ successMsg }}</span>
       <button @click="successMsg = ''" class="text-[#1E7422] font-bold ml-2">&times;</button>
-    </div>
-
-    <!-- Reporting Hierarchy Diagram Card -->
-    <div class="bg-gradient-to-r from-[#FAF6F0] via-white to-[#FAF6F0] border border-[#E9E0D4] rounded-2xl p-5 shadow-xs">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-        <div class="flex items-center space-x-3">
-          <span class="text-2xl">📊</span>
-          <div>
-            <div class="font-bold text-[#2A1D15]">Official Bakery Reporting Hierarchy (Section 7)</div>
-            <div class="text-[#7A6B60] text-[11px]">Branch Staff (Sellers/Servants/Delivery) ➔ Branch Manager ➔ Super Admin</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 font-medium text-[11px]">
-          <span class="px-2.5 py-1 rounded-lg bg-white border border-[#D8CDC0] text-[#4A3B32] shadow-2xs">
-            1. Sellers / Staff Submit
-          </span>
-          <span class="text-[#BA5420] font-bold">➔</span>
-          <span class="px-2.5 py-1 rounded-lg bg-[#FAF0E6] border border-[#F0DFD0] text-[#BA5420] font-bold shadow-2xs">
-            2. Manager Verifies &amp; Forwards
-          </span>
-          <span class="text-[#BA5420] font-bold">➔</span>
-          <span class="px-2.5 py-1 rounded-lg bg-[#FFF3E0] border border-[#FFE0B2] text-[#E65100] font-bold shadow-2xs">
-            3. Super Admin Review
-          </span>
-        </div>
-      </div>
     </div>
 
     <!-- Filter Bar & Reports Table -->
@@ -89,8 +62,8 @@
           </div>
           <!-- Scoped Branch Badge for Branch Staff / Managers -->
           <div v-else class="flex items-center space-x-1.5">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FAF0E6] text-[#BA5420] border border-[#F0D5C1]">
-              📍 {{ userBranchName }} Branch Only
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FAF0E6] text-[#DE1B54] border border-[#F0D5C1]">
+              <span class="inline-flex items-center gap-1"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ userBranchName }} Branch Only</span></span>
             </span>
           </div>
 
@@ -166,7 +139,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-[#F3EDE4]">
-            <tr v-for="rep in filteredReports" :key="rep.report_id" class="hover:bg-[#FCFAF7] transition">
+            <tr v-for="rep in paginatedReports" :key="rep.report_id" class="hover:bg-[#FCFAF7] transition">
               <td class="py-3 px-4 font-mono text-[#5A4A3E]">
                 {{ new Date(rep.created_at).toLocaleDateString() }}
                 <span class="block text-[10px] text-[#8A7B71]">{{ new Date(rep.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
@@ -190,7 +163,7 @@
                 <span
                   class="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
                   :class="{
-                    'bg-[#FAF0E6] text-[#BA5420] border-[#F0D5C1]': rep.report_type === 'Price Update',
+                    'bg-[#FAF0E6] text-[#DE1B54] border-[#F0D5C1]': rep.report_type === 'Price Update',
                     'bg-[#EAF5EA] text-[#2E7D32] border-[#C8E6C9]': rep.report_type === 'Daily Sales',
                     'bg-[#EBF3FB] text-[#1565C0] border-[#BBDEFB]': rep.report_type === 'Order Activity' || rep.report_type === 'Custom Cake Report',
                     'bg-[#F3EFE9] text-[#55463C] border-[#D5C7B8]': !['Price Update', 'Daily Sales', 'Order Activity', 'Custom Cake Report'].includes(rep.report_type)
@@ -203,8 +176,8 @@
                 <span
                   class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
                   :class="{
-                    'bg-amber-100 text-amber-800 border-amber-200': rep.status === 'Submitted',
-                    'bg-purple-100 text-purple-800 border-purple-200': rep.status === 'Forwarded to Super Admin',
+                    'bg-slate-100 text-slate-700 border border-slate-200': rep.status === 'Submitted',
+                    'bg-blue-50 text-blue-700 border border-blue-200': rep.status === 'Forwarded to Super Admin',
                     'bg-emerald-100 text-emerald-800 border-emerald-200': rep.status === 'Reviewed' || rep.status === 'Resolved',
                   }"
                 >
@@ -222,7 +195,7 @@
                 <template v-if="isManager && rep.status === 'Submitted'">
                   <button
                     @click="openReviewModal(rep)"
-                    class="px-2.5 py-1 text-[11px] font-bold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-md shadow-2xs transition cursor-pointer"
+                    class="px-2.5 py-1 text-[11px] font-bold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-md shadow-2xs transition cursor-pointer"
                     title="Review report and forward verified summary to Super Admin"
                   >
                     Verify &amp; Forward
@@ -247,6 +220,18 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Standard Pagination Bar -->
+      <PaginationBar
+        v-if="filteredReports.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="filteredReports.length"
+        :perPageOptions="perPageOptions"
+        itemName="reports"
+        itemNameAm="ሪፖርቶች"
+        class="pt-3"
+      />
     </div>
 
     <!-- ============================================== -->
@@ -319,7 +304,7 @@
             <button
               type="submit"
               :disabled="isSubmittingReport"
-              class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-sm transition disabled:opacity-50 cursor-pointer"
+              class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {{ isSubmittingReport ? 'Submitting...' : 'Send Report' }}
             </button>
@@ -367,7 +352,7 @@
           </button>
           <button
             @click="submitForwardReport"
-            class="px-5 py-2 text-xs font-semibold bg-[#BA5420] hover:bg-[#9E4314] text-white rounded-lg shadow-sm transition cursor-pointer"
+            class="px-5 py-2 text-xs font-semibold bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-lg shadow-sm transition cursor-pointer"
           >
             Forward to Super Admin
           </button>
@@ -382,7 +367,7 @@
       <div class="bg-white rounded-2xl shadow-2xl border border-[#E9E0D4] max-w-lg w-full p-6 space-y-4 animate-in fade-in">
         <div class="flex items-center justify-between border-b border-[#EFE8DF] pb-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#BA5420] bg-[#FAF2EB] px-2 py-0.5 rounded-full border border-[#ECD7C7]">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#DE1B54] bg-[#FAF2EB] px-2 py-0.5 rounded-full border border-[#ECD7C7]">
               {{ viewingReport.report_type }}
             </span>
             <h3 class="font-serif font-bold text-base text-[#2A1D15] mt-1">{{ viewingReport.title }}</h3>
@@ -405,9 +390,9 @@
             </div>
           </div>
 
-          <div v-if="viewingReport.manager_notes" class="p-3 bg-purple-50 border border-purple-200 rounded-xl">
-            <span class="font-bold text-purple-900 block mb-0.5">Manager Review Notes:</span>
-            <p class="text-purple-800 text-[11px]">{{ viewingReport.manager_notes }}</p>
+          <div v-if="viewingReport.manager_notes" class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+            <span class="font-bold text-blue-900 block mb-0.5">Manager Review Notes:</span>
+            <p class="text-blue-800 text-[11px]">{{ viewingReport.manager_notes }}</p>
           </div>
         </div>
 
@@ -426,6 +411,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
 import api from '../../api';
@@ -462,6 +449,15 @@ const userBranchName = computed(() => authStore.user?.branch?.branch_name || (br
 
 const filteredReports = computed(() => {
   return reports.value;
+});
+
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedReports,
+} = usePagination(filteredReports, 10, {
+  watchFilters: [selectedBranchFilter, selectedTypeFilter, selectedDateFilter],
 });
 
 const loadReports = async () => {

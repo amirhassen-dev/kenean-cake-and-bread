@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Notification;
+use App\Services\RealtimeService;
 use App\Models\AppSetting;
 use App\Models\Branch;
 
@@ -55,6 +56,7 @@ class NotificationController extends Controller
                 ->where(function ($q) {
                     $q->where('link', 'not like', '%/admin/orders%')
                       ->where('link', 'not like', '%/admin/custom-cakes%')
+                      ->where('link', 'not like', '%/admin/payments%')
                       ->orWhereNull('link');
                 });
 
@@ -155,6 +157,7 @@ class NotificationController extends Controller
             ->where(function ($q) {
                 $q->where('link', 'not like', '%/admin/orders%')
                   ->where('link', 'not like', '%/admin/custom-cakes%')
+                  ->where('link', 'not like', '%/admin/payments%')
                   ->orWhereNull('link');
             });
 
@@ -185,6 +188,9 @@ class NotificationController extends Controller
         }
 
         $query->update(['is_read' => true]);
+
+        RealtimeService::record('notification.read', 'Notification', null, $user?->branch_id, null, $user?->user_id, null, 'read');
+
         return response()->json(['message' => 'All notifications marked as read']);
     }
 
@@ -193,6 +199,9 @@ class NotificationController extends Controller
         $n = Notification::findOrFail($id);
         $n->is_read = true;
         $n->save();
+
+        RealtimeService::record('notification.read', 'Notification', $n->notification_id, $n->branch_id, null, $n->user_id, null, 'read');
+
         return response()->json(['message' => 'Notification marked as read', 'notification' => $n]);
     }
 

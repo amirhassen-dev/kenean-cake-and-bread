@@ -13,6 +13,8 @@ use App\Models\BranchInventory;
 use App\Models\InventoryTransaction;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Services\MailConfigService;
+use App\Services\RealtimeService;
 use App\Models\DeliveryZone;
 use App\Models\Promotion;
 use App\Models\Address;
@@ -20,6 +22,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class OrderService
@@ -249,7 +252,7 @@ class OrderService
             $isOnline = in_array($validated['payment_method'], ['Chapa', 'Telebirr', 'CBE Birr']);
             $initialStatus = $isOnline ? 'Pending' : 'Confirmed';
 
-            $order = Order::create([
+            $orderPayload = [
                 'order_number' => $orderNumber,
                 'user_id' => $orderUserId,
                 'customer_name' => $customerName,
@@ -263,7 +266,16 @@ class OrderService
                 'discount_amount' => $discountAmount,
                 'total_amount' => $totalAmount,
                 'placed_at' => now(),
-            ]);
+            ];
+
+            if (Schema::hasColumn('orders', 'preferred_time_slot')) {
+                $orderPayload['preferred_time_slot'] = $validated['preferred_time_slot'] ?? null;
+            }
+            if (Schema::hasColumn('orders', 'order_notes')) {
+                $orderPayload['order_notes'] = $validated['order_notes'] ?? null;
+            }
+
+            $order = Order::create($orderPayload);
 
             foreach ($itemsData as $item) {
                 OrderItem::create([
@@ -276,27 +288,38 @@ class OrderService
                 ]);
             }
 
+            $slotSuffix = !empty($validated['preferred_time_slot'])
+                ? " ({$validated['preferred_time_slot']})"
+                : '';
+
             OrderStatusHistory::create([
                 'order_id' => $order->order_id,
                 'old_status' => null,
                 'new_status' => $initialStatus,
                 'changed_by' => $user?->user_id,
-                'note' => $isOnline ? 'Order placed, awaiting payment confirmation' : 'Order placed, accepted for pay-on-pickup/delivery',
+                'note' => ($isOnline ? 'Order placed, awaiting payment confirmation' : 'Order placed, accepted for pay-on-pickup/delivery') . $slotSuffix,
                 'changed_at' => now(),
             ]);
 
-            $txPrefix = $validated['payment_method'] === 'Chapa' 
-                ? 'CH-' 
-                : ($validated['payment_method'] === 'Telebirr' 
-                    ? 'TB-' 
-                    : ($validated['payment_method'] === 'CBE Birr' ? 'CBE-' : 'PAY-'));
-            $txRef = $isOnline ? ($txPrefix . strtoupper(bin2hex(random_bytes(3)))) : null;
+            $txPrefix = match ($validated['payment_method']) {
+                'Telebirr' => 'TB-',
+                'CBE Birr' => 'CBE-',
+                default => 'PAY-',
+            };
+            $txRef = $txPrefix . strtoupper(bin2hex(random_bytes(3)));
+
+            $screenshotUrl = $validated['payment_screenshot'] ?? null;
+            $paymentStatus = in_array($validated['payment_method'], ['CBE Birr', 'Telebirr']) 
+                ? 'Pending Verification' 
+                : 'Pending Collection';
 
             Payment::create([
                 'order_id' => $order->order_id,
+                'branch_id' => $branch->branch_id,
                 'payment_method' => $validated['payment_method'],
                 'amount' => $totalAmount,
-                'payment_status' => 'PENDING',
+                'payment_status' => $paymentStatus,
+                'payment_screenshot' => $screenshotUrl,
                 'transaction_reference' => $txRef,
             ]);
 
@@ -342,7 +365,16 @@ class OrderService
             return $order;
         }, 3);
 
+        RealtimeService::record('order.created', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'created', ['order_number' => $order->order_number, 'status' => $order->order_status]);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $order->branch_id, null, null, null, 'reserved');
+
         $loadedOrder = $order->fresh(['branch', 'user', 'items.product', 'payment', 'statusHistory']);
+
+        MailConfigService::sendGuestOrderAlertIfNeeded(
+            $loadedOrder,
+            "Order Placed: {$loadedOrder->order_number}",
+            "Your order {$loadedOrder->order_number} has been received by " . ($loadedOrder->branch?->branch_name ?? 'Kenean Cake & Bread') . ' (Total ETB ' . number_format((float) $loadedOrder->total_amount, 0) . ').'
+        );
 
         if ($idempotencyCacheKey) {
             Cache::put($idempotencyCacheKey, $order->order_id, 86400);
@@ -360,9 +392,6 @@ class OrderService
     public function createPOSOrder(array $validated, object $staffUser): array
     {
         $branchId = $staffUser->branch_id ?? Branch::where('manager_id', $staffUser->user_id)->value('branch_id');
-        if (!$branchId && $staffUser->role === 'Super Admin' && !empty($validated['branch_id'])) {
-            $branchId = (int) $validated['branch_id'];
-        }
 
         if (!$branchId) {
             throw new Exception('Staff user must be assigned to an active branch to create counter sales.', 403);
@@ -516,6 +545,9 @@ class OrderService
                 'change_due' => $changeDue,
             ];
         }, 3);
+
+        RealtimeService::record('order.created', 'Order', $orderData['order']->order_id, $branch->branch_id, null, $orderData['order']->user_id, null, 'created', ['order_number' => $orderData['order']->order_number, 'status' => 'Completed']);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $branch->branch_id, null, null, null, 'deducted');
 
         $loadedOrder = $orderData['order']->fresh(['branch', 'user', 'items.product', 'payment', 'statusHistory']);
 

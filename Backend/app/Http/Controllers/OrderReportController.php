@@ -13,6 +13,7 @@ use App\Models\SellerReportCustomCake;
 use App\Models\SellerReportOrder;
 use App\Models\Notification;
 use App\Models\User;
+use App\Services\RealtimeService;
 use Carbon\Carbon;
 
 class OrderReportController extends Controller
@@ -544,11 +545,18 @@ class OrderReportController extends Controller
             if ($isSubmit) {
                 // Find assigned Branch Manager for this branch
                 $branch = Branch::find($branchId);
-                $managerId = $branch?->manager_id ?: User::where('branch_id', $branchId)
-                    ->whereIn('role', ['Branch Manager', 'Main Branch Manager', 'Branch Admin'])
-                    ->value('user_id');
+                $managerId = $branch?->manager_id;
+                if ($managerId && !User::where('user_id', $managerId)->exists()) {
+                    $managerId = null;
+                }
+                if (!$managerId) {
+                    $managerId = User::where('branch_id', $branchId)
+                        ->whereIn('role', ['Branch Manager', 'Main Branch Manager', 'Branch Admin'])
+                        ->where('status', 'Active')
+                        ->value('user_id');
+                }
 
-                if ($managerId) {
+                if ($managerId && User::where('user_id', $managerId)->exists()) {
                     Notification::create([
                         'user_id' => $managerId,
                         'branch_id' => $branchId,
@@ -561,6 +569,8 @@ class OrderReportController extends Controller
             }
 
             DB::commit();
+
+            RealtimeService::record('report.submitted', 'DailySellerReport', $report->id, $report->branch_id, null, $report->seller_id, 'Branch Manager', 'submitted', ['reference' => $report->report_reference]);
 
             return response()->json([
                 'success' => true,
@@ -713,6 +723,8 @@ class OrderReportController extends Controller
 
             DB::commit();
 
+            RealtimeService::record('report.submitted', 'DailySellerReport', $report->id, $report->branch_id, null, $report->seller_id, 'Branch Manager', 'submitted', ['reference' => $report->report_reference]);
+
             return response()->json([
                 'success' => true,
                 'message' => $isSubmit ? 'Report re-submitted to your Branch Manager for review and approval.' : 'Draft updated successfully.',
@@ -796,6 +808,8 @@ class OrderReportController extends Controller
             'message' => "Your daily sales report was verified and approved by {$manager->full_name}.",
             'link' => '/admin/seller-reports',
         ]);
+
+        RealtimeService::record('report.verified', 'DailySellerReport', $report->id, $report->branch_id, null, $report->seller_id, null, 'verified', ['reference' => $report->report_reference]);
 
         return response()->json([
             'success' => true,
@@ -943,6 +957,8 @@ class OrderReportController extends Controller
                     'link' => "/admin/manager-reports?report_id={$consolidated->id}",
                 ]);
             }
+
+            RealtimeService::record('report.consolidated', 'BranchConsolidatedReport', $consolidated->id, $consolidated->branch_id, null, null, 'Super Admin', 'consolidated', ['reference' => $ref]);
 
             return response()->json([
                 'success' => true,
@@ -1108,6 +1124,8 @@ class OrderReportController extends Controller
             $report->customCakes()->delete();
             $report->delete();
             DB::commit();
+
+            RealtimeService::record('report.submitted', 'DailySellerReport', $report->id, $report->branch_id, null, $report->seller_id, 'Branch Manager', 'submitted', ['reference' => $report->report_reference]);
 
             return response()->json([
                 'success' => true,

@@ -1,710 +1,874 @@
 <template>
-  <div class="sweetbakes-container py-8 sm:py-10 space-y-8 font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54] text-[#29231F] dark:text-[#FAF3EE]">
-    <!-- Header -->
-    <div class="flex items-center justify-between border-b border-gray-200 dark:border-[#382318] pb-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.t('checkout_title') }}</h1>
-        <p class="text-xs text-[#786B60] dark:text-[#C5B7AF] mt-1">{{ localeStore.t('checkout_sub') }}</p>
+  <div class="bg-[#F8F3EA] dark:bg-[#170E0A] min-h-screen text-[#29231F] dark:text-[#FAF3EE] font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54] pb-16">
+    <div class="sweetbakes-container py-6 sm:py-8 space-y-6">
+
+      <!-- 1. CLEAN HEADER + SINGLE-LINE CONTEXT BAR -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E6DED3] dark:border-[#382318] pb-5">
+        <div>
+          <router-link
+            to="/cart"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#786B60] dark:text-[#C5B7AF] hover:text-[#DE1B54] transition mb-2"
+          >
+            <SvgIcon name="arrow-left" class="w-4 h-4" />
+            <span>{{ localeStore.t('back_to_bag') }}</span>
+          </router-link>
+          <h1 class="text-3xl sm:text-4xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE] tracking-tight">
+            {{ localeStore.t('checkout_title') }}
+          </h1>
+        </div>
+
+        <!-- Single Compact Context Bar (Branch + Optional Reset Draft) -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div
+            v-if="selectedCheckoutBranchId"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#221610] border border-[#E6DED3] dark:border-[#382318] text-sm shadow-2xs"
+          >
+            <span
+              class="w-2 h-2 rounded-full shrink-0"
+              :class="isBranchShoppingEnabled ? 'bg-[#387A54]' : 'bg-[#DE1B54]'"
+            ></span>
+            <span class="text-[#786B60] dark:text-[#C5B7AF]">{{ localeStore.isAmharic ? 'ቅርንጫፍ:' : 'Branch:' }}</span>
+            <strong class="text-[#29231F] dark:text-[#FAF3EE] font-semibold">
+              {{ localeStore.tBranch(currentBranchName) }}
+            </strong>
+            <button
+              type="button"
+              @click="branchStore.openPicker()"
+              class="text-[#DE1B54] font-bold hover:underline ml-1 cursor-pointer"
+            >
+              {{ localeStore.isAmharic ? 'ቀይር' : 'Change' }}
+            </button>
+          </div>
+
+          <button
+            v-if="hasRestoredDraft && cartItems.length > 0"
+            type="button"
+            @click="clearSavedDraft"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-[#221610] border border-[#E6DED3] dark:border-[#382318] text-xs font-semibold text-[#786B60] dark:text-[#C5B7AF] hover:text-[#DE1B54] hover:border-[#DE1B54] transition cursor-pointer"
+          >
+            <SvgIcon name="refresh-cw" class="w-3.5 h-3.5" />
+            <span>{{ localeStore.isAmharic ? 'ቅጹን አጽዳ' : 'Reset draft' }}</span>
+          </button>
+        </div>
       </div>
 
-      <router-link to="/cart" class="text-xs font-bold text-[#DE1B54] hover:text-[#C51345] flex items-center space-x-1 transition">
-        <span>← {{ localeStore.t('back_to_bag') }}</span>
-      </router-link>
-    </div>
+      <!-- Branch Required Card (Only shown when user came in "All Branches" mode) -->
+      <div
+        v-if="!selectedCheckoutBranchId && cartItems.length > 0"
+        class="bg-white dark:bg-[#1E120B] border border-[#DE1B54]/40 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] flex items-center justify-center shrink-0">
+              <SvgIcon name="store" class="w-5 h-5" />
+            </div>
+            <div>
+              <h2 class="font-heading font-bold text-lg text-[#29231F] dark:text-[#FAF3EE]">
+                {{ localeStore.isAmharic ? 'ትዕዛዝዎን የሚያዘጋጅ ቅርንጫፍ ይምረጡ' : 'Choose Your Dessie Bakery Branch' }}
+              </h2>
+              <p class="text-sm text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
+                {{ localeStore.isAmharic
+                  ? 'ትዕዛዝ ለማስገባት ኬኩን ወይም ዳቦውን የሚያዘጋጅልዎትን ቅርንጫፍ ከታች ይምረጡ።'
+                  : 'Select which branch will prepare your order for pickup or Dessie delivery.' }}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="branchStore.openPicker()"
+            class="px-4 py-2.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-sm font-bold rounded-xl transition cursor-pointer shrink-0"
+          >
+            {{ localeStore.isAmharic ? 'ቅርንጫፎችን ይመልከቱ' : 'Browse Branches' }}
+          </button>
+        </div>
 
-    <!-- Active Branch & Draft Notification Bar -->
-    <div class="space-y-3">
-      <!-- Shopping Disabled Warning Banner -->
-      <div v-if="!isBranchShoppingEnabled" class="p-4 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 rounded-2xl flex flex-col sm:flex-row items-center justify-between text-xs text-[#DE1B54] dark:text-rose-300 gap-3">
-        <div class="flex items-center space-x-2.5">
-          <span class="text-base font-bold">🚫</span>
-          <span class="font-bold">Sorry, this branch is currently unavailable for shopping.</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
+          <button
+            v-for="b in (branchStore.branches || [])"
+            :key="b.branch_id"
+            type="button"
+            @click="setCheckoutBranch(b.branch_id)"
+            class="p-4 rounded-2xl text-left border transition cursor-pointer bg-[#F8F3EA]/60 dark:bg-[#251710] hover:border-[#DE1B54]"
+            :class="selectedCheckoutBranchId === b.branch_id
+              ? 'border-[#DE1B54] ring-1 ring-[#DE1B54]'
+              : 'border-[#E6DED3] dark:border-[#382318]'"
+          >
+            <div class="font-bold text-sm text-[#29231F] dark:text-[#FAF3EE] flex items-center justify-between gap-2">
+              <span>{{ localeStore.tBranch(b.branch_name) }}</span>
+              <span class="text-xs text-[#387A54] font-semibold shrink-0">● Open</span>
+            </div>
+            <div class="text-xs text-[#786B60] dark:text-[#C5B7AF] mt-1 line-clamp-1">
+              {{ b.address || `${b.city || 'Dessie'}, Ethiopia` }}
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Branch Shopping Paused Warning -->
+      <div
+        v-else-if="selectedCheckoutBranchId && !isBranchShoppingEnabled && cartItems.length > 0"
+        class="p-4 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#DE1B54] dark:text-rose-300"
+      >
+        <div class="flex items-center gap-2.5 font-semibold">
+          <SvgIcon name="x-circle" class="w-5 h-5 shrink-0" />
+          <span>{{ localeStore.isAmharic ? 'ይቅርታ፣ ይህ ቅርንጫፍ በአሁኑ ጊዜ ትዕዛዝ አይቀበልም።' : 'Sorry, this branch is currently unavailable for online orders.' }}</span>
         </div>
         <button
           type="button"
           @click="branchStore.openPicker()"
-          class="px-3.5 py-1.5 bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-xl font-bold cursor-pointer transition text-xs shrink-0"
+          class="px-4 py-2 bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-xl font-bold text-sm cursor-pointer transition shrink-0"
         >
           {{ localeStore.t('switch_branch') }}
         </button>
       </div>
 
-      <div class="bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between text-xs text-[#29231F] dark:text-[#FAF3EE] shadow-2xs gap-3">
-        <div class="flex items-center space-x-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#387A54] animate-pulse shrink-0"></span>
-          <span>{{ localeStore.t('order_fulfilled_by') }} <strong class="text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.tBranch(currentBranchName) }}</strong>. {{ localeStore.t('branch_locked_notice') }}</span>
+      <!-- Empty Bag State -->
+      <div
+        v-if="cartItems.length === 0"
+        class="bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-12 text-center space-y-4 max-w-xl mx-auto my-6"
+      >
+        <SvgIcon name="shopping-bag" class="w-12 h-12 mx-auto text-[#DE1B54]" />
+        <h2 class="text-2xl font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+          {{ localeStore.t('empty_bag_checkout') }}
+        </h2>
+        <p class="text-sm text-[#786B60] dark:text-[#C5B7AF] max-w-sm mx-auto">
+          {{ localeStore.t('empty_bag_sub') }}
+        </p>
+        <div class="pt-2">
+          <router-link
+            to="/shop"
+            class="inline-flex items-center px-6 py-3 bg-[#DE1B54] hover:bg-[#C51345] text-white text-sm font-bold rounded-full shadow-xs transition"
+          >
+            {{ localeStore.t('browse_menu') }}
+          </router-link>
         </div>
-        <button
-          type="button"
-          @click="branchStore.openPicker()"
-          class="font-bold text-[#DE1B54] hover:underline text-xs shrink-0 cursor-pointer"
-        >
-          {{ localeStore.t('switch_branch') }}
-        </button>
       </div>
 
-      <!-- Restored Draft Banner (Survives Refresh) -->
-      <div v-if="hasRestoredDraft" class="bg-rose-50/60 dark:bg-[#2A1810] border border-rose-200 dark:border-[#4A2518] px-4 py-2.5 rounded-xl flex items-center justify-between text-xs text-[#2A1810] dark:text-[#FAF3EE]">
-        <div class="flex items-center space-x-2">
-          <span>💾</span>
-          <span>{{ localeStore.t('restored_draft_notice') }}</span>
-        </div>
-        <button
-          type="button"
-          @click="clearSavedDraft"
-          class="text-xs font-bold text-[#DE1B54] hover:underline cursor-pointer"
-        >
-          {{ localeStore.t('reset_form') }}
-        </button>
-      </div>
-    </div>
+      <!-- 2. TWO-COLUMN SIMPLE CHECKOUT -->
+      <form v-else @submit.prevent="handlePlaceOrder" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-    <!-- Empty Bag State -->
-    <div v-if="cartItems.length === 0" class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] p-12 text-center space-y-4">
-      <div class="text-4xl">🛍️</div>
-      <h2 class="text-xl font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.t('empty_bag_checkout') }}</h2>
-      <p class="text-xs text-[#786B60] dark:text-[#C5B7AF] max-w-sm mx-auto">
-        {{ localeStore.t('empty_bag_sub') }}
-      </p>
-      <div class="pt-2">
-        <router-link
-          to="/shop"
-          class="inline-flex items-center px-6 py-3 bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-xs transition cursor-pointer"
-        >
-          {{ localeStore.t('browse_menu') }}
-        </router-link>
-      </div>
-    </div>
+        <!-- LEFT COLUMN: ONE CALM ORDER DETAILS CARD (Account-Tracked + Delivery/Pickup + Address) -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-5 sm:p-8 space-y-7 shadow-2xs">
 
-    <!-- Checkout Grid -->
-    <form v-else @submit.prevent="handlePlaceOrder" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      <!-- Left Column: Fulfillment, Contact & Address (7 cols) -->
-      <div class="lg:col-span-7 space-y-6">
-        <!-- 1. Fulfillment Mode -->
-        <div class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] p-5 sm:p-8 space-y-6 shadow-2xs">
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <h2 class="text-base font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('step_1_title') }}
-            </h2>
-            <span class="text-xs text-[#786B60] dark:text-[#C5B7AF] font-medium">{{ localeStore.t('step_1_of_3') }}</span>
-          </div>
-
-          <!-- Fulfillment Toggle Buttons -->
-          <div class="grid grid-cols-1 xs:grid-cols-2 gap-3">
-            <button
-              type="button"
-              @click="setMethod('Delivery')"
-              class="py-3.5 px-4 min-h-[48px] rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer active:scale-98"
-              :class="fulfillmentMethod === 'Delivery' 
-                ? 'bg-[#DE1B54] text-white shadow-xs' 
-                : 'bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[#786B60] dark:text-[#C5B7AF] hover:bg-rose-50 dark:hover:bg-[#341822]'"
-            >
-              <span class="text-base">🚚</span>
-              <span>{{ localeStore.t('doorstep_delivery') }}</span>
-            </button>
-
-            <button
-              type="button"
-              @click="setMethod('Pickup')"
-              class="py-3.5 px-4 min-h-[48px] rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer active:scale-98"
-              :class="fulfillmentMethod === 'Pickup' 
-                ? 'bg-[#DE1B54] text-white shadow-xs' 
-                : 'bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] text-[#786B60] dark:text-[#C5B7AF] hover:bg-rose-50 dark:hover:bg-[#341822]'"
-            >
-              <span class="text-base">🏪</span>
-              <span>{{ localeStore.t('shop_pickup') }} ({{ localeStore.tBranch(currentBranchName) }})</span>
-            </button>
-          </div>
-
-          <!-- Delivery / Pickup Time Slots -->
-          <div class="space-y-2 pt-1">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ fulfillmentMethod === 'Pickup' ? localeStore.t('pref_pickup_window') : localeStore.t('pref_delivery_window') }}
-            </label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button
-                type="button"
-                v-for="slot in timeSlots"
-                :key="slot.value"
-                @click="selectedTimeSlot = slot.value"
-                class="py-2.5 px-2.5 min-h-[42px] rounded-xl text-xs font-bold transition border text-center cursor-pointer"
-                :class="selectedTimeSlot === slot.value 
-                  ? 'bg-[#DE1B54] text-white border-[#DE1B54] shadow-xs' 
-                  : 'bg-[#FAF7F5] dark:bg-[#2A1810] border-gray-200 dark:border-[#382318] text-[#2A1810] dark:text-[#FAF3EE] hover:bg-rose-50 dark:hover:bg-[#341822]'"
-              >
-                <div class="text-[10px] opacity-80">{{ slot.period }}</div>
-                <div class="text-xs mt-0.5 whitespace-nowrap">{{ slot.time }}</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Pickup Counter Notice -->
-          <div v-if="fulfillmentMethod === 'Pickup'" class="p-4 bg-rose-50/40 dark:bg-[#2A1810] rounded-2xl border border-rose-100 dark:border-[#382318] space-y-2 text-xs">
-            <div class="font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-2">
-              <span class="text-base">📍</span>
-              <span>{{ localeStore.t('pickup_counter') }}: {{ localeStore.tBranch(currentBranchName) }}</span>
-            </div>
-            <div class="text-[#786B60] dark:text-[#C5B7AF] pl-6">
-              {{ branchDetails?.address || currentBranchAddress }}
-            </div>
-            <div class="text-[#DE1B54] font-semibold pl-6">
-              🕒 {{ localeStore.t('daily_hours') }}: {{ branchDetails?.opening_hours || 'Mon - Sun: 07:00 - 21:00' }}
-            </div>
-            <div class="text-[#786B60] dark:text-[#C5B7AF] pl-6">
-              📞 {{ localeStore.t('branch_phone') }}: {{ branchDetails?.phone || '+251 911 123 456' }}
-            </div>
-            <div class="text-[11px] text-[#387A54] dark:text-emerald-400 font-bold pl-6 pt-1">
-              {{ localeStore.t('free_pickup_notice') }}
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Contact Information -->
-        <div class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] p-5 sm:p-8 space-y-5 shadow-2xs">
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <h2 class="text-base font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('step_2_title') }}
-            </h2>
-            <span class="text-xs text-[#786B60] dark:text-[#C5B7AF] font-medium">{{ localeStore.t('step_2_of_3') }}</span>
-          </div>
-
-          <!-- Guest Sign-in Hint -->
-          <div v-if="!authStore.isAuthenticated" class="p-3 bg-amber-50/60 dark:bg-[#2A1810] border border-amber-200 dark:border-amber-900/40 rounded-xl text-xs text-[#8A5016] dark:text-amber-300 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <span>💡</span>
-              <span>{{ localeStore.t('have_account_hint') }}</span>
-            </div>
-            <router-link to="/login" class="font-bold underline hover:text-[#DE1B54] ml-2">
-              {{ localeStore.t('signin_autofill') }}
-            </router-link>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE] mb-1.5">
-                {{ localeStore.t('full_name_req') }} <span class="text-red-500">*</span>
-              </label>
-              <input
-                v-model="customer.name"
-                type="text"
-                :placeholder="localeStore.isAmharic ? 'ምሳሌ፡ ሳራ መንግስቱ' : 'e.g. Sara Mengistu'"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition min-h-[42px]"
-                required
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE] mb-1.5">
-                {{ localeStore.t('phone_req') }} <span class="text-red-500">*</span>
-              </label>
-              <input
-                v-model="customer.phone"
-                type="tel"
-                :placeholder="localeStore.isAmharic ? '+251 9XX XXX XXX ወይም 09XX XXX XXX' : '+251 9XX XXX XXX or 09XX XXX XXX'"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition min-h-[42px]"
-                required
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE] mb-1.5">
-                {{ localeStore.t('email_label') || 'Email Address' }} <span class="text-red-500">*</span>
-              </label>
-              <input
-                v-model="customer.email"
-                type="email"
-                placeholder="example@gmail.com"
-                class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none transition min-h-[42px]"
-                required
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Delivery Address (Only for Home Delivery) -->
-        <div v-if="fulfillmentMethod === 'Delivery'" class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] p-5 sm:p-8 space-y-5 shadow-2xs">
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <h2 class="text-base font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('step_3_title') }}
-            </h2>
-            <span class="text-xs text-[#786B60] dark:text-[#C5B7AF] font-medium">{{ localeStore.t('step_3_of_3') }}</span>
-          </div>
-
-          <!-- Saved Address Selector (Authenticated Users) -->
-          <div v-if="authStore.isAuthenticated && savedAddresses.length > 0" class="space-y-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                <span>📍</span>
-                <span>{{ localeStore.t('select_saved_address') }} ({{ savedAddresses.length }})</span>
-              </span>
-              <button
-                type="button"
-                @click="addressMode = addressMode === 'saved' ? 'custom' : 'saved'"
-                class="text-xs font-bold text-[#DE1B54] hover:underline cursor-pointer"
-              >
-                {{ addressMode === 'saved' ? localeStore.t('enter_new_address') : localeStore.t('pick_saved_address') }}
-              </button>
-            </div>
-
-            <!-- Saved Addresses Grid -->
-            <div v-if="addressMode === 'saved'" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div
-                v-for="addr in savedAddresses"
-                :key="addr.address_id"
-                @click="selectSavedAddress(addr)"
-                class="p-4 rounded-2xl border text-xs cursor-pointer transition relative flex flex-col justify-between"
-                :class="selectedAddressId === addr.address_id
-                  ? 'border-[#DE1B54] bg-rose-50/50 dark:bg-[#341822]/40 shadow-xs'
-                  : 'border-gray-200 dark:border-[#382318] bg-[#FAF7F5] dark:bg-[#2A1810] hover:border-rose-200'"
-              >
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1">
-                      <span>{{ addr.is_default ? '⭐' : '📍' }}</span>
-                      <span>{{ addr.city || addr.region || currentBranchCity }}</span>
-                    </span>
-                    <span v-if="addr.is_default" class="text-[10px] font-bold bg-[#DE1B54]/10 text-[#DE1B54] px-1.5 py-0.5 rounded-full">
-                      {{ localeStore.t('default_badge') }}
-                    </span>
+          <!-- A. Quiet Auto-Tracked Customer Account Strip (No forced contact form!) -->
+          <div class="rounded-2xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-white dark:bg-[#1A0F09] border border-[#E6DED3] dark:border-[#382318] flex items-center justify-center text-[#553B2D] dark:text-[#E8D8C4] shrink-0">
+                  <SvgIcon name="user" class="w-4 h-4" />
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-[#786B60] dark:text-[#C5B7AF]">
+                    {{ localeStore.isAmharic ? 'ከመለያዎ የተወሰደ መረጃ' : 'Ordering with your account' }}
                   </div>
-                  <div class="text-[#29231F] dark:text-[#FAF3EE] font-medium line-clamp-2">
-                    {{ addr.street }}
-                  </div>
-                  <div v-if="addr.notes" class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] italic line-clamp-1">
-                    “{{ addr.notes }}”
+                  <div class="text-sm sm:text-base font-bold text-[#29231F] dark:text-[#FAF3EE] truncate">
+                    <span>{{ trackedDisplayName }}</span>
+                    <span v-if="trackedDisplayPhone" class="text-[#553B2D] dark:text-[#C5B7AF] font-medium">
+                      · {{ trackedDisplayPhone }}
+                    </span>
+                    <span v-else class="text-[#DE1B54] font-semibold">
+                      · {{ localeStore.isAmharic ? 'ስልክ ቁጥር ያስፈልጋል' : 'Add phone number' }}
+                    </span>
                   </div>
                 </div>
+              </div>
 
-                <div class="pt-2 flex items-center justify-between text-[11px]">
-                  <span :class="selectedAddressId === addr.address_id ? 'text-[#DE1B54] font-bold' : 'text-[#786B60] dark:text-[#C5B7AF]'">
-                    {{ selectedAddressId === addr.address_id ? localeStore.t('selected_delivery') : localeStore.t('click_to_select') }}
-                  </span>
+              <button
+                v-if="hasValidAccountContact"
+                type="button"
+                @click="toggleRecipientEdit"
+                class="text-xs sm:text-sm font-semibold text-[#DE1B54] hover:underline cursor-pointer shrink-0"
+              >
+                {{ editingContact
+                  ? (localeStore.isAmharic ? 'የራሴን መለያ ተጠቀም' : 'Use my account')
+                  : (localeStore.isAmharic ? 'ለሌላ ሰው ይላክ?' : 'Different recipient?') }}
+              </button>
+            </div>
+
+            <!-- Only expanded if user chooses "Different recipient?" OR account lacks valid phone -->
+            <div v-if="editingContact || !hasValidAccountContact" class="pt-3 border-t border-[#E6DED3] dark:border-[#382318] space-y-3">
+              <p v-if="!hasValidAccountContact" class="text-xs text-[#786B60] dark:text-[#C5B7AF]">
+                {{ localeStore.isAmharic
+                  ? 'መለያዎ የተሟላ የኢትዮጵያ ስልክ ቁጥር ስለሌለው ለአድራሻ ማረጋገጫ ስልክዎን ያስገቡ።'
+                  : 'Your profile needs a valid Ethiopian mobile number so our driver or branch can reach you.' }}
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#553B2D] dark:text-[#C5B7AF] mb-1">
+                    {{ localeStore.t('full_name_req') }} *
+                  </label>
+                  <input
+                    v-model="customer.name"
+                    type="text"
+                    :placeholder="localeStore.isAmharic ? 'ምሳሌ፡ ሳራ መንግስቱ' : 'e.g. Sara Mengistu'"
+                    class="w-full bg-white dark:bg-[#1E120B] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3.5 py-2.5 text-sm text-[#29231F] dark:text-[#FAF3EE] focus:outline-none min-h-[44px]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#553B2D] dark:text-[#C5B7AF] mb-1">
+                    {{ localeStore.t('phone_req') }} *
+                  </label>
+                  <input
+                    v-model="customer.phone"
+                    type="tel"
+                    :placeholder="localeStore.isAmharic ? '09XX XXX XXX' : '09XX XXX XXX or 07XX XXX XXX'"
+                    class="w-full bg-white dark:bg-[#1E120B] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-3.5 py-2.5 text-sm text-[#29231F] dark:text-[#FAF3EE] focus:outline-none min-h-[44px]"
+                    required
+                  />
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Zone Selection -->
-          <div class="space-y-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('select_zone_req') }} ({{ localeStore.tBranch(currentBranchName) }} {{ localeStore.t('branch_coverage') }}) <span class="text-red-500">*</span>
-            </label>
-            <div v-if="loadingZones" class="text-xs text-[#786B60] py-2">{{ localeStore.t('loading_zones') }}</div>
-            <select
-              v-else
-              v-model="selectedZoneId"
-              @change="onZoneChange"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#29231F] dark:text-[#FAF3EE] focus:outline-none font-medium min-h-[42px]"
-              required
-            >
-              <option value="" disabled>
-                {{ localeStore.isAmharic ? `-- በ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} ውስጥ የማድረሻ ዞንዎን ይምረጡ --` : `-- Select your delivery zone in ${currentBranchCity} --` }}
-              </option>
-              <option
-                v-for="zone in activeZones"
-                :key="zone.zone_id"
-                :value="zone.zone_id"
-              >
-                {{ zone.zone_name }} — {{ localeStore.isAmharic ? (subtotal >= 1000 ? '0 ብር (ከ 1,000 ብር በላይ ነፃ)' : `${zone.delivery_fee} ብር`) : (subtotal >= 1000 ? 'ETB 0 (Free over ETB 1,000)' : `ETB ${zone.delivery_fee}`) }}
-              </option>
-              <option value="outside">
-                {{ localeStore.isAmharic ? `⚠️ አድራሻው ከ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} የሽፋን ክልል ውጭ ነው (ማድረስ አይቻልም)` : `⚠️ Address is outside ${currentBranchCity} coverage zones (Restricted)` }}
-              </option>
-            </select>
-          </div>
+          <!-- B. Delivery vs Pickup + Time Window -->
+          <div class="space-y-4">
+            <h2 class="text-lg font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.isAmharic ? '1. እንዴት መረከብ ይፈልጋሉ?' : '1. Delivery or Pickup' }}
+            </h2>
 
-          <!-- Outside Zone Warning & Restriction -->
-          <div v-if="selectedZoneId === 'outside'" class="p-4 bg-[#FAF0F0] dark:bg-rose-950/40 border-2 border-red-300 dark:border-rose-800 rounded-2xl text-xs text-[#B84B42] space-y-2.5">
-            <div class="font-bold flex items-center space-x-1.5 text-red-700 dark:text-red-400">
-              <span class="text-base">🚫</span>
-              <span>{{ localeStore.isAmharic ? `ከ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} የሽፋን ክልል ውጭ ማድረስ አይቻልም` : `Delivery Outside ${currentBranchCity} is Restricted` }} ({{ localeStore.tBranch(currentBranchName) }})</span>
-            </div>
-            <p class="text-[#8B3029] dark:text-rose-200 leading-relaxed font-medium">
-              {{ localeStore.isAmharic 
-                ? `${localeStore.tBranch(currentBranchName)} ቅርንጫፍ በአሁኑ ሰዓት በ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} ከተማ ውስጥ ባሉ ንቁ የሽፋን ክልሎች ብቻ ያደርሳል። ከ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} ውጭ ያሉ አድራሻዎች በቀጥታ ማድረስ የተገደበ ነው። እባክዎ ትዕዛዝዎን ከመደብር በነፃ ለመውሰድ (Shop Pickup) ይምረጡ።` 
-                : `${currentBranchName} branch exclusively delivers within designated coverage zones inside ${currentBranchCity}. Delivery addresses outside ${currentBranchCity} are strictly restricted. Please switch to Free Shop Pickup to collect your order at the bakery counter.` 
-              }}
-            </p>
-            <div class="pt-1 flex items-center space-x-3">
+            <!-- Clean Segmented Switcher -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318]">
+              <button
+                type="button"
+                @click="setMethod('Delivery')"
+                class="py-3 px-4 min-h-[48px] rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer"
+                :class="fulfillmentMethod === 'Delivery'
+                  ? 'bg-[#DE1B54] text-white shadow-xs'
+                  : 'text-[#553B2D] dark:text-[#C5B7AF] hover:text-[#29231F] dark:hover:text-white'"
+              >
+                <SvgIcon name="truck" class="w-4 h-4" />
+                <span>{{ localeStore.isAmharic ? 'በደሴ ውስጥ ማድረስ' : 'Delivery in Dessie' }}</span>
+              </button>
+
               <button
                 type="button"
                 @click="setMethod('Pickup')"
-                class="px-4 py-2 bg-[#DE1B54] hover:bg-[#C21647] text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer transition flex items-center space-x-1.5"
+                class="py-3 px-4 min-h-[48px] rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer"
+                :class="fulfillmentMethod === 'Pickup'
+                  ? 'bg-[#DE1B54] text-white shadow-xs'
+                  : 'text-[#553B2D] dark:text-[#C5B7AF] hover:text-[#29231F] dark:hover:text-white'"
               >
-                <span>🛍️</span>
-                <span>{{ localeStore.t('switch_to_pickup') }}</span>
+                <SvgIcon name="store" class="w-4 h-4" />
+                <span>{{ localeStore.isAmharic ? 'ከቅርንጫፍ መውሰድ (ነፃ)' : 'Branch Pickup (Free)' }}</span>
               </button>
-              <button
-                type="button"
-                @click="branchStore.openPicker()"
-                class="font-bold text-[#DE1B54] underline cursor-pointer text-xs"
-              >
-                {{ localeStore.t('switch_branch_btn') }}
-              </button>
+            </div>
+
+            <!-- Time Window Selector -->
+            <div class="space-y-2.5 pt-1">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE] flex items-center gap-1.5">
+                  <SvgIcon name="clock" class="w-4 h-4 text-[#DE1B54]" />
+                  <span>{{ fulfillmentMethod === 'Pickup' ? localeStore.t('pref_pickup_window') : localeStore.t('pref_delivery_window') }}</span>
+                </label>
+                <span class="text-xs font-medium text-[#786B60] dark:text-[#C5B7AF]">
+                  {{ localeStore.isAmharic ? 'ትኩስ የሚወጣበት ሰዓት' : 'Fresh batch slot' }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="pickup-time-selector">
+                <button
+                  type="button"
+                  v-for="slot in timeSlots"
+                  :key="slot.value"
+                  @click="selectedTimeSlot = slot.value"
+                  :data-testid="`time-slot-${slot.key}`"
+                  class="p-3.5 rounded-2xl text-left transition border cursor-pointer flex flex-col justify-between gap-1"
+                  :class="selectedTimeSlot === slot.value
+                    ? 'bg-[#FFF5F7] dark:bg-[#341822] border-[#DE1B54] ring-1 ring-[#DE1B54] text-[#29231F] dark:text-white'
+                    : 'bg-[#FAF7F3] dark:bg-[#241710] border-[#E6DED3] dark:border-[#382318] text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54]/50'"
+                >
+                  <div class="flex items-center justify-between w-full">
+                    <span class="text-sm font-bold flex items-center gap-1.5">
+                      <SvgIcon :name="slot.icon" class="w-4 h-4" :class="selectedTimeSlot === slot.value ? 'text-[#DE1B54]' : 'text-[#786B60]'" />
+                      <span>{{ slot.period }}</span>
+                    </span>
+                    <span
+                      class="w-4 h-4 rounded-full flex items-center justify-center shrink-0"
+                      :class="selectedTimeSlot === slot.value ? 'bg-[#DE1B54] text-white' : 'border border-[#D5C9BC] dark:border-[#4A3124]'"
+                    >
+                      <SvgIcon v-if="selectedTimeSlot === slot.value" name="check" class="w-2.5 h-2.5 text-white" />
+                    </span>
+                  </div>
+                  <div class="text-sm font-semibold" :class="selectedTimeSlot === slot.value ? 'text-[#DE1B54]' : 'text-[#553B2D] dark:text-[#E8D8C4]'">
+                    {{ slot.time }}
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Specific Address Text Input -->
-          <div class="space-y-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('street_address_req') }} <span class="text-red-500">*</span>
-            </label>
-            <input
-              v-model="customer.address"
-              type="text"
-              :placeholder="localeStore.isAmharic ? 'ምሳሌ፡ ፒያሳ፣ አራዳ አካባቢ፣ ሆቴ፣ ሰኞ ገበያ፣ ቤት ቁጥር 12' : `e.g. Piazza, Near Arada, Kebele 03, House 12, ${currentBranchCity}`"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-4 py-2.5 text-xs text-[#29231F] dark:text-[#FAF3EE] focus:outline-none transition min-h-[42px]"
-              required
-            />
-          </div>
+          <!-- C. Where to Deliver (OR Branch Counter Address when Pickup) -->
+          <div class="pt-6 border-t border-[#EFE6DA] dark:border-[#382318] space-y-4">
+            <template v-if="fulfillmentMethod === 'Pickup'">
+              <h2 class="text-lg font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+                {{ localeStore.isAmharic ? '2. የቅርንጫፍ መውሰጃ ቦታ' : '2. Pickup Counter Details' }}
+              </h2>
 
-          <!-- Save Address for Future Checkbox (for Authenticated Users) -->
-          <div v-if="authStore.isAuthenticated && addressMode === 'custom'" class="pt-1">
-            <label class="flex items-center space-x-2 text-xs text-[#2A1810] dark:text-[#FAF3EE] cursor-pointer">
-              <input
-                type="checkbox"
-                v-model="saveAddressForLater"
-                class="rounded border-gray-300 text-[#DE1B54] focus:ring-[#DE1B54]"
-              />
-              <span>{{ localeStore.t('save_address_label') }}</span>
-            </label>
-          </div>
+              <div class="p-4 sm:p-5 rounded-2xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] space-y-2 text-sm">
+                <div v-if="!selectedCheckoutBranchId" class="text-[#553B2D] dark:text-[#E8D8C4] font-medium">
+                  {{ localeStore.isAmharic ? 'እባክዎ ከላይ ቅርንጫፍ ይምረጡ።' : 'Please select a branch above to view pickup address and hours.' }}
+                </div>
+                <template v-else>
+                  <div class="font-bold text-[#29231F] dark:text-[#FAF3EE] flex items-center gap-2">
+                    <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+                    <span>{{ localeStore.tBranch(currentBranchName) }}</span>
+                  </div>
+                  <p class="text-[#553B2D] dark:text-[#C5B7AF] pl-6">
+                    {{ branchDetails?.address || currentBranchAddress }}
+                  </p>
+                  <div class="flex flex-wrap gap-x-5 gap-y-1 pl-6 text-xs sm:text-sm text-[#786B60] dark:text-[#C5B7AF]">
+                    <span>{{ localeStore.t('daily_hours') }}: {{ branchDetails?.opening_hours || '07:00 – 21:00' }}</span>
+                    <span>{{ localeStore.t('branch_phone') }}: {{ branchDetails?.phone || '+251 911 123 456' }}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-[#387A54] dark:text-emerald-400 font-semibold pl-6 pt-1">
+                    {{ localeStore.t('free_pickup_notice') }}
+                  </p>
+                </template>
+              </div>
+            </template>
 
-          <!-- Special Delivery Instructions -->
-          <div class="space-y-1.5 pt-1">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('delivery_instructions') }}
-            </label>
-            <textarea
-              v-model="customer.notes"
-              rows="2"
-              :placeholder="localeStore.t('instructions_placeholder')"
-              class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl p-3 text-xs text-[#29231F] dark:text-[#FAF3EE] focus:outline-none transition"
-            ></textarea>
+            <template v-else>
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-lg font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+                  {{ localeStore.isAmharic ? '2. የማድረሻ አድራሻ (ደሴ)' : '2. Delivery Address' }}
+                </h2>
+                <button
+                  v-if="authStore.isAuthenticated && savedAddresses.length > 0"
+                  type="button"
+                  @click="addressMode = addressMode === 'saved' ? 'custom' : 'saved'"
+                  class="text-sm font-semibold text-[#DE1B54] hover:underline cursor-pointer"
+                >
+                  {{ addressMode === 'saved' ? localeStore.t('enter_new_address') : localeStore.t('pick_saved_address') }}
+                </button>
+              </div>
+
+              <!-- Saved Addresses Picker -->
+              <div v-if="authStore.isAuthenticated && savedAddresses.length > 0 && addressMode === 'saved'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  v-for="addr in savedAddresses"
+                  :key="addr.address_id"
+                  type="button"
+                  @click="selectSavedAddress(addr)"
+                  class="p-4 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2"
+                  :class="selectedAddressId === addr.address_id
+                    ? 'border-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822]/40 ring-1 ring-[#DE1B54]'
+                    : 'border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] dark:bg-[#241710] hover:border-[#DE1B54]/50'"
+                >
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-[#29231F] dark:text-[#FAF3EE] flex items-center gap-1.5">
+                        <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
+                        <span>{{ addr.city || addr.region || currentBranchCity }}</span>
+                      </span>
+                      <span v-if="addr.is_default" class="text-xs font-semibold text-[#DE1B54]">
+                        {{ localeStore.t('default_badge') }}
+                      </span>
+                    </div>
+                    <p class="text-sm text-[#553B2D] dark:text-[#E8D8C4] line-clamp-2">{{ addr.street }}</p>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Zone + Street Inputs -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE] mb-1.5">
+                    {{ localeStore.isAmharic ? 'የደሴ ማድረሻ ሰፈር / ዞን' : 'Delivery Area / Zone' }} <span class="text-[#DE1B54]">*</span>
+                  </label>
+                  <div v-if="!selectedCheckoutBranchId" class="p-3 rounded-xl bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] text-sm text-[#786B60]">
+                    {{ localeStore.isAmharic ? 'መጀመሪያ ቅርንጫፍ ይምረጡ' : 'Select branch above first' }}
+                  </div>
+                  <div v-else-if="loadingZones" class="text-sm text-[#786B60] py-2.5">
+                    {{ localeStore.t('loading_zones') }}
+                  </div>
+                  <select
+                    v-else
+                    v-model="selectedZoneId"
+                    @change="onZoneChange"
+                    class="w-full bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2.5 text-sm text-[#29231F] dark:text-[#FAF3EE] focus:outline-none min-h-[46px]"
+                    required
+                  >
+                    <option value="" disabled>
+                      {{ localeStore.isAmharic ? `-- በ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} ዞን ይምረጡ --` : `-- Choose area in ${currentBranchCity} --` }}
+                    </option>
+                    <option v-for="zone in activeZones" :key="zone.zone_id" :value="zone.zone_id">
+                      {{ zone.zone_name }} — {{ subtotal >= 1000 ? (localeStore.isAmharic ? 'ነፃ (ከ1,000 ብር በላይ)' : 'Free (over ETB 1,000)') : `ETB ${zone.delivery_fee}` }}
+                    </option>
+                    <option value="outside">
+                      {{ localeStore.isAmharic ? `ከ${currentBranchCity === 'Dessie' ? 'ደሴ' : currentBranchCity} ክልል ውጭ` : `Outside ${currentBranchCity} coverage` }}
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE] mb-1.5">
+                    {{ localeStore.isAmharic ? 'ትክክለኛ ሰፈር / መለያ ቦታ' : 'Street / Landmark / House No.' }} <span class="text-[#DE1B54]">*</span>
+                  </label>
+                  <input
+                    v-model="customer.address"
+                    type="text"
+                    :placeholder="localeStore.isAmharic ? 'ምሳሌ፡ ፒያሳ፣ አራዳ አካባቢ፣ ቤት ቁ. 12' : `e.g. Piazza, Near Arada, Kebele 03`"
+                    class="w-full bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl px-3.5 py-2.5 text-sm text-[#29231F] dark:text-[#FAF3EE] focus:outline-none min-h-[46px]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Outside Zone Warning -->
+              <div
+                v-if="selectedZoneId === 'outside'"
+                class="p-4 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-800 rounded-2xl text-sm text-[#8B3029] dark:text-rose-200 space-y-2.5"
+              >
+                <p class="font-semibold">
+                  {{ localeStore.isAmharic
+                    ? `${localeStore.tBranch(currentBranchName)} ከደሴ የማድረሻ ክልል ውጭ አያደርስም። ከቅርንጫፉ በነፃ መውሰድ ይችላሉ።`
+                    : `${currentBranchName} only delivers within ${currentBranchCity} zones. You can switch to free Shop Pickup instead.` }}
+                </p>
+                <button
+                  type="button"
+                  @click="setMethod('Pickup')"
+                  class="px-4 py-2 bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-xl font-bold text-sm cursor-pointer transition"
+                >
+                  {{ localeStore.t('switch_to_pickup') }}
+                </button>
+              </div>
+
+              <label v-if="authStore.isAuthenticated && addressMode === 'custom'" class="inline-flex items-center gap-2 text-sm text-[#553B2D] dark:text-[#C5B7AF] cursor-pointer">
+                <input
+                  type="checkbox"
+                  v-model="saveAddressForLater"
+                  class="rounded border-[#D5C9BC] text-[#DE1B54] focus:ring-[#DE1B54]"
+                />
+                <span>{{ localeStore.t('save_address_label') }}</span>
+              </label>
+            </template>
+
+            <!-- Quiet Optional Order Note Toggle -->
+            <div class="pt-1">
+              <button
+                v-if="!showOrderNotes"
+                type="button"
+                @click="showOrderNotes = true"
+                class="text-sm font-semibold text-[#553B2D] dark:text-[#C5B7AF] hover:text-[#DE1B54] transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <SvgIcon name="plus" class="w-4 h-4" />
+                <span>{{ localeStore.isAmharic ? 'ተጨማሪ መልእክት ወይም ማብራሪያ ያክሉ (አማራጭ)' : 'Add delivery or pickup note (optional)' }}</span>
+              </button>
+
+              <div v-else class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE]">
+                    {{ fulfillmentMethod === 'Delivery' ? localeStore.t('delivery_instructions') : localeStore.t('order_notes_label') }}
+                  </label>
+                  <button
+                    v-if="!customer.notes"
+                    type="button"
+                    @click="showOrderNotes = false"
+                    class="text-xs text-[#786B60] hover:text-[#DE1B54] cursor-pointer"
+                  >
+                    {{ localeStore.isAmharic ? 'ደብቅ' : 'Hide' }}
+                  </button>
+                </div>
+                <textarea
+                  v-model="customer.notes"
+                  rows="2"
+                  :placeholder="fulfillmentMethod === 'Delivery' ? localeStore.t('instructions_placeholder') : localeStore.t('pickup_notes_placeholder')"
+                  class="w-full bg-[#FAF7F3] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-xl p-3 text-sm text-[#29231F] dark:text-[#FAF3EE] focus:outline-none transition"
+                ></textarea>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Right Column: Order Review & Payment Methods (5 cols) -->
-      <div class="lg:col-span-5 space-y-6">
-        <div class="bg-white dark:bg-[#1E120B] rounded-3xl border border-gray-200 dark:border-[#382318] p-5 sm:p-8 space-y-5 shadow-2xs">
-          <!-- Header with Live Stock Re-check -->
-          <div class="flex items-center justify-between border-b border-gray-100 dark:border-[#382318] pb-3">
-            <h2 class="text-base font-serif font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-              {{ localeStore.t('order_summary') }}
+        <!-- RIGHT COLUMN: ORDER SUMMARY + CLEAN ETHIOPIAN PAYMENT (NO DUPLICATES, RESTRAINED PALETTE) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 bg-white dark:bg-[#1E120B] rounded-3xl border border-[#E6DED3] dark:border-[#382318] p-5 sm:p-7 space-y-6 shadow-2xs">
+
+          <!-- Order Summary Header -->
+          <div class="flex items-center justify-between border-b border-[#EFE6DA] dark:border-[#382318] pb-3">
+            <h2 class="text-lg font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.t('order_summary') }} ({{ cartItems.length }})
             </h2>
             <button
               type="button"
               @click="recheckStock"
               :disabled="cartStore.isRevalidating"
-              class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-1 cursor-pointer disabled:opacity-50"
+              class="text-xs sm:text-sm font-semibold text-[#DE1B54] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
             >
-              <span>{{ cartStore.isRevalidating ? localeStore.t('checking_stock') : '⟳ ' + localeStore.t('check_live_stock') }}</span>
+              <SvgIcon name="refresh-cw" class="w-3.5 h-3.5" :class="{ 'animate-spin': cartStore.isRevalidating }" />
+              <span>{{ cartStore.isRevalidating ? localeStore.t('checking_stock') : (localeStore.isAmharic ? 'ክምችት አረጋግጥ' : 'Refresh stock') }}</span>
             </button>
           </div>
 
-          <!-- Items Review List with Stock Reassurance Badges -->
-          <div class="space-y-3 divide-y divide-gray-100 dark:divide-[#382318] max-h-60 overflow-y-auto pr-1">
+          <!-- Items Review List -->
+          <div class="space-y-3.5 divide-y divide-[#EFE6DA] dark:divide-[#382318] max-h-60 overflow-y-auto pr-1">
             <div
               v-for="item in cartItems"
               :key="item.product_id"
-              class="pt-3 first:pt-0 flex items-center justify-between text-xs"
+              class="pt-3.5 first:pt-0 flex items-center justify-between gap-3"
             >
-              <div class="flex items-center space-x-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <img
                   :src="item.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=100'"
                   :alt="item.product_name"
-                  class="w-12 h-12 rounded-xl object-cover border border-gray-200 dark:border-[#382318] bg-[#FAF7F5] dark:bg-[#2A1810] shrink-0"
+                  class="w-12 h-12 rounded-xl object-cover border border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] shrink-0"
                 />
-                <div>
-                  <div class="font-product font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.tProduct(item.product_name) }}</div>
-                  <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF]">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#29231F] dark:text-[#FAF3EE] truncate">
+                    {{ localeStore.tProduct(item.product_name) }}
+                  </div>
+                  <div class="text-xs sm:text-sm text-[#786B60] dark:text-[#C5B7AF]">
                     {{ localeStore.isAmharic ? `${Number(item.price).toLocaleString()} ብር` : `ETB ${Number(item.price).toLocaleString()}` }} &times; {{ item.quantity }}
                   </div>
-                  <!-- Live Stock Badge -->
-                  <div class="text-[10px] mt-0.5">
-                    <span
-                      v-if="item.isSoldOut || (item.available !== undefined && item.available <= 0)"
-                      class="text-red-600 font-bold"
-                    >
-                      {{ localeStore.t('sold_out_at') }} {{ localeStore.tBranch(currentBranchName) }}
-                    </span>
-                    <span
-                      v-else-if="item.available !== undefined && item.available <= 3"
-                      class="text-amber-600 dark:text-amber-400 font-bold"
-                    >
-                      {{ localeStore.t('only_left').replace('{count}', item.available) }}
-                    </span>
-                    <span
-                      v-else
-                      class="text-[#387A54] dark:text-emerald-400 font-medium"
-                    >
-                      {{ localeStore.t('in_stock_at') }} {{ localeStore.tBranch(currentBranchName) }}
-                    </span>
+                  <div
+                    v-if="item.isSoldOut || (item.available !== undefined && item.available <= 0)"
+                    class="text-xs font-bold text-[#DE1B54] mt-0.5"
+                  >
+                    {{ localeStore.t('sold_out_at') }} {{ localeStore.tBranch(currentBranchName) }}
+                  </div>
+                  <div
+                    v-else-if="item.available !== undefined && item.available <= 3"
+                    class="text-xs font-semibold text-[#553B2D] dark:text-[#E8D8C4] mt-0.5"
+                  >
+                    {{ localeStore.t('only_left').replace('{count}', item.available) }}
                   </div>
                 </div>
               </div>
 
-              <div class="font-black text-[#DE1B54] shrink-0 pl-2">
+              <div class="font-bold text-sm text-[#29231F] dark:text-[#FAF3EE] shrink-0">
                 {{ localeStore.isAmharic ? `${(item.price * item.quantity).toLocaleString()} ብር` : `ETB ${(item.price * item.quantity).toLocaleString()}` }}
               </div>
             </div>
           </div>
 
-          <!-- Calculation Breakdown -->
-          <div class="space-y-2.5 pt-3 border-t border-gray-100 dark:border-[#382318] text-sm">
+          <!-- Totals -->
+          <div class="space-y-2 pt-3 border-t border-[#EFE6DA] dark:border-[#382318] text-sm">
             <div class="flex justify-between items-center text-[#786B60] dark:text-[#C5B7AF]">
               <span>{{ localeStore.t('subtotal') }}</span>
-              <span class="font-bold text-[#2A1810] dark:text-[#FAF3EE]">{{ localeStore.isAmharic ? `${subtotal.toLocaleString()} ብር` : `ETB ${subtotal.toLocaleString()}` }}</span>
+              <span class="font-semibold text-[#29231F] dark:text-[#FAF3EE]">
+                {{ localeStore.isAmharic ? `${subtotal.toLocaleString()} ብር` : `ETB ${subtotal.toLocaleString()}` }}
+              </span>
             </div>
 
             <div class="flex justify-between items-center text-[#786B60] dark:text-[#C5B7AF]">
               <span>{{ localeStore.t('delivery_fee') }}</span>
-              <span class="font-bold" :class="actualDeliveryFee === 0 ? 'text-[#387A54] dark:text-emerald-400' : 'text-[#2A1810] dark:text-[#FAF3EE]'">
-                {{ fulfillmentMethod === 'Delivery' ? (actualDeliveryFee === 0 ? localeStore.t('free_over_1000') : (localeStore.isAmharic ? `${actualDeliveryFee} ብር` : `ETB ${actualDeliveryFee}`)) : (localeStore.isAmharic ? '0 ብር (ከቅርንጫፍ)' : 'ETB 0 (Pickup)') }}
+              <span class="font-semibold" :class="actualDeliveryFee === 0 ? 'text-[#387A54] dark:text-emerald-400' : 'text-[#29231F] dark:text-[#FAF3EE]'">
+                {{ fulfillmentMethod === 'Delivery'
+                  ? (actualDeliveryFee === 0 ? localeStore.t('free_over_1000') : (localeStore.isAmharic ? `${actualDeliveryFee} ብር` : `ETB ${actualDeliveryFee}`))
+                  : (localeStore.isAmharic ? '0 ብር (ከቅርንጫፍ)' : 'ETB 0 (Pickup)') }}
               </span>
             </div>
 
             <div v-if="discount > 0" class="flex justify-between items-center text-[#387A54] dark:text-emerald-400">
-              <span class="flex items-center space-x-1.5">
-                <span>{{ localeStore.t('promo_discount') }}</span>
-                <span v-if="appliedPromo" class="font-mono text-xs bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded font-bold">
-                  {{ appliedPromo.promotion_name }}
-                </span>
-              </span>
-              <span class="font-bold">- {{ localeStore.isAmharic ? `${discount.toLocaleString()} ብር` : `ETB ${discount.toLocaleString()}` }}</span>
+              <span>{{ localeStore.t('promo_discount') }}</span>
+              <span class="font-semibold">- {{ localeStore.isAmharic ? `${discount.toLocaleString()} ብር` : `ETB ${discount.toLocaleString()}` }}</span>
             </div>
 
-            <div class="pt-3 border-t border-gray-100 dark:border-[#382318] flex justify-between items-center text-lg font-black text-[#2A1810] dark:text-[#FAF3EE]">
-              <span>{{ localeStore.t('grand_total') }}</span>
-              <span class="text-2xl sm:text-3xl font-serif text-[#DE1B54]">{{ localeStore.isAmharic ? `${grandTotal.toLocaleString()} ብር` : `ETB ${grandTotal.toLocaleString()}` }}</span>
+            <div class="pt-3 border-t border-[#EFE6DA] dark:border-[#382318] flex justify-between items-baseline">
+              <span class="text-base font-bold text-[#29231F] dark:text-[#FAF3EE]">{{ localeStore.t('grand_total') }}</span>
+              <span class="text-2xl sm:text-3xl font-heading font-bold text-[#DE1B54]">
+                {{ localeStore.isAmharic ? `${grandTotal.toLocaleString()} ብር` : `ETB ${grandTotal.toLocaleString()}` }}
+              </span>
             </div>
           </div>
 
-          <!-- Coupon Box -->
-          <div class="p-3 bg-[#FAF7F5] dark:bg-[#2A1810] rounded-2xl border border-gray-200 dark:border-[#382318] space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1">
-                <span>🎟️</span>
-                <span>{{ localeStore.t('coupon_code') }}</span>
-              </span>
-              <span v-if="appliedPromo" class="font-mono font-bold text-emerald-800 dark:text-emerald-300 text-[11px]">
-                {{ appliedPromo.promotion_name }} {{ localeStore.isAmharic ? 'ተተግብሯል' : 'Active' }}
-              </span>
-            </div>
-            <div v-if="!appliedPromo" class="flex items-center space-x-2">
-              <input
-                v-model="checkoutPromoInput"
-                @keyup.enter="applyCheckoutPromo"
-                type="text"
-                :placeholder="localeStore.t('coupon_placeholder')"
-                class="flex-1 bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] rounded-xl px-3 py-1.5 text-xs font-mono uppercase text-[#2A1810] dark:text-[#FAF3EE] focus:outline-none focus:border-[#DE1B54]"
-              />
+          <!-- Streamlined Payment Method (Restrained Kenean Palette, No Duplicate Copy Boxes) -->
+          <div class="space-y-4 pt-3 border-t border-[#EFE6DA] dark:border-[#382318]">
+            <h3 class="text-base font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.t('select_payment_method') }}
+            </h3>
+
+            <!-- 3 Clean Options -->
+            <div class="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                @click="applyCheckoutPromo"
-                :disabled="checkoutPromoLoading || !checkoutPromoInput.trim()"
-                class="px-3.5 py-1.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50 shrink-0"
+                @click="paymentMethod = 'telebirr'"
+                class="py-3 px-1.5 sm:px-2.5 rounded-2xl border text-center transition cursor-pointer flex flex-col items-center gap-1 min-w-0"
+                :class="paymentMethod === 'telebirr'
+                  ? 'border-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] ring-1 ring-[#DE1B54]'
+                  : 'border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] dark:bg-[#241710] text-[#553B2D] dark:text-[#E8D8C4] hover:border-[#DE1B54]/50'"
               >
-                {{ checkoutPromoLoading ? '...' : localeStore.t('apply_btn') }}
+                <SvgIcon name="smartphone" class="w-4 h-4" />
+                <span class="text-xs sm:text-sm font-bold">Telebirr</span>
+              </button>
+
+              <button
+                type="button"
+                @click="paymentMethod = 'cbe_birr'"
+                class="py-3 px-1.5 sm:px-2.5 rounded-2xl border text-center transition cursor-pointer flex flex-col items-center gap-1 min-w-0"
+                :class="paymentMethod === 'cbe_birr'
+                  ? 'border-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] ring-1 ring-[#DE1B54]'
+                  : 'border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] dark:bg-[#241710] text-[#553B2D] dark:text-[#E8D8C4] hover:border-[#DE1B54]/50'"
+              >
+                <SvgIcon name="landmark" class="w-4 h-4" />
+                <span class="text-xs sm:text-sm font-bold">CBE Birr</span>
+              </button>
+
+              <button
+                type="button"
+                @click="paymentMethod = 'cod'"
+                class="py-3 px-1.5 sm:px-2.5 rounded-2xl border text-center transition cursor-pointer flex flex-col items-center gap-1 min-w-0"
+                :class="paymentMethod === 'cod'
+                  ? 'border-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] ring-1 ring-[#DE1B54]'
+                  : 'border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] dark:bg-[#241710] text-[#553B2D] dark:text-[#E8D8C4] hover:border-[#DE1B54]/50'"
+              >
+                <SvgIcon name="coins" class="w-4 h-4" />
+                <span class="text-xs sm:text-sm font-bold">{{ localeStore.isAmharic ? 'ጥሬ ገንዘብ' : 'Cash' }}</span>
               </button>
             </div>
-            <div v-else class="flex items-center justify-between text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold bg-white dark:bg-[#1E120B] p-2 rounded-xl border border-emerald-200 dark:border-emerald-800/50">
-              <span>{{ localeStore.t('savings_label') }}: - {{ localeStore.isAmharic ? `${discount.toLocaleString()} ብር` : `ETB ${discount.toLocaleString()}` }}</span>
-              <button type="button" @click="removeCheckoutPromo" class="text-red-600 hover:text-red-800 text-xs font-bold cursor-pointer">
-                {{ localeStore.t('remove_btn') }}
-              </button>
+
+            <!-- Unified Payment Transfer & Receipt Panel (Telebirr / CBE) -->
+            <div
+              v-if="paymentMethod === 'cbe_birr' || paymentMethod === 'telebirr'"
+              class="p-4 rounded-2xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] space-y-4"
+            >
+              <!-- Clean Single Account + Amount Strip -->
+              <div class="p-3.5 rounded-xl bg-white dark:bg-[#1E120B] border border-[#E6DED3] dark:border-[#382318] space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs text-[#786B60] dark:text-[#C5B7AF]">
+                      {{ activePaymentDetails.numberLabel }} · {{ activePaymentDetails.holderValue }}
+                    </div>
+                    <div class="font-mono text-base sm:text-lg font-bold text-[#29231F] dark:text-[#FAF3EE] select-all mt-0.5">
+                      {{ activePaymentDetails.numberValue }}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="copy-active-account-btn"
+                    @click="copyToClipboard(activePaymentDetails.numberValue, 'active_account', activePaymentDetails.holderValue)"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0"
+                    :class="copiedKey === 'active_account'
+                      ? 'bg-[#387A54] text-white border-[#387A54]'
+                      : 'bg-[#F8F3EA] dark:bg-[#2A1810] hover:bg-[#DE1B54] text-[#29231F] dark:text-[#FAF3EE] hover:text-white border-[#E6DED3] dark:border-[#382318]'"
+                  >
+                    <SvgIcon :name="copiedKey === 'active_account' ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                    <span>{{ copiedKey === 'active_account' ? localeStore.t('copied_badge') : (localeStore.isAmharic ? 'ቁጥሩን ቅዳ' : 'Copy') }}</span>
+                  </button>
+                </div>
+
+                <div class="pt-2.5 border-t border-[#EFE6DA] dark:border-[#382318] flex items-center justify-between text-sm">
+                  <span class="text-[#786B60] dark:text-[#C5B7AF]">{{ localeStore.isAmharic ? 'የሚከፈል መጠን' : 'Amount to send' }}</span>
+                  <div class="flex items-center gap-2">
+                    <strong class="text-[#DE1B54]">
+                      {{ localeStore.isAmharic ? `${grandTotal.toLocaleString()} ብር` : `ETB ${grandTotal.toLocaleString()}` }}
+                    </strong>
+                    <button
+                      type="button"
+                      data-testid="copy-amount-btn"
+                      @click="copyToClipboard(String(grandTotal), 'amount', 'Order Amount')"
+                      class="text-xs font-semibold text-[#553B2D] dark:text-[#C5B7AF] hover:text-[#DE1B54] underline cursor-pointer"
+                    >
+                      {{ copiedKey === 'amount' ? localeStore.t('copied_badge') : (localeStore.isAmharic ? 'ቅዳ' : 'Copy') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Receipt Screenshot Upload -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                  <span class="font-semibold text-[#29231F] dark:text-[#FAF3EE]">
+                    {{ localeStore.isAmharic ? 'የክፍያ ስክሪንሾት ያያይዙ' : 'Attach Payment Screenshot' }} <span class="text-[#DE1B54]">*</span>
+                  </span>
+                  <span class="text-xs text-[#786B60] dark:text-[#C5B7AF]">JPG / PNG</span>
+                </div>
+
+                <input
+                  ref="receiptFileInputRef"
+                  type="file"
+                  accept="image/jpeg,image/png,image/jpg,image/webp"
+                  @change="handleScreenshotFile"
+                  class="hidden"
+                  data-testid="receipt-file-input"
+                />
+
+                <!-- Dropzone -->
+                <div
+                  v-if="!screenshotPreview"
+                  role="button"
+                  tabindex="0"
+                  @click="triggerFileBrowse"
+                  @keydown.enter.prevent="triggerFileBrowse"
+                  @keydown.space.prevent="triggerFileBrowse"
+                  @dragover.prevent="isDraggingReceipt = true"
+                  @dragleave.prevent="isDraggingReceipt = false"
+                  @drop.prevent="handleScreenshotDrop"
+                  class="p-5 border-2 border-dashed rounded-2xl text-center transition cursor-pointer bg-white dark:bg-[#1E120B] select-none"
+                  :class="isDraggingReceipt
+                    ? 'border-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822]/60'
+                    : 'border-[#D5C9BC] dark:border-[#4A3124] hover:border-[#DE1B54]'"
+                >
+                  <SvgIcon name="camera" class="w-6 h-6 mx-auto text-[#DE1B54] mb-1.5" />
+                  <div class="text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE]">
+                    {{ localeStore.t('drop_receipt_hint') }}
+                  </div>
+                </div>
+
+                <!-- Preview Card -->
+                <div
+                  v-else
+                  class="p-3 bg-white dark:bg-[#1E120B] rounded-2xl border flex items-center justify-between gap-3"
+                  :class="receiptUploadError
+                    ? 'border-[#DE1B54]'
+                    : (uploadedScreenshotUrl ? 'border-[#387A54]' : 'border-[#E6DED3] dark:border-[#382318]')"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <button
+                      type="button"
+                      @click="isReceiptPreviewOpen = true"
+                      class="relative w-14 h-14 rounded-xl overflow-hidden border border-[#E6DED3] dark:border-[#382318] bg-[#FAF7F3] shrink-0 group cursor-pointer"
+                      :title="localeStore.t('receipt_zoom_hint')"
+                    >
+                      <img :src="screenshotPreview" alt="Receipt preview" class="w-full h-full object-cover" />
+                    </button>
+
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE] truncate max-w-[160px]">
+                        {{ screenshotFileName || 'receipt.jpg' }}
+                      </div>
+                      <div v-if="isUploadingScreenshot" class="text-xs font-semibold text-[#DE1B54]">
+                        {{ localeStore.t('receipt_uploading') }}
+                      </div>
+                      <div v-else-if="receiptUploadError" class="flex items-center gap-2 text-xs font-semibold text-[#DE1B54]">
+                        <span>{{ localeStore.t('receipt_upload_failed') }}</span>
+                        <button type="button" @click="retryScreenshotUpload" class="underline cursor-pointer">
+                          {{ localeStore.t('receipt_retry') }}
+                        </button>
+                      </div>
+                      <div v-else-if="uploadedScreenshotUrl" class="text-xs font-semibold text-[#387A54] dark:text-emerald-400">
+                        ✓ {{ localeStore.t('receipt_uploaded_ready') }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      @click="triggerFileBrowse"
+                      class="text-xs font-semibold text-[#29231F] dark:text-[#FAF3EE] hover:text-[#DE1B54] px-2.5 py-1.5 rounded-lg bg-[#F8F3EA] dark:bg-[#241710] cursor-pointer"
+                    >
+                      {{ localeStore.t('replace_btn') }}
+                    </button>
+                    <button
+                      type="button"
+                      @click="removeScreenshot"
+                      class="text-xs font-semibold text-[#DE1B54] hover:underline cursor-pointer"
+                    >
+                      {{ localeStore.t('remove_receipt_btn') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div v-if="checkoutPromoError" class="text-[11px] text-red-600 font-medium">
-              ⚠️ {{ checkoutPromoError }}
-            </div>
-          </div>
 
-          <!-- Branded Addis Ababa Payment Methods -->
-          <div class="space-y-3 pt-3 border-t border-gray-100 dark:border-[#382318]">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#2A1810] dark:text-[#FAF3EE]">
-                {{ localeStore.t('select_payment_method') }}
-              </h3>
-              <span class="text-[11px] text-[#786B60] dark:text-[#C5B7AF]">{{ localeStore.t('addis_gateway') }}</span>
-            </div>
-
-            <div class="space-y-2.5">
-              <!-- Telebirr -->
-              <label
-                class="flex items-start space-x-3 p-3.5 rounded-2xl border cursor-pointer transition relative"
-                :class="paymentMethod === 'telebirr' ? 'border-[#0072CE] bg-[#0072CE]/5 dark:bg-[#0072CE]/10 shadow-2xs ring-1 ring-[#0072CE]' : 'border-gray-200 dark:border-[#382318] bg-white dark:bg-[#1E120B] hover:border-gray-300'"
-              >
-                <input
-                  type="radio"
-                  value="telebirr"
-                  v-model="paymentMethod"
-                  class="mt-1 text-[#0072CE] focus:ring-[#0072CE]"
-                />
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#0072CE] inline-block"></span>
-                      <span>{{ localeStore.t('telebirr_title') }}</span>
-                    </span>
-                    <span class="text-[10px] font-bold bg-[#0072CE]/15 text-[#0072CE] dark:text-blue-300 px-2 py-0.5 rounded-full flex items-center space-x-1">
-                      <span>🧪</span>
-                      <span>{{ localeStore.isAmharic ? 'የሙከራ ክፍያ (TEST)' : 'TEST MODE' }}</span>
-                    </span>
-                  </div>
-                  <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
-                    {{ localeStore.t('telebirr_desc') }}
-                  </div>
-                </div>
-              </label>
-
-              <!-- CBE Birr -->
-              <label
-                class="flex items-start space-x-3 p-3.5 rounded-2xl border cursor-pointer transition relative"
-                :class="paymentMethod === 'cbe_birr' ? 'border-[#7B2CBF] bg-[#7B2CBF]/5 dark:bg-[#7B2CBF]/10 shadow-2xs ring-1 ring-[#7B2CBF]' : 'border-gray-200 dark:border-[#382318] bg-white dark:bg-[#1E120B] hover:border-gray-300'"
-              >
-                <input
-                  type="radio"
-                  value="cbe_birr"
-                  v-model="paymentMethod"
-                  class="mt-1 text-[#7B2CBF] focus:ring-[#7B2CBF]"
-                />
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#7B2CBF] inline-block"></span>
-                      <span>{{ localeStore.t('cbe_birr_title') }}</span>
-                    </span>
-                    <span class="text-[10px] font-bold bg-[#7B2CBF]/15 text-[#7B2CBF] dark:text-purple-300 px-2 py-0.5 rounded-full flex items-center space-x-1">
-                      <span>🧪</span>
-                      <span>{{ localeStore.isAmharic ? 'የሙከራ ክፍያ (TEST)' : 'TEST MODE' }}</span>
-                    </span>
-                  </div>
-                  <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
-                    {{ localeStore.t('cbe_birr_desc') }}
-                  </div>
-                </div>
-              </label>
-
-              <!-- Chapa (Cards) -->
-              <label
-                class="flex items-start space-x-3 p-3.5 rounded-2xl border cursor-pointer transition relative"
-                :class="paymentMethod === 'chapa' ? 'border-[#00A389] bg-[#00A389]/5 dark:bg-[#00A389]/10 shadow-2xs ring-1 ring-[#00A389]' : 'border-gray-200 dark:border-[#382318] bg-white dark:bg-[#1E120B] hover:border-gray-300'"
-              >
-                <input
-                  type="radio"
-                  value="chapa"
-                  v-model="paymentMethod"
-                  class="mt-1 text-[#00A389] focus:ring-[#00A389]"
-                />
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#00A389] inline-block"></span>
-                      <span>{{ localeStore.t('chapa_title') }}</span>
-                    </span>
-                    <span class="text-[10px] font-bold bg-[#00A389]/15 text-[#00A389] dark:text-emerald-300 px-2 py-0.5 rounded-full flex items-center space-x-1">
-                      <span>🧪</span>
-                      <span>{{ localeStore.isAmharic ? 'የሙከራ ክፍያ (TEST)' : 'TEST MODE' }}</span>
-                    </span>
-                  </div>
-                  <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
-                    {{ localeStore.t('chapa_desc') }}
-                  </div>
-                </div>
-              </label>
-
-              <!-- Cash on Delivery / Counter Pickup -->
-              <label
-                class="flex items-start space-x-3 p-3.5 rounded-2xl border cursor-pointer transition relative"
-                :class="paymentMethod === 'cod' ? 'border-[#DE1B54] bg-[#DE1B54]/5 dark:bg-[#341822]/40 shadow-2xs ring-1 ring-[#DE1B54]' : 'border-gray-200 dark:border-[#382318] bg-white dark:bg-[#1E120B] hover:border-gray-300'"
-              >
-                <input
-                  type="radio"
-                  value="cod"
-                  v-model="paymentMethod"
-                  class="mt-1 text-[#DE1B54] focus:ring-[#DE1B54]"
-                />
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#DE1B54] inline-block"></span>
-                      <span>{{ fulfillmentMethod === 'Pickup' ? (localeStore.isAmharic ? 'በቅርንጫፍ ሲረከቡ የሚከፈል (ጥሬ ገንዘብ / ፖስ)' : 'Cash on Pickup (Cash / POS)') : localeStore.t('cod_title') }}</span>
-                    </span>
-                    <span class="text-[10px] font-bold bg-gray-100 dark:bg-[#2A1810] text-[#786B60] dark:text-[#C5B7AF] px-2 py-0.5 rounded-full">
-                      {{ fulfillmentMethod === 'Pickup' ? (localeStore.isAmharic ? 'በመደብር የሚከፈል' : 'Pay at counter') : localeStore.t('zero_upfront') }}
-                    </span>
-                  </div>
-                  <div class="text-[11px] text-[#786B60] dark:text-[#C5B7AF] mt-0.5">
-                    {{ fulfillmentMethod === 'Pickup' ? (localeStore.isAmharic ? 'ትዕዛዝዎን ከቅርንጫፉ ዴስክ ሲረከቡ በጥሬ ገንዘብ ወይም በካርድ ይክፈሉ።' : 'Pay with cash or card upon collecting your order at the counter.') : localeStore.t('cod_desc') }}
-                  </div>
-                </div>
-              </label>
+            <!-- Cash Helper Line -->
+            <div
+              v-else
+              class="p-4 rounded-2xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] text-sm text-[#553B2D] dark:text-[#E8D8C4]"
+            >
+              {{ fulfillmentMethod === 'Pickup'
+                ? (localeStore.isAmharic ? 'ትዕዛዝዎን ከቅርንጫፉ ሲረከቡ በጥሬ ገንዘብ ይክፈሉ።' : 'Pay in cash when picking up your order at the branch counter.')
+                : (localeStore.isAmharic ? 'ትዕዛዙ ሲደርስዎት በጥሬ ገንዘብ ይክፈሉ።' : 'Pay in cash to our Dessie courier when your order arrives.') }}
             </div>
           </div>
 
           <!-- Error Alert Banner -->
-          <div v-if="orderError" class="p-3.5 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 text-xs text-[#B84B42] rounded-xl flex items-start space-x-2">
-            <span class="shrink-0">⚠️</span>
+          <div v-if="orderError" class="p-3.5 bg-[#FAF0F0] dark:bg-rose-950/40 border border-[#E8C4C4] dark:border-rose-900/60 text-sm text-[#8B3029] dark:text-rose-200 rounded-xl flex items-start gap-2">
+            <SvgIcon name="alert-triangle" class="w-4 h-4 text-[#DE1B54] shrink-0 mt-0.5" />
             <span>{{ orderError }}</span>
           </div>
 
-          <!-- Place Order Button -->
+          <!-- Place Order CTA -->
           <button
             type="submit"
-            :disabled="isSubmitting || (fulfillmentMethod === 'Delivery' && selectedZoneId === 'outside') || cartStore.hasSoldOutItems || !isBranchShoppingEnabled"
-            class="w-full py-4 min-h-[48px] bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-md transition active:scale-98 cursor-pointer flex items-center justify-center space-x-2"
+            :disabled="isSubmitting || (fulfillmentMethod === 'Delivery' && selectedZoneId === 'outside') || cartStore.hasSoldOutItems || (selectedCheckoutBranchId && !isBranchShoppingEnabled)"
+            class="w-full py-4 min-h-[52px] bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm sm:text-base font-bold rounded-2xl shadow-sm transition active:scale-99 cursor-pointer flex items-center justify-center gap-2"
           >
-            <span v-if="isSubmitting" class="animate-spin inline-block mr-1">⌛</span>
-            <span>
-              {{ isSubmitting ? localeStore.t('confirming_bakery') : (localeStore.isAmharic ? `${localeStore.t('place_order_btn')} · ${grandTotal.toLocaleString()} ብር →` : `${localeStore.t('place_order_btn')} · ETB ${grandTotal.toLocaleString()} →`) }}
+            <SvgIcon v-if="isSubmitting" name="refresh-cw" class="w-4 h-4 animate-spin" />
+            <span v-if="!selectedCheckoutBranchId">
+              {{ localeStore.isAmharic ? 'እባክዎ መጀመሪያ ቅርንጫፍ ይምረጡ' : 'Select a Branch to Place Order' }}
+            </span>
+            <span v-else>
+              {{ isSubmitting
+                ? localeStore.t('confirming_bakery')
+                : (localeStore.isAmharic
+                    ? `${localeStore.t('place_order_btn')} · ${grandTotal.toLocaleString()} ብር`
+                    : `${localeStore.t('place_order_btn')} · ETB ${grandTotal.toLocaleString()}`) }}
             </span>
           </button>
 
-          <!-- Security Badges Reassurance -->
-          <div class="pt-2 border-t border-gray-100 dark:border-[#382318] flex items-center justify-center space-x-4 text-[10px] text-[#786B60] dark:text-[#C5B7AF]">
-            <span class="flex items-center space-x-1">
-              <span>🔒</span>
-              <span>{{ localeStore.t('encrypted_badge') }}</span>
-            </span>
-            <span>&bull;</span>
-            <span class="flex items-center space-x-1">
-              <span>⏱️</span>
-              <span>{{ localeStore.t('live_tracking_badge') }}</span>
-            </span>
-            <span>&bull;</span>
-            <span class="flex items-center space-x-1">
-              <span>🍞</span>
-              <span>{{ localeStore.t('fresh_baked_badge') }}</span>
-            </span>
+          <!-- Clean Honest Promise Line -->
+          <p class="text-center text-xs text-[#786B60] dark:text-[#C5B7AF]">
+            {{ localeStore.isAmharic
+              ? 'በደሴ ትኩስ የተጋገረ · በቅርንጫፍ የሚረጋገጥ ትዕዛዝ'
+              : 'Freshly baked in Dessie · Live branch verification' }}
+          </p>
+        </div>
+      </form>
+
+      <!-- Full Receipt Preview Lightbox Modal -->
+      <div
+        v-if="isReceiptPreviewOpen && screenshotPreview"
+        @click="isReceiptPreviewOpen = false"
+        class="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 cursor-pointer"
+      >
+        <div
+          @click.stop
+          class="bg-white dark:bg-[#1E120B] border border-[#E6DED3] dark:border-[#382318] rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 cursor-default"
+        >
+          <div class="flex items-center justify-between border-b border-[#EFE6DA] dark:border-[#382318] pb-3">
+            <h3 class="text-base font-heading font-bold text-[#29231F] dark:text-[#FAF3EE]">
+              {{ localeStore.isAmharic ? 'የክፍያ ደረሰኝ ቅድመ እይታ' : 'Payment Receipt Preview' }}
+            </h3>
+            <button
+              type="button"
+              @click="isReceiptPreviewOpen = false"
+              class="p-1.5 rounded-xl text-[#786B60] hover:text-[#29231F] dark:hover:text-white cursor-pointer"
+            >
+              <SvgIcon name="x" class="w-4 h-4" />
+            </button>
+          </div>
+
+          <div class="max-h-[70vh] overflow-auto rounded-2xl bg-[#F8F3EA] dark:bg-[#150A05] p-2 flex items-center justify-center border border-[#E6DED3] dark:border-[#382318]">
+            <img
+              :src="screenshotPreview"
+              alt="Full payment receipt preview"
+              class="max-w-full max-h-[64vh] object-contain rounded-xl"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              @click="isReceiptPreviewOpen = false; triggerFileBrowse();"
+              class="px-4 py-2 rounded-xl border border-[#E6DED3] dark:border-[#382318] text-sm font-semibold text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54] cursor-pointer"
+            >
+              {{ localeStore.t('replace_btn') }}
+            </button>
+            <button
+              type="button"
+              @click="isReceiptPreviewOpen = false"
+              class="px-4 py-2 rounded-xl bg-[#DE1B54] hover:bg-[#C51345] text-white text-sm font-bold cursor-pointer"
+            >
+              {{ localeStore.isAmharic ? 'ዝጋ' : 'Done' }}
+            </button>
           </div>
         </div>
       </div>
-    </form>
 
-    <!-- Simulated Test Payment Modal (Telebirr, CBE Birr, Chapa) -->
-    <TestPaymentModal
-      :is-open="isTestPaymentModalOpen"
-      :order="activeTestOrder"
-      :payment-method="paymentMethod"
-      :is-amharic="localeStore.isAmharic"
-      @success="onTestPaymentSuccess"
-      @failed="onTestPaymentFailed"
-      @cancelled="onTestPaymentCancelled"
-      @close="isTestPaymentModalOpen = false"
-    />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBranchStore } from '../../stores/branch';
 import { useCartStore } from '../../stores/cart';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
 import { useLocaleStore } from '../../stores/locale';
-import TestPaymentModal from '../../components/TestPaymentModal.vue';
 import api from '../../api';
 
 const router = useRouter();
@@ -714,13 +878,209 @@ const authStore = useAuthStore();
 const toastStore = useToastStore();
 const localeStore = useLocaleStore();
 
-// Test Payment Modal State
-const isTestPaymentModalOpen = ref(false);
-const activeTestOrder = ref(null);
+const ETHIOPIAN_PHONE_REGEX = /^(?:\+251|0)?[97]\d{8}$/;
+
+// Ethiopian Digital Payment Account Config (Synced with Backend Business Info)
+const paymentAccounts = ref({
+  cbeAccountNumber: '1000198273645',
+  cbeAccountHolder: 'Kenean Cake & Bread Bakery',
+  telebirrNumber: '0911223344',
+  telebirrName: 'Kenean Cake & Bread Bakery',
+});
+
+const copiedKey = ref(null);
+let copyResetTimer = null;
+
+async function copyToClipboard(textValue, keyId, label = 'Value') {
+  const cleanText = String(textValue || '').trim();
+  if (!cleanText) return;
+
+  let copied = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(cleanText);
+      copied = true;
+    }
+  } catch {
+    copied = false;
+  }
+
+  if (!copied) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = cleanText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (copied) {
+    copiedKey.value = keyId;
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      if (copiedKey.value === keyId) {
+        copiedKey.value = null;
+      }
+    }, 2500);
+
+    toastStore.success(
+      localeStore.isAmharic
+        ? `${cleanText} ወደ ቅንጥብ ሰሌዳ ተቀድቷል!`
+        : `Copied ${cleanText} (${label}) to clipboard!`
+    );
+  } else {
+    toastStore.warning(
+      localeStore.isAmharic
+        ? 'መቅዳት አልተቻለም፣ እባክዎ ቁጥሩን በእጅ ይቅዱ።'
+        : 'Could not access clipboard automatically. Please select and copy the number.'
+    );
+  }
+}
+
+const activePaymentDetails = computed(() => {
+  if (paymentMethod.value === 'cbe_birr') {
+    return {
+      providerKey: 'cbe',
+      numberLabel: localeStore.isAmharic ? 'የሲቢኢ ሂሳብ ቁጥር' : 'CBE Account Number',
+      numberValue: paymentAccounts.value.cbeAccountNumber,
+      holderValue: paymentAccounts.value.cbeAccountHolder,
+    };
+  }
+  return {
+    providerKey: 'telebirr',
+    numberLabel: localeStore.isAmharic ? 'የቴሌብር ቁጥር' : 'Telebirr Number',
+    numberValue: paymentAccounts.value.telebirrNumber,
+    holderValue: paymentAccounts.value.telebirrName,
+  };
+});
+
+// Payment Screenshot State
+const receiptFileInputRef = ref(null);
+const screenshotFile = ref(null);
+const screenshotPreview = ref(null);
+const screenshotFileName = ref('');
+const uploadedScreenshotUrl = ref('');
+const isUploadingScreenshot = ref(false);
+const receiptUploadError = ref(null);
+const isDraggingReceipt = ref(false);
+const isReceiptPreviewOpen = ref(false);
+let activeUploadPromise = null;
+let currentPreviewObjectUrl = null;
+
+function revokePreviewUrl() {
+  if (currentPreviewObjectUrl) {
+    URL.revokeObjectURL(currentPreviewObjectUrl);
+    currentPreviewObjectUrl = null;
+  }
+}
+
+function triggerFileBrowse() {
+  if (receiptFileInputRef.value) {
+    receiptFileInputRef.value.value = '';
+    receiptFileInputRef.value.click();
+  }
+}
+
+function processSelectedScreenshotFile(file) {
+  if (!file) return;
+
+  if (!file.type.match(/^image\/(jpeg|png|jpg|webp)$/i)) {
+    toastStore.error(localeStore.isAmharic ? 'እባክዎ ትክክለኛ ምስል ይምረጡ (JPG, PNG, WEBP)።' : 'Please select a valid image file (JPG, PNG, WEBP).');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toastStore.error(localeStore.isAmharic ? 'የምስሉ መጠን ከ 5MB መብለጥ የለበትም።' : 'Screenshot size must not exceed 5MB.');
+    return;
+  }
+
+  revokePreviewUrl();
+  currentPreviewObjectUrl = URL.createObjectURL(file);
+  screenshotPreview.value = currentPreviewObjectUrl;
+  screenshotFile.value = file;
+  screenshotFileName.value = file.name;
+  uploadedScreenshotUrl.value = '';
+  receiptUploadError.value = null;
+
+  startBackgroundScreenshotUpload(file);
+}
+
+function startBackgroundScreenshotUpload(file) {
+  isUploadingScreenshot.value = true;
+  receiptUploadError.value = null;
+
+  const formData = new FormData();
+  formData.append('screenshot', file);
+
+  const uploadTask = api.post('/payments/upload-screenshot', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+    .then((uploadRes) => {
+      if (screenshotFile.value === file) {
+        uploadedScreenshotUrl.value = uploadRes.data?.url || '';
+      }
+      return uploadedScreenshotUrl.value;
+    })
+    .catch((err) => {
+      if (screenshotFile.value === file) {
+        receiptUploadError.value = err.response?.data?.message || 'Upload failed';
+      }
+      return '';
+    })
+    .finally(() => {
+      if (screenshotFile.value === file) {
+        isUploadingScreenshot.value = false;
+      }
+      if (activeUploadPromise === uploadTask) {
+        activeUploadPromise = null;
+      }
+    });
+
+  activeUploadPromise = uploadTask;
+  return uploadTask;
+}
+
+function retryScreenshotUpload() {
+  if (screenshotFile.value) {
+    startBackgroundScreenshotUpload(screenshotFile.value);
+  }
+}
+
+function handleScreenshotFile(e) {
+  const file = e.target.files?.[0];
+  processSelectedScreenshotFile(file);
+}
+
+function handleScreenshotDrop(e) {
+  isDraggingReceipt.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  processSelectedScreenshotFile(file);
+}
+
+function removeScreenshot() {
+  revokePreviewUrl();
+  screenshotFile.value = null;
+  screenshotPreview.value = null;
+  screenshotFileName.value = '';
+  uploadedScreenshotUrl.value = '';
+  receiptUploadError.value = null;
+  isUploadingScreenshot.value = false;
+  isReceiptPreviewOpen.value = false;
+  activeUploadPromise = null;
+  if (receiptFileInputRef.value) {
+    receiptFileInputRef.value.value = '';
+  }
+}
 
 // Form States
 const fulfillmentMethod = ref(cartStore.fulfillmentMethod || 'Delivery');
-const paymentMethod = ref('telebirr'); // Modern default: Telebirr
+const paymentMethod = ref('telebirr');
 const baseDeliveryFee = ref(60);
 const selectedZoneId = ref(null);
 const activeZones = ref([]);
@@ -730,19 +1090,48 @@ const orderError = ref(null);
 const loadingZones = ref(false);
 const hasRestoredDraft = ref(false);
 
+// Account-tracked Contact & Optional Notes Toggles
+const editingContact = ref(false);
+const showOrderNotes = ref(false);
+
 // Address Management
 const savedAddresses = ref([]);
-const addressMode = ref('saved'); // 'saved' or 'custom'
+const addressMode = ref('saved');
 const selectedAddressId = ref(null);
 const saveAddressForLater = ref(false);
 
 const timeSlots = computed(() => [
-  { period: localeStore.isAmharic ? '🌅 ጥዋት' : '🌅 Morning', time: '08:00 – 11:00 AM', value: 'Morning (08:00 - 11:00 AM)' },
-  { period: localeStore.isAmharic ? '☀️ ቀትር' : '☀️ Midday', time: '11:00 AM – 02:00 PM', value: 'Midday (11:00 AM - 02:00 PM)' },
-  { period: localeStore.isAmharic ? '🌇 ከሰዓት' : '🌇 Afternoon', time: '02:00 – 05:00 PM', value: 'Afternoon (02:00 - 05:00 PM)' },
-  { period: localeStore.isAmharic ? '🌙 ምሽት' : '🌙 Evening', time: '05:00 – 08:00 PM', value: 'Evening (05:00 - 08:00 PM)' },
+  {
+    key: 'morning',
+    icon: 'sun',
+    period: localeStore.t('time_morning'),
+    time: '8:00–11:00 AM',
+    value: 'Morning (8:00–11:00 AM)',
+  },
+  {
+    key: 'afternoon',
+    icon: 'clock',
+    period: localeStore.t('time_afternoon'),
+    time: '2:00–5:00 PM',
+    value: 'Afternoon (2:00–5:00 PM)',
+  },
+  {
+    key: 'evening',
+    icon: 'moon',
+    period: localeStore.t('time_evening'),
+    time: '5:00–8:00 PM',
+    value: 'Evening (5:00–8:00 PM)',
+  },
 ]);
-const selectedTimeSlot = ref('Morning (08:00 - 11:00 AM)');
+const selectedTimeSlot = ref('Morning (8:00–11:00 AM)');
+
+function normalizeTimeSlot(rawSlot) {
+  if (!rawSlot || typeof rawSlot !== 'string') return 'Morning (8:00–11:00 AM)';
+  const s = rawSlot.toLowerCase();
+  if (s.includes('afternoon') || s.includes('2:00')) return 'Afternoon (2:00–5:00 PM)';
+  if (s.includes('evening') || s.includes('5:00–8') || s.includes('05:00 - 08')) return 'Evening (5:00–8:00 PM)';
+  return 'Morning (8:00–11:00 AM)';
+}
 
 const customer = ref({
   name: '',
@@ -752,24 +1141,66 @@ const customer = ref({
   notes: '',
 });
 
-// Computed Branch & Cart
-const branchId = computed(() => {
-  const bList = branchStore.branches || [];
-  const candidateId = Number(cartStore.branchId || branchStore.selectedBranchId);
-  const exists = bList.some((b) => b.branch_id === candidateId);
-  if (exists) return candidateId;
-  if (branchStore.selectedBranch?.branch_id) return branchStore.selectedBranch.branch_id;
-  if (bList.length > 0) return bList[0].branch_id;
-  return 1;
+const accountName = computed(() => String(authStore.user?.full_name || '').trim());
+const accountPhone = computed(() => String(authStore.user?.phone || '').trim());
+const hasValidAccountContact = computed(() => {
+  const cleanAccountPhone = accountPhone.value.replace(/[\s\-]/g, '');
+  return Boolean(accountName.value) && ETHIOPIAN_PHONE_REGEX.test(cleanAccountPhone);
 });
 
+const trackedDisplayName = computed(() => {
+  if (editingContact.value && customer.value.name.trim()) {
+    return customer.value.name.trim();
+  }
+  return accountName.value || customer.value.name.trim() || (localeStore.isAmharic ? 'ደንበኛ' : 'Customer');
+});
+
+const trackedDisplayPhone = computed(() => {
+  if (editingContact.value && customer.value.phone.trim()) {
+    return customer.value.phone.trim();
+  }
+  return accountPhone.value || customer.value.phone.trim() || '';
+});
+
+function syncCustomerFromAuth() {
+  if (!authStore.user || editingContact.value) return;
+  if (accountName.value) customer.value.name = accountName.value;
+  if (accountPhone.value) customer.value.phone = accountPhone.value;
+  if (authStore.user.email) customer.value.email = authStore.user.email;
+}
+
+function toggleRecipientEdit() {
+  editingContact.value = !editingContact.value;
+  if (!editingContact.value) {
+    syncCustomerFromAuth();
+  }
+}
+
+watch(
+  () => authStore.user,
+  () => {
+    syncCustomerFromAuth();
+  },
+  { immediate: true, deep: true }
+);
+
+// Branch state for checkout
+const selectedCheckoutBranchId = ref(
+  (branchStore.selectedBranchId && branchStore.selectedBranchId !== 'all')
+    ? Number(branchStore.selectedBranchId)
+    : (cartStore.branchId && cartStore.branchId !== 'all' ? Number(cartStore.branchId) : null)
+);
+
+const branchId = computed(() => selectedCheckoutBranchId.value);
+
 const currentBranch = computed(() => {
+  if (!selectedCheckoutBranchId.value) return null;
   const bList = branchStore.branches || [];
-  return bList.find((b) => b.branch_id === branchId.value) || branchStore.selectedBranch;
+  return bList.find((b) => b.branch_id === selectedCheckoutBranchId.value) || null;
 });
 
 const currentBranchName = computed(() => {
-  return currentBranch.value?.branch_name || branchDetails.value?.branch_name || 'Dessie Branch';
+  return currentBranch.value?.branch_name || (selectedCheckoutBranchId.value ? 'Dessie Branch' : (localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (ደሴ)' : 'All Branches (Dessie)'));
 });
 
 const currentBranchCity = computed(() => {
@@ -781,17 +1212,22 @@ const currentBranchAddress = computed(() => {
 });
 
 const isBranchShoppingEnabled = computed(() => {
-  return branchStore.isBranchShoppingEnabled(branchId.value);
+  if (!selectedCheckoutBranchId.value) return true;
+  return branchStore.isBranchShoppingEnabled(selectedCheckoutBranchId.value);
 });
 
+async function setCheckoutBranch(targetId) {
+  const numId = Number(targetId);
+  selectedCheckoutBranchId.value = numId;
+  branchStore.setSelectedBranch(numId);
+  orderError.value = null;
+  await Promise.all([
+    loadBranchAndZones(numId),
+    cartStore.revalidateForBranch(numId),
+  ]);
+}
+
 const cartItems = computed(() => cartStore.items);
-
-// Promo code handling
-const checkoutPromoInput = ref('');
-const checkoutPromoLoading = ref(false);
-const checkoutPromoError = ref('');
-
-const appliedPromo = computed(() => cartStore.appliedPromo);
 const discount = computed(() => cartStore.discountAmount);
 
 const subtotal = computed(() => {
@@ -800,7 +1236,7 @@ const subtotal = computed(() => {
 
 const actualDeliveryFee = computed(() => {
   if (fulfillmentMethod.value !== 'Delivery') return 0;
-  if (subtotal.value >= 1000) return 0; // Free delivery promotion over 1000 ETB
+  if (subtotal.value >= 1000) return 0;
   return baseDeliveryFee.value;
 });
 
@@ -808,7 +1244,7 @@ const grandTotal = computed(() => {
   return Math.max(0, (subtotal.value - discount.value) + actualDeliveryFee.value);
 });
 
-// Draft Persistence Key
+// Draft Persistence
 const DRAFT_KEY = 'sweetbakes_checkout_draft';
 
 function saveDraftToStorage() {
@@ -819,6 +1255,7 @@ function saveDraftToStorage() {
       email: customer.value.email,
       address: customer.value.address,
       notes: customer.value.notes,
+      editingContact: editingContact.value,
       fulfillmentMethod: fulfillmentMethod.value,
       selectedTimeSlot: selectedTimeSlot.value,
       selectedZoneId: selectedZoneId.value,
@@ -839,13 +1276,19 @@ function restoreDraftFromStorage() {
     if (!stored) return false;
     const draft = JSON.parse(stored);
     if (draft && typeof draft === 'object') {
-      if (draft.name) customer.value.name = draft.name;
-      if (draft.phone) customer.value.phone = draft.phone;
+      if (draft.editingContact) {
+        editingContact.value = true;
+        if (draft.name) customer.value.name = draft.name;
+        if (draft.phone) customer.value.phone = draft.phone;
+      }
       if (draft.email) customer.value.email = draft.email;
       if (draft.address) customer.value.address = draft.address;
-      if (draft.notes) customer.value.notes = draft.notes;
+      if (draft.notes) {
+        customer.value.notes = draft.notes;
+        showOrderNotes.value = true;
+      }
       if (draft.fulfillmentMethod) fulfillmentMethod.value = draft.fulfillmentMethod;
-      if (draft.selectedTimeSlot) selectedTimeSlot.value = draft.selectedTimeSlot;
+      if (draft.selectedTimeSlot) selectedTimeSlot.value = normalizeTimeSlot(draft.selectedTimeSlot);
       if (draft.selectedZoneId) selectedZoneId.value = draft.selectedZoneId;
       if (draft.paymentMethod) paymentMethod.value = draft.paymentMethod;
       if (draft.addressMode) addressMode.value = draft.addressMode;
@@ -862,11 +1305,10 @@ function restoreDraftFromStorage() {
 function clearSavedDraft() {
   localStorage.removeItem(DRAFT_KEY);
   hasRestoredDraft.value = false;
-  if (authStore.user) {
-    customer.value.name = authStore.user.full_name || '';
-    customer.value.phone = authStore.user.phone || '';
-    customer.value.email = authStore.user.email || '';
-  } else {
+  editingContact.value = false;
+  showOrderNotes.value = false;
+  syncCustomerFromAuth();
+  if (!authStore.user) {
     customer.value.name = '';
     customer.value.phone = '';
     customer.value.email = '';
@@ -877,9 +1319,8 @@ function clearSavedDraft() {
   toastStore.info(localeStore.isAmharic ? 'የትዕዛዝ ቅጹ ጸድቷል።' : 'Checkout draft cleared.');
 }
 
-// Watchers for persistent state
 watch(
-  [customer, fulfillmentMethod, selectedTimeSlot, selectedZoneId, paymentMethod, addressMode, selectedAddressId, saveAddressForLater],
+  [customer, fulfillmentMethod, selectedTimeSlot, selectedZoneId, paymentMethod, addressMode, selectedAddressId, saveAddressForLater, editingContact],
   () => {
     saveDraftToStorage();
   },
@@ -897,10 +1338,12 @@ function selectSavedAddress(addr) {
   customer.value.address = addr.street;
   if (addr.notes) {
     customer.value.notes = addr.notes;
+    showOrderNotes.value = true;
   }
-  // If address region matches an active zone, match it
   if (addr.region && activeZones.value.length > 0) {
-    const match = activeZones.value.find((z) => z.zone_name.toLowerCase().includes(addr.region.toLowerCase()) || addr.region.toLowerCase().includes(z.zone_name.toLowerCase()));
+    const match = activeZones.value.find(
+      (z) => z.zone_name.toLowerCase().includes(addr.region.toLowerCase()) || addr.region.toLowerCase().includes(z.zone_name.toLowerCase())
+    );
     if (match) {
       selectedZoneId.value = match.zone_id;
       baseDeliveryFee.value = parseFloat(match.delivery_fee) || 60;
@@ -927,7 +1370,6 @@ async function fetchUserAddresses() {
     const res = await api.get('/addresses');
     savedAddresses.value = Array.isArray(res.data) ? res.data : [];
     if (savedAddresses.value.length > 0) {
-      // Default to saved address mode unless user was already in custom mode
       if (!customer.value.address) {
         const def = savedAddresses.value.find((a) => a.is_default) || savedAddresses.value[0];
         selectSavedAddress(def);
@@ -980,83 +1422,86 @@ async function recheckStock() {
   toastStore.info(localeStore.isAmharic ? `የክምችት ሁኔታ ለ${localeStore.tBranch(currentBranchName.value)} ተረጋግጧል።` : `Stock status verified for ${currentBranchName.value} Branch.`);
 }
 
-async function applyCheckoutPromo() {
-  const code = checkoutPromoInput.value.trim().toUpperCase();
-  if (!code) {
-    checkoutPromoError.value = 'Please enter a valid coupon code.';
-    return;
-  }
-  checkoutPromoLoading.value = true;
-  checkoutPromoError.value = '';
-  try {
-    const res = await api.post('/promotions/validate', {
-      code,
-      subtotal: subtotal.value,
-      branch_id: branchId.value,
-    });
-    if (res.data?.valid) {
-      cartStore.setPromo(res.data);
-      checkoutPromoInput.value = '';
-      toastStore.success(res.data.message || `Coupon ${code} applied successfully!`);
-    } else {
-      checkoutPromoError.value = res.data?.message || 'Invalid promotion code.';
-    }
-  } catch (err) {
-    checkoutPromoError.value = err.response?.data?.message || 'Invalid or expired promotion code.';
-  } finally {
-    checkoutPromoLoading.value = false;
-  }
-}
-
-function removeCheckoutPromo() {
-  cartStore.removePromo();
-  toastStore.info(localeStore.isAmharic ? 'የማስተዋወቂያ ቅናሽ ተሰርዟል።' : 'Promotion removed.');
-}
-
 watch(
-  () => branchId.value,
+  () => branchStore.selectedBranchId,
   async (newId) => {
-    if (newId) {
-      await loadBranchAndZones(newId);
-      await cartStore.revalidateForBranch(newId);
+    if (newId && newId !== 'all') {
+      selectedCheckoutBranchId.value = Number(newId);
+      await Promise.all([
+        loadBranchAndZones(Number(newId)),
+        cartStore.revalidateForBranch(Number(newId)),
+      ]);
+    } else {
+      selectedCheckoutBranchId.value = null;
+      activeZones.value = [];
+      selectedZoneId.value = null;
+      branchDetails.value = null;
     }
-  },
-  { immediate: true }
+  }
 );
 
+async function loadPaymentAccounts() {
+  try {
+    const res = await api.get('/business-info');
+    if (res.data) {
+      paymentAccounts.value = {
+        cbeAccountNumber: res.data.cbe_account_number || '1000198273645',
+        cbeAccountHolder: res.data.cbe_account_holder || 'Kenean Cake & Bread Bakery',
+        telebirrNumber: res.data.telebirr_number || '0911223344',
+        telebirrName: res.data.telebirr_name || 'Kenean Cake & Bread Bakery',
+      };
+    }
+  } catch {
+    // Default accounts remain intact
+  }
+}
+
 onMounted(async () => {
-  // 0. Enforce authentication on checkout
   if (!authStore.isAuthenticated) {
     toastStore.info(localeStore.isAmharic ? 'ወደ ክፍያ ለመቀጠል እባክዎ ይግቡ ወይም ይመዝገቡ።' : 'Please sign in or create an account to proceed to checkout.');
     router.push({ path: '/login', query: { redirect: '/checkout' } });
     return;
   }
 
-  // 1. Fetch branch data if needed
+  loadPaymentAccounts();
+
   if (branchStore.branches.length === 0) {
     await branchStore.fetchBranches();
   }
 
-  // 2. Restore Draft from LocalStorage
   const restored = restoreDraftFromStorage();
   hasRestoredDraft.value = restored;
 
-  // 3. Populate default user info if still blank
-  if (authStore.user) {
-    if (!customer.value.name) customer.value.name = authStore.user.full_name || '';
-    if (!customer.value.phone) customer.value.phone = authStore.user.phone || '';
-  }
+  // Always auto-track customer info from logged-in account unless overridden
+  syncCustomerFromAuth();
 
-  // 4. Fetch Saved Addresses & Active Zones
-  await Promise.all([
-    fetchUserAddresses(),
-    loadBranchAndZones(branchId.value),
-    cartStore.revalidateForBranch(branchId.value),
-  ]);
+  await fetchUserAddresses();
+
+  if (selectedCheckoutBranchId.value) {
+    await Promise.all([
+      loadBranchAndZones(selectedCheckoutBranchId.value),
+      cartStore.revalidateForBranch(selectedCheckoutBranchId.value),
+    ]);
+  }
+});
+
+onUnmounted(() => {
+  revokePreviewUrl();
+  if (copyResetTimer) clearTimeout(copyResetTimer);
 });
 
 async function handlePlaceOrder() {
   orderError.value = null;
+
+  if (!selectedCheckoutBranchId.value) {
+    orderError.value = localeStore.isAmharic
+      ? 'እባክዎ ትዕዛዝዎን ለማጠናቀቅ የተወሰነ የዳቦ ቤት ቅርንጫፍ ይምረጡ።'
+      : 'Please select a specific bakery branch to fulfill your order.';
+    toastStore.warning(orderError.value);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    branchStore.openPicker();
+    return;
+  }
 
   if (!isBranchShoppingEnabled.value) {
     orderError.value = 'Sorry, this branch is currently unavailable for shopping.';
@@ -1072,22 +1517,22 @@ async function handlePlaceOrder() {
   }
 
   if (cartItems.value.length === 0) {
-    orderError.value = localeStore.isAmharic ? 'የእርስዎ ቅርጫት ባዶ ነው። እባክዎ ከማዘዝዎ በፊት ምርቶችን ይጨምሩ።' : 'Your shopping bag is empty. Please add items before checking out.';
+    orderError.value = localeStore.isAmharic ? 'የእርስዎ ቅርጫት ባዶ ነው።' : 'Your shopping bag is empty.';
     return;
   }
 
   if (cartStore.hasSoldOutItems) {
-    orderError.value = localeStore.isAmharic 
-      ? `አንዳንድ በቅርጫትዎ ውስጥ ያሉ ምርቶች በ${localeStore.tBranch(currentBranchName.value)} ቅርንጫፍ አልቀዋል። እባክዎ ከማዘዝዎ በፊት ቅርጫትዎን ያረጋግጡ።` 
-      : `Some items in your bag are sold out at ${currentBranchName.value} Branch. Please review your bag before checkout.`;
+    orderError.value = localeStore.isAmharic
+      ? `አንዳንድ ምርቶች በ${localeStore.tBranch(currentBranchName.value)} ቅርንጫፍ አልቀዋል።`
+      : `Some items in your bag are sold out at ${currentBranchName.value} Branch.`;
     return;
   }
 
   if (fulfillmentMethod.value === 'Delivery') {
     if (selectedZoneId.value === 'outside') {
-      orderError.value = localeStore.isAmharic 
-        ? `${localeStore.tBranch(currentBranchName.value)} ቅርንጫፍ ከተመደበው የ${currentBranchCity.value === 'Dessie' ? 'ደሴ' : currentBranchCity.value} የሽፋን ክልል ውጭ አያደርስም። እባክዎ በ${currentBranchCity.value === 'Dessie' ? 'ደሴ' : currentBranchCity.value} ውስጥ ያለ ንቁ የማድረሻ ክልል ይምረጡ ወይም ከመደብር መውሰድን ይምረጡ።` 
-        : `${currentBranchName.value} branch delivers only within active zones in ${currentBranchCity.value}. Delivery outside ${currentBranchCity.value} is restricted. Please select an active delivery zone or choose Shop Pickup.`;
+      orderError.value = localeStore.isAmharic
+        ? `${localeStore.tBranch(currentBranchName.value)} ከ${currentBranchCity.value === 'Dessie' ? 'ደሴ' : currentBranchCity.value} ክልል ውጭ አያደርስም።`
+        : `${currentBranchName.value} delivers only within active zones in ${currentBranchCity.value}.`;
       return;
     }
     if (!selectedZoneId.value && activeZones.value.length > 0) {
@@ -1100,31 +1545,67 @@ async function handlePlaceOrder() {
     }
   }
 
-  if (!customer.value.name || !customer.value.name.trim()) {
+  // Track contact automatically from logged-in account (unless explicitly overridden)
+  const effectiveName = (!editingContact.value && accountName.value)
+    ? accountName.value
+    : (customer.value.name || accountName.value || '').trim();
+  const effectivePhoneRaw = (!editingContact.value && accountPhone.value)
+    ? accountPhone.value
+    : (customer.value.phone || accountPhone.value || '').trim();
+
+  if (!effectiveName) {
+    editingContact.value = true;
     orderError.value = localeStore.isAmharic ? 'እባክዎ ሙሉ ስምዎን ያስገቡ።' : 'Please provide your full contact name.';
     return;
   }
 
-  if (!customer.value.phone || !customer.value.phone.trim()) {
-    orderError.value = localeStore.isAmharic ? 'እባክዎ ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ።' : 'Please provide a valid Ethiopian contact phone number.';
+  const cleanPhone = effectivePhoneRaw.replace(/[\s\-]/g, '');
+  if (!cleanPhone || !ETHIOPIAN_PHONE_REGEX.test(cleanPhone)) {
+    editingContact.value = true;
+    orderError.value = localeStore.isAmharic
+      ? 'እባክዎ ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ (ምሳሌ፡ 09XX XXX XXX)።'
+      : 'Please enter a valid Ethiopian phone number (e.g. 09XX XXX XXX or 07XX XXX XXX).';
     return;
   }
 
+  if (paymentMethod.value === 'cbe_birr' || paymentMethod.value === 'telebirr') {
+    if (!screenshotFile.value && !uploadedScreenshotUrl.value) {
+      orderError.value = localeStore.isAmharic
+        ? 'እባክዎ የክፍያ ደረሰኝ ወይም የግብይት ስክሪንሾት ያያይዙ።'
+        : 'Please attach your payment transaction screenshot before placing your order.';
+      return;
+    }
+  }
+
   isSubmitting.value = true;
+  orderError.value = null;
+
   try {
-    // Map payment methods cleanly to backend enum
-    let mappedPayment = 'Chapa';
+    let screenshotUrl = uploadedScreenshotUrl.value;
+    if ((paymentMethod.value === 'cbe_birr' || paymentMethod.value === 'telebirr') && !screenshotUrl) {
+      if (activeUploadPromise) {
+        screenshotUrl = await activeUploadPromise;
+      }
+      if (!screenshotUrl && screenshotFile.value) {
+        screenshotUrl = await startBackgroundScreenshotUpload(screenshotFile.value);
+      }
+      if (!screenshotUrl) {
+        orderError.value = receiptUploadError.value || (localeStore.isAmharic
+          ? 'የክፍያ ስክሪንሾትን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።'
+          : 'Could not upload payment screenshot. Please retry uploading the image.');
+        return;
+      }
+    }
+
+    let mappedPayment = 'CASH_ON_PICKUP';
     if (paymentMethod.value === 'telebirr') {
       mappedPayment = 'Telebirr';
     } else if (paymentMethod.value === 'cbe_birr') {
       mappedPayment = 'CBE Birr';
-    } else if (paymentMethod.value === 'chapa' || paymentMethod.value === 'online') {
-      mappedPayment = 'Chapa';
     } else if (paymentMethod.value === 'cod' || paymentMethod.value === 'cash_on_pickup') {
       mappedPayment = fulfillmentMethod.value === 'Pickup' ? 'CASH_ON_PICKUP' : 'Pay on delivery';
     }
 
-    // Save address to user profile if requested
     if (authStore.isAuthenticated && saveAddressForLater.value && customer.value.address.trim()) {
       try {
         await api.post('/addresses', {
@@ -1139,27 +1620,21 @@ async function handlePlaceOrder() {
       }
     }
 
-    // Prevent duplicate submissions: If an unpaid test order is already created in this checkout view, reuse it
-    if (activeTestOrder.value && activeTestOrder.value.order_number && mappedPayment !== 'CASH_ON_PICKUP' && mappedPayment !== 'Pay on delivery') {
-      isTestPaymentModalOpen.value = true;
-      isSubmitting.value = false;
-      return;
-    }
-
     const idempotencyKey = 'order_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-    const targetBranch = branchId.value;
+    const targetBranch = selectedCheckoutBranchId.value;
 
     const payload = {
       branch_id: targetBranch,
-      customer_name: customer.value.name ? customer.value.name.trim() : '',
-      customer_phone: customer.value.phone ? customer.value.phone.trim() : '',
-      customer_email: customer.value.email ? customer.value.email.trim() : (authStore.user?.email || ''),
+      customer_name: effectiveName,
+      customer_phone: cleanPhone,
+      customer_email: authStore.user?.email || null,
       fulfillment_method: fulfillmentMethod.value,
+      preferred_time_slot: selectedTimeSlot.value,
       payment_method: mappedPayment,
+      payment_screenshot: screenshotUrl || null,
       address_id: selectedAddressId.value || null,
       delivery_address: customer.value.address || (fulfillmentMethod.value === 'Pickup' ? `${currentBranchName.value} Branch Counter Pickup` : `${currentBranchCity.value} Doorstep Delivery`),
-      promo_code: appliedPromo.value?.promotion_name || null,
-      order_notes: (selectedTimeSlot.value ? `[Slot: ${selectedTimeSlot.value}] ` : '') + (customer.value.notes ? customer.value.notes.trim() : ''),
+      order_notes: customer.value.notes ? customer.value.notes.trim() : null,
       zone_id: fulfillmentMethod.value === 'Delivery' ? selectedZoneId.value : null,
       idempotency_key: idempotencyKey,
       items: cartItems.value.map((i) => ({
@@ -1171,75 +1646,37 @@ async function handlePlaceOrder() {
     const res = await api.post('/orders', payload, {
       headers: {
         'Idempotency-Key': idempotencyKey,
-      }
+      },
     });
 
     const orderData = res.data;
     const orderNumber = orderData?.order_number || 'ORD-1001';
 
-    // 4. Cash on Pickup / Cash on Delivery:
-    // Create order immediately without simulated payment modal, set status PENDING, and direct to confirmation.
-    if (mappedPayment === 'CASH_ON_PICKUP' || mappedPayment === 'Pay on delivery') {
-      localStorage.removeItem(DRAFT_KEY);
-      cartStore.clearCart();
+    localStorage.removeItem(DRAFT_KEY);
+    cartStore.clearCart();
+
+    if (mappedPayment === 'CBE Birr' || mappedPayment === 'Telebirr') {
+      toastStore.success(
+        localeStore.isAmharic
+          ? `ትዕዛዝ ${orderNumber} ተመዝግቧል! የክፍያ ስክሪንሾትዎ በቅርንጫፉ ሻጭ በመረጋገጥ ላይ ነው።`
+          : `Order ${orderNumber} placed! Your payment screenshot is under review by our branch seller.`
+      );
+    } else {
       const successMsg = mappedPayment === 'CASH_ON_PICKUP'
-        ? (localeStore.isAmharic 
-            ? `ትዕዛዝ ${orderNumber} ተመዝግቧል! ምርቱን ከ${localeStore.tBranch(currentBranchName.value)} ዴስክ ሲረከቡ ETB ${grandTotal.value.toLocaleString()} በጥሬ ገንዘብ ወይም በፖስ ካርድ ይክፈሉ።`
-            : `Order ${orderNumber} placed successfully! You will pay ETB ${grandTotal.value.toLocaleString()} in cash or POS card when collecting your order at ${currentBranchName.value}.`)
+        ? (localeStore.isAmharic
+            ? `ትዕዛዝ ${orderNumber} ተመዝግቧል! ምርቱን ከ${localeStore.tBranch(currentBranchName.value)} ዴስክ ሲረከቡ ETB ${grandTotal.value.toLocaleString()} በጥሬ ገንዘብ ይክፈሉ።`
+            : `Order ${orderNumber} placed successfully! You will pay ETB ${grandTotal.value.toLocaleString()} in cash when collecting your order at ${currentBranchName.value}.`)
         : (localeStore.isAmharic
-            ? `ትዕዛዝ ${orderNumber} ተመዝግቧል! ምርቱ ሲደርስ ለአድራሹ ይክፈሉ።`
+            ? `ትዕዛዝ ${orderNumber} ተመዝግቧል! ምርቱ ሲደርስ ለአድራሹ በጥሬ ገንዘብ ይክፈሉ።`
             : `Order ${orderNumber} placed successfully! Please pay on delivery.`);
       toastStore.success(successMsg);
-      router.push(`/orders/${orderNumber}`);
-      return;
     }
 
-    // For Digital Payment Methods (Telebirr, CBE Birr, Chapa):
-    // Open the simulated test payment screen
-    activeTestOrder.value = {
-      order_id: orderData.order_id,
-      order_number: orderNumber,
-      total_amount: orderData.total_amount ?? grandTotal.value,
-      customer_name: customer.value.name,
-      customer_phone: customer.value.phone,
-      branch_name: currentBranchName.value,
-    };
-    isTestPaymentModalOpen.value = true;
+    router.push(`/orders/${orderNumber}`);
   } catch (err) {
     orderError.value = err.response?.data?.message || 'Failed to place order. Please review your stock or address.';
   } finally {
     isSubmitting.value = false;
   }
-}
-
-function onTestPaymentSuccess(data) {
-  isTestPaymentModalOpen.value = false;
-  localStorage.removeItem(DRAFT_KEY);
-  cartStore.clearCart();
-  const orderNum = data?.order_number || activeTestOrder.value?.order_number;
-  const ref = data?.transaction_reference || 'TEST-TX';
-  toastStore.success(
-    localeStore.isAmharic
-      ? `የሙከራ ክፍያ ተሳክቷል! (Ref: ${ref}) ትዕዛዝ ${orderNum} ተረጋግጧል።`
-      : `Test payment successful! (Ref: ${ref}) Order ${orderNum} confirmed.`
-  );
-  router.push(`/orders/${orderNum}`);
-}
-
-function onTestPaymentFailed() {
-  toastStore.error(
-    localeStore.isAmharic
-      ? 'የተመሰለው ክፍያ አልተሳካም። እባክዎ እንደገና ይሞክሩ።'
-      : 'Simulated payment declined. You may retry or choose another payment method.'
-  );
-}
-
-function onTestPaymentCancelled() {
-  isTestPaymentModalOpen.value = false;
-  toastStore.info(
-    localeStore.isAmharic
-      ? 'የክፍያ ሙከራው ተሰርዟል። የክፍያ ዘዴ መቀየር ወይም እንደገና መሞከር ይችላሉ።'
-      : 'Payment simulation cancelled. You can change your payment method and retry.'
-  );
 }
 </script>

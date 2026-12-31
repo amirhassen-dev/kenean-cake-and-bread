@@ -4,7 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFE8DE] pb-5">
       <div>
         <div class="flex items-center space-x-2.5">
-          <span class="text-2xl">📝</span>
+          <SvgIcon name="clipboard-list" class="w-6 h-6 text-[#DE1B54]" />
           <h1 class="font-serif text-2xl sm:text-3xl font-black text-[#2B1810]">
             Daily Sales Report
           </h1>
@@ -21,14 +21,14 @@
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
           :class="activeTab === 'form' ? 'bg-[#3D251E] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
         >
-          ✏️ Record Daily Sales
+          <span class="inline-flex items-center gap-1"><SvgIcon name="pencil" class="w-3.5 h-3.5" /><span>Record Daily Sales</span></span>
         </button>
         <button
           @click="activeTab = 'history'"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"
           :class="activeTab === 'history' ? 'bg-[#3D251E] text-white shadow-xs' : 'text-[#6E5D52] hover:text-[#2B1810]'"
         >
-          📋 My Submitted Reports ({{ reportsHistory.length }})
+          <span class="inline-flex items-center gap-1"><SvgIcon name="clipboard-list" class="w-3.5 h-3.5" /><span>My Submitted Reports</span></span> ({{ reportsHistory.length }})
         </button>
       </div>
     </div>
@@ -38,7 +38,7 @@
       v-if="editingReportId && isReturned"
       class="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-start space-x-3 text-rose-900 shadow-2xs"
     >
-      <span class="text-xl">⚠️</span>
+      <SvgIcon name="alert-triangle" class="w-5 h-5 text-amber-500" />
       <div class="space-y-1">
         <div class="text-sm font-bold">This report was returned by your Branch Manager with correction notes</div>
         <div class="text-xs bg-white/70 p-2.5 rounded-xl border border-rose-200 font-medium">
@@ -57,7 +57,7 @@
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-5 shadow-2xs space-y-4">
         <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3">
           <div class="flex items-center space-x-2">
-            <span class="text-base">🏢</span>
+            <SvgIcon name="building-2" class="w-4 h-4 text-gray-600" />
             <h2 class="text-sm font-bold uppercase tracking-wider text-[#2B1810]">
               A. General Information (Auto-Assigned)
             </h2>
@@ -69,7 +69,7 @@
             class="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-[#3D251E] text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1.5 shadow-2xs"
             title="Import all orders & custom cakes recorded in the system today for your branch"
           >
-            <span>⚡</span>
+            <SvgIcon name="activity" class="w-4 h-4 text-amber-500" />
             <span>{{ loadingAutoFill ? 'Importing...' : 'Auto-Fill Today\'s Orders' }}</span>
           </button>
         </div>
@@ -116,7 +116,7 @@
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-5 shadow-2xs space-y-4">
         <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3">
           <div class="flex items-center space-x-2">
-            <span class="text-base">🍞</span>
+            <SvgIcon name="bread" class="w-4 h-4 text-amber-600" />
             <div>
               <h2 class="text-sm font-bold uppercase tracking-wider text-[#2B1810]">
                 B. Regular Bakery Orders
@@ -244,9 +244,7 @@
                     @click="removeRegularOrderRow(idx)"
                     class="text-rose-500 hover:text-rose-700 font-bold text-sm px-1.5 py-0.5 rounded transition cursor-pointer"
                     title="Remove row"
-                  >
-                    ✕
-                  </button>
+                  ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
                 </td>
               </tr>
             </tbody>
@@ -258,7 +256,7 @@
       <div class="bg-white border border-[#E9E0D4] rounded-2xl p-5 shadow-2xs space-y-4">
         <div class="flex items-center justify-between border-b border-[#F4EFEA] pb-3">
           <div class="flex items-center space-x-2">
-            <span class="text-base">🎂</span>
+            <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" />
             <div>
               <h2 class="text-sm font-bold uppercase tracking-wider text-[#2B1810]">
                 C. Custom Cake Orders &amp; Advances
@@ -406,9 +404,7 @@
                     @click="removeCustomCakeRow(idx)"
                     class="text-rose-500 hover:text-rose-700 font-bold text-sm px-1.5 py-0.5 rounded transition cursor-pointer"
                     title="Remove row"
-                  >
-                    ✕
-                  </button>
+                  ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
                 </td>
               </tr>
             </tbody>
@@ -419,7 +415,7 @@
       <!-- SECTION D: DAILY SALES SUMMARY (AUTOMATICALLY CALCULATED - READ ONLY) -->
       <div class="bg-[#FBF8F4] border-2 border-[#E5DACD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center space-x-2 border-b border-[#E8DDD0] pb-3">
-          <span class="text-xl">📊</span>
+          <SvgIcon name="bar-chart-3" class="w-5 h-5 text-[#DE1B54]" />
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-[#2B1810]">
               D. Daily Sales Summary (Automatically Calculated &amp; Protected)
@@ -489,15 +485,15 @@
           </div>
 
           <!-- Combined Daily Sales Revenue (Highlight) -->
-          <div class="col-span-2 sm:col-span-3 lg:col-span-3 bg-gradient-to-r from-[#3D251E] to-[#57392C] text-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div class="col-span-2 sm:col-span-3 lg:col-span-3 bg-[#2B1810] dark:bg-[#160E09] border border-[#3D251E] text-white rounded-xl p-4 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-[11px] font-bold uppercase tracking-widest text-[#D8CDC5]">Combined Daily Sales Revenue</div>
-              <div class="text-2xl sm:text-3xl font-serif font-black text-amber-200 mt-0.5">
+              <div class="text-2xl sm:text-3xl font-serif font-black text-white mt-0.5">
                 ETB {{ summaryTotals.combinedDailyRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
               </div>
               <div class="text-xs text-[#E5DACD] mt-0.5">Regular Orders ({{ summaryTotals.regularOrdersCount }}) + Custom Cakes ({{ summaryTotals.customCakeOrdersCount }})</div>
             </div>
-            <span class="text-3xl hidden sm:inline select-none">🏆</span>
+            <SvgIcon name="badge-check" class="w-8 h-8 text-amber-500" />
           </div>
         </div>
       </div>
@@ -515,7 +511,7 @@
             :disabled="saving"
             class="px-5 py-2.5 bg-[#FAF7F2] hover:bg-[#EFE8DE] text-[#3D251E] font-bold text-xs sm:text-sm rounded-xl border border-[#D8CDC5] transition cursor-pointer"
           >
-            {{ saving && submitAction === 'draft' ? 'Saving...' : '💾 Save as Draft' }}
+            {{ saving && submitAction === "draft" ? "Saving..." : "Save as Draft" }}
           </button>
 
           <button
@@ -524,7 +520,7 @@
             :disabled="saving"
             class="px-6 py-2.5 bg-[#3D251E] hover:bg-[#2B1810] text-white font-bold text-xs sm:text-sm rounded-xl transition cursor-pointer shadow-xs flex items-center space-x-2"
           >
-            <span>{{ saving && submitAction === 'submit' ? 'Submitting...' : '📤 Submit to Branch Manager' }}</span>
+            <span class="inline-flex items-center gap-1"><SvgIcon name="send" class="w-4 h-4" /><span>{{ saving && submitAction === "submit" ? "Submitting..." : "Submit to Branch Manager" }}</span></span>
           </button>
         </div>
       </div>
@@ -546,7 +542,7 @@
           @click="fetchReportsHistory"
           class="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F0E6D8] border border-[#E2D6C6] text-xs font-bold text-[#3D251E] rounded-xl transition cursor-pointer"
         >
-          🔄 Refresh
+          <span class="inline-flex items-center gap-1"><SvgIcon name="refresh-cw" class="w-3.5 h-3.5" /><span>Refresh</span></span>
         </button>
       </div>
 
@@ -570,7 +566,7 @@
                 No past daily reports submitted yet.
               </td>
             </tr>
-            <tr v-for="rep in reportsHistory" :key="rep.id" class="hover:bg-[#FAF7F2]/60 transition">
+            <tr v-for="rep in paginatedReportsHistory" :key="rep.id" class="hover:bg-[#FAF7F2]/60 transition">
               <td class="py-3 px-3 font-mono font-bold text-[#3D251E]">
                 {{ rep.report_reference }}
               </td>
@@ -592,7 +588,7 @@
                 <span
                   class="px-2.5 py-1 rounded-full text-[11px] font-bold border inline-block"
                   :class="{
-                    'bg-amber-50 text-amber-800 border-amber-200': ['Pending Verification', 'Submitted'].includes(rep.status),
+                    'bg-slate-100 text-slate-700 border-slate-200': ['Pending Verification', 'Submitted'].includes(rep.status),
                     'bg-emerald-50 text-emerald-800 border-emerald-200': rep.status === 'Approved',
                     'bg-rose-50 text-rose-800 border-rose-200': ['Returned', 'Returned for Correction', 'Rejected'].includes(rep.status),
                     'bg-stone-100 text-stone-700 border-stone-200': rep.status === 'Draft'
@@ -617,7 +613,7 @@
                 <button
                   v-if="['Draft', 'Returned', 'Returned for Correction', 'Rejected'].includes(rep.status)"
                   @click="editReport(rep.id)"
-                  class="text-xs text-amber-700 font-bold hover:underline cursor-pointer"
+                  class="text-sm text-[#DE1B54] font-bold hover:underline cursor-pointer"
                 >
                   Edit / Fix
                 </button>
@@ -633,6 +629,17 @@
           </tbody>
         </table>
       </div>
+
+      <PaginationBar
+        v-if="reportsHistory.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="reportsHistory.length"
+        :perPageOptions="perPageOptions"
+        itemName="reports"
+        itemNameAm="ሪፖርቶች"
+        class="pt-3"
+      />
     </div>
 
     <!-- DETAIL MODAL -->
@@ -654,9 +661,7 @@
           <button
             @click="selectedReport = null"
             class="text-[#7D6E64] hover:text-[#2B1810] text-xl font-bold p-1 cursor-pointer"
-          >
-            ✕
-          </button>
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
         </div>
 
         <!-- Manager note if present -->
@@ -718,7 +723,7 @@
                   <td class="p-2">{{ c.cake_type_design }} ({{ c.size_weight }})</td>
                   <td class="p-2 text-right font-bold">ETB {{ Number(c.total_price).toFixed(2) }}</td>
                   <td class="p-2 text-right text-emerald-700 font-bold">ETB {{ Number(c.advance_payment).toFixed(2) }}</td>
-                  <td class="p-2 text-right text-amber-700 font-bold">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
+                  <td class="p-2 text-right text-[#DE1B54] font-bold">ETB {{ Number(c.remaining_balance).toFixed(2) }}</td>
                   <td class="p-2">{{ formatDate(c.delivery_date) }}</td>
                 </tr>
               </tbody>
@@ -760,13 +765,17 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useToastStore } from '../../stores/toast';
 import { useDialogStore } from '../../stores/dialog';
 import api from '../../api';
 
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
 const toast = useToastStore();
 const dialog = useDialogStore();
 
@@ -791,6 +800,13 @@ const form = reactive({
 
 const reportsHistory = ref([]);
 const selectedReport = ref(null);
+
+const {
+  paginatedItems: paginatedReportsHistory,
+  currentPage,
+  perPage,
+  perPageOptions,
+} = usePagination(reportsHistory, 10);
 
 // Summary calculations derived in real-time
 const summaryTotals = computed(() => {
@@ -1052,9 +1068,27 @@ async function deleteDraft(id) {
   }
 }
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(async () => {
   await autoFillToday();
   await fetchReportsHistory();
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('report', () => fetchReportsHistory()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      fetchReportsHistory();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>
 

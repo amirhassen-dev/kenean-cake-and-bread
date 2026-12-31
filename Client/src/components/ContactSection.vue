@@ -2,609 +2,418 @@
   <section
     id="contact"
     class="relative overflow-hidden bg-[#FAF7F5] dark:bg-[#170E0A] w-full transition-colors duration-300"
-    :class="standalone ? 'py-8 sm:py-12 lg:py-16' : 'py-12 sm:py-16 lg:py-20'"
+    :class="standalone ? 'py-8 sm:py-10 lg:py-12' : 'py-12 sm:py-16 lg:py-20'"
   >
-    <!-- Centered Ambient Glow (Locked to Screen Center - Never Drifts on Zoom / Ultra-Wide) -->
+    <!-- Centered Ambient Glow -->
     <div class="absolute inset-0 pointer-events-none select-none overflow-hidden">
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl h-96 bg-rose-200/20 dark:bg-rose-950/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl h-80 bg-rose-200/20 dark:bg-rose-950/10 rounded-full blur-3xl pointer-events-none"></div>
     </div>
 
     <div class="sweetbakes-container relative z-10">
-      <!-- Decorative Confetti & Sprinkles (Locked & Framed within container) -->
-      <div class="absolute -top-3 right-3 sm:-top-1 sm:right-8 opacity-75 pointer-events-none select-none hidden xs:block">
-        <svg class="w-10 h-10 sm:w-14 sm:h-14 text-rose-400 dark:text-rose-500/70" viewBox="0 0 60 60" fill="currentColor">
-          <rect x="8" y="4" width="5" height="18" rx="2.5" transform="rotate(-35 10 13)" />
-          <rect x="27" y="0" width="5" height="20" rx="2.5" />
-          <rect x="42" y="6" width="5" height="18" rx="2.5" transform="rotate(35 44 15)" />
-        </svg>
-      </div>
-
-      <div class="absolute -top-1 left-3 sm:top-1 sm:left-8 opacity-60 pointer-events-none select-none hidden xs:block">
-        <svg class="w-8 h-8 text-rose-300 dark:text-rose-500/50" viewBox="0 0 40 40" fill="currentColor">
-          <circle cx="12" cy="12" r="3.5" />
-          <rect x="22" y="8" width="12" height="4" rx="2" transform="rotate(25 28 10)" />
-        </svg>
-      </div>
       
-      <!-- ================= SECTION HEADER ================= -->
-      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14 space-y-2.5">
-        <!-- Pink Cupcake Icon (Exact match to mockup) -->
-        <div class="inline-flex items-center justify-center mb-1">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white dark:bg-[#25150E] border border-rose-100 dark:border-[#4A2518] shadow-sm flex items-center justify-center transform hover:scale-110 transition-transform duration-300">
-            <!-- Cupcake SVG -->
-            <svg class="w-8 h-8 text-[#DE1B54]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Cherry / Top Swirl -->
-              <circle cx="32" cy="14" r="5" fill="#C51345" />
-              <!-- Frosting -->
-              <path
-                d="M19 28C16.8 28 15 26.2 15 24C15 20.7 18 18 22 18C23.1 18 24.1 18.2 25 18.6C26.5 15.8 29 14 32 14C35 14 37.5 15.8 39 18.6C39.9 18.2 40.9 18 42 18C46 18 49 20.7 49 24C49 26.2 47.2 28 45 28C44.7 28 44.3 28 44 27.9C43 30.3 40.3 32 37 32C35.5 32 34.2 31.5 33 30.6C31.8 31.5 30.5 32 29 32C25.7 32 23 30.3 22 27.9C21.7 28 21.3 28 21 28H19Z"
-                fill="#F78BA8"
-              />
-              <path
-                d="M20 28H44C47.3 28 50 30.7 50 34C50 34.6 49.6 35 49 35H15C14.4 35 14 34.6 14 34C14 30.7 16.7 28 20 28Z"
-                fill="#FFB6C8"
-              />
-              <!-- Cupcake Base / Pleated Liner -->
-              <path
-                d="M18 36L22.5 54.5C22.8 55.9 24 57 25.5 57H38.5C40 57 41.2 55.9 41.5 54.5L46 36H18Z"
-                fill="#DE1B54"
-              />
-              <!-- Pleat lines -->
-              <line x1="25" y1="37" x2="28" y2="56" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round" />
-              <line x1="32" y1="37" x2="32" y2="56" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round" />
-              <line x1="39" y1="37" x2="36" y2="56" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </div>
-        </div>
-
-        <!-- Section Title with Soft Pink Flanking Lines -->
-        <div class="flex items-center justify-center gap-3 sm:gap-4">
-          <div class="hidden xs:block h-px bg-gradient-to-r from-transparent via-rose-300 dark:via-rose-500/40 to-rose-300 dark:to-rose-500/40 w-10 sm:w-28"></div>
-          <h2 class="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] tracking-tight">
+      <!-- ================= SECTION HEADER (Balanced & Spacious) ================= -->
+      <div class="text-center max-w-xl mx-auto mb-7 sm:mb-9 lg:mb-10 space-y-2">
+        <div class="flex items-center justify-center gap-3">
+          <div class="h-px bg-gradient-to-r from-transparent via-rose-300 dark:via-rose-500/40 to-rose-300 w-8 sm:w-16"></div>
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] tracking-tight">
             {{ localeStore.isAmharic ? 'ያግኙን' : 'Contact Us' }}
           </h2>
-          <div class="hidden xs:block h-px bg-gradient-to-l from-transparent via-rose-300 dark:via-rose-500/40 to-rose-300 dark:to-rose-500/40 w-10 sm:w-28"></div>
+          <div class="h-px bg-gradient-to-l from-transparent via-rose-300 dark:via-rose-500/40 to-rose-300 w-8 sm:w-16"></div>
         </div>
-
-        <!-- Subtitle -->
-        <p class="text-xs sm:text-sm md:text-base text-[#6E5D53] dark:text-[#C5B7AF] font-normal leading-relaxed">
-          {{ localeStore.isAmharic ? 'ከእርስዎ መስማት ደስ ይለናል! በማንኛውም ጊዜ ያነጋግሩን' : "We'd love to hear from you. Get in touch with us!" }}
+        <p class="text-xs sm:text-sm text-[#6E5D53] dark:text-[#C5B7AF]">
+          {{ localeStore.isAmharic ? 'ከእርስዎ መስማት ደስ ይለናል! በማንኛውም ጊዜ ያነጋግሩን' : "We'd love to hear from you. Visit our branches or reach out anytime!" }}
         </p>
       </div>
 
-      <!-- ================= MAIN CARD CONTAINER (Matching Mockup) ================= -->
-      <div class="bg-white/95 dark:bg-[#1E120B]/95 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-[#EFE5DB] dark:border-[#382318] p-4 xs:p-5 sm:p-8 lg:p-10 shadow-xl shadow-stone-900/5 dark:shadow-black/40">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
+      <!-- ================= MAIN CARD CONTAINER: SIDE BY SIDE ================= -->
+      <div class="bg-white/95 dark:bg-[#1E120B]/95 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-[#EFE5DB] dark:border-[#382318] p-5 sm:p-6 lg:p-8 shadow-xl shadow-stone-900/5 dark:shadow-black/40">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
           
-          <!-- ================= LEFT COLUMN: REAL GPS MAP & CONTACT DETAILS (5 cols) ================= -->
-          <div class="lg:col-span-5 space-y-6">
+          <!-- ================= LEFT COLUMN: 4 CONTACT INFORMATION CARDS (2x2 Grid) ================= -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-3.5">
             
-            <!-- Real GPS Map Container -->
-            <div class="space-y-2.5">
-              
-              <!-- Multi-Branch Real GPS Quick Switcher Bar -->
-              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
-                <span class="text-[#786B60] dark:text-[#A89A90] shrink-0 mr-1 flex items-center space-x-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>{{ localeStore.isAmharic ? 'ቅርንጫፍ ምረጥ:' : 'Select GPS:' }}</span>
+            <!-- Cards Header with Live Active Branch Indicator -->
+            <div class="flex items-center justify-between pb-2 border-b border-[#EFE5DB]/70 dark:border-[#382318]">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#DE1B54] animate-pulse"></span>
+                <span class="font-serif font-black text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE]">
+                  {{ localeStore.isAmharic ? 'የቅርንጫፍ መረጃ' : 'Branch Contact Info' }}
                 </span>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button
-                    v-for="b in branchGPSList"
-                    :key="b.id"
-                    @click="selectBranchLocation(b)"
-                    type="button"
-                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs"
-                    :class="selectedBranchGPS?.id === b.id
-                      ? 'bg-[#DE1B54] text-white shadow-xs font-bold'
-                      : 'bg-[#FAF7F5] dark:bg-[#2C1810] text-[#786B60] dark:text-[#C5B7AF] hover:bg-rose-50 dark:hover:bg-[#382015] border border-gray-200/80 dark:border-[#3E2319]'"
-                  >
-                    {{ b.name }}
-                  </button>
-                </div>
               </div>
+              <span class="text-[11px] font-bold text-[#DE1B54] bg-rose-50 dark:bg-rose-950/40 px-2.5 py-0.5 rounded-md border border-rose-200/60 dark:border-rose-900/40 truncate max-w-[200px]">
+                {{ selectedBranchGPS?.name || 'Main Branch' }}
+              </span>
+            </div>
 
-              <!-- Map Wrapper with Live Real GPS Embed & Shimmer Placeholder -->
-              <div ref="mapContainerRef" class="relative w-full aspect-16/10 sm:aspect-16/9 min-h-[250px] max-h-[340px] rounded-2xl overflow-hidden border border-[#EFE5DB] dark:border-[#3E2319] shadow-inner bg-[#F0E8DF] dark:bg-[#140C07] group" :class="{ 'shimmer-wave': !mapLoaded && shouldLoadMapIframe }">
-                
-                <!-- Live Real Interactive Google Maps Iframe (Lazy Loaded via IntersectionObserver) -->
-                <iframe
-                  v-if="shouldLoadMapIframe && selectedBranchGPS"
-                  :key="`${selectedBranchGPS.id}-${mapType}`"
-                  :src="googleMapEmbedUrl"
-                  class="w-full h-full border-0 transition-opacity duration-500"
-                  :class="mapLoaded ? 'opacity-100' : 'opacity-0'"
-                  allowfullscreen=""
-                  loading="lazy"
-                  @load="mapLoaded = true"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  title="Kenean Cake & Bread Real GPS Location"
-                ></iframe>
-
-                <!-- Facade Placeholder while waiting for scroll into view -->
-                <div v-else-if="selectedBranchGPS" class="w-full h-full flex flex-col items-center justify-center p-4 text-center space-y-2 bg-[#F5EFE9] dark:bg-[#1E120B]">
-                  <span class="text-3xl animate-bounce">📍</span>
-                  <span class="text-xs font-bold text-[#786B60] dark:text-[#C5B7AF]">
-                    {{ selectedBranchGPS.name }} &middot; {{ selectedBranchGPS.area }}
+            <!-- 2x2 Responsive Grid of the 4 Contact Items -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 flex-1 content-between">
+              
+              <!-- 1. Location -->
+              <div class="group bg-[#FAF7F5] dark:bg-[#25150E] hover:bg-white dark:hover:bg-[#2C1810] border border-[#EFE5DB] dark:border-[#3E2319] hover:border-rose-300 dark:hover:border-rose-900/60 rounded-xl p-3.5 sm:p-4 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-lg bg-rose-100/70 dark:bg-[#341822] text-[#DE1B54] dark:text-rose-400 border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-2xs mb-2 group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block mb-0.5">
+                    {{ localeStore.isAmharic ? 'አድራሻ' : 'Location' }}
                   </span>
-                  <button
-                    type="button"
-                    @click="shouldLoadMapIframe = true"
-                    class="px-3.5 py-1.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-[11px] font-bold rounded-lg shadow-xs transition cursor-pointer"
-                  >
-                    View Interactive GPS Map
-                  </button>
+                  <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE] line-clamp-1 mb-0.5">
+                    {{ selectedBranchGPS?.name || 'Dessie Main Branch' }}
+                  </h4>
+                  <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF] line-clamp-2 leading-relaxed">
+                    {{ selectedBranchGPS?.address || 'Piazza Commercial Center, Dessie, Amhara, Ethiopia' }}
+                  </p>
                 </div>
-
-                <!-- Top-Left Floating Info Card (Authentic Mockup Replication) -->
-                <div v-if="selectedBranchGPS" class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-white/95 dark:bg-[#20120B]/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gray-200/80 dark:border-[#3F2418] shadow-md pointer-events-auto max-w-[175px] xs:max-w-[205px] sm:max-w-[220px] space-y-0.5">
-                  <div class="font-serif font-black text-xs text-[#2A1810] dark:text-white flex items-center space-x-1">
-                    <span class="text-rose-500">🧁</span>
-                    <span class="truncate">{{ selectedBranchGPS.name }}</span>
-                  </div>
-                  <div class="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-                    {{ selectedBranchGPS.area }}
-                  </div>
-                  <a
-                    :href="googleLargerMapUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-[10px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-0.5 pt-0.5"
-                  >
-                    <span>{{ localeStore.isAmharic ? 'በትልቁ ይመልከቱ' : 'View larger map' }}</span>
-                    <span>&nearr;</span>
-                  </a>
-                </div>
-
-                <!-- Bottom-Left Satellite / Map Layer Toggle Button -->
-                <div class="absolute bottom-3 left-3 z-10">
-                  <button
-                    @click="toggleMapType"
-                    type="button"
-                    class="px-2.5 py-1 bg-white/95 dark:bg-[#20120B]/95 backdrop-blur-md rounded-lg border border-gray-200/80 dark:border-[#3F2418] text-[10px] font-bold text-gray-700 dark:text-gray-200 hover:text-[#DE1B54] shadow-md flex items-center space-x-1 transition cursor-pointer"
-                    title="Toggle Roadmap / Satellite View"
-                  >
-                    <span>{{ mapType === 'm' ? '🛰️ Satellite' : '🗺️ Map' }}</span>
-                  </button>
-                </div>
-
-                <!-- Bottom-Right Live GPS Coordinates & Distance HUD -->
-                <div class="absolute bottom-3 right-3 z-10 flex items-center space-x-1.5">
+                <div class="pt-2 mt-2 border-t border-[#EFE5DB]/70 dark:border-[#382318] flex items-center justify-between">
                   <a
                     :href="googleDirectionsUrl"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-2.5 py-1 bg-[#DE1B54] hover:bg-[#C51345] text-white text-[10px] font-bold rounded-lg shadow-md flex items-center space-x-1 transition active:scale-95 cursor-pointer"
-                    title="Get Real Turn-by-Turn GPS Driving Directions"
+                    class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-0.5"
+                    title="Get directions in Google Maps"
                   >
-                    <span>🧭</span>
                     <span>{{ localeStore.isAmharic ? 'አቅጣጫ' : 'Directions' }}</span>
+                    <span>&nearr;</span>
                   </a>
+                  <button
+                    type="button"
+                    @click="toggleExplore"
+                    class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 hover:text-[#DE1B54] transition cursor-pointer"
+                  >
+                    {{ localeStore.isAmharic ? 'በካርታ ይመልከቱ' : 'View on Map' }}
+                  </button>
                 </div>
-
               </div>
 
-              <!-- Real GPS Live Coordinates Badge & User Geolocation Distance Calculator -->
-              <div v-if="selectedBranchGPS" class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-[#25150E] border border-rose-100 dark:border-[#3A2218] text-[11px]">
-                <div class="flex items-center space-x-1.5 text-gray-600 dark:text-gray-300">
-                  <span class="text-rose-500">📍</span>
-                  <span class="font-mono font-semibold">{{ selectedBranchGPS.lat.toFixed(4) }}° N, {{ selectedBranchGPS.lng.toFixed(4) }}° E</span>
-                  <span class="text-gray-400 hidden xs:inline">&middot; Elev. {{ selectedBranchGPS.elev }}m</span>
+              <!-- 2. Contact Us (Call) -->
+              <div class="group bg-[#FAF7F5] dark:bg-[#25150E] hover:bg-white dark:hover:bg-[#2C1810] border border-[#EFE5DB] dark:border-[#3E2319] hover:border-rose-300 dark:hover:border-rose-900/60 rounded-xl p-3.5 sm:p-4 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-lg bg-rose-100/70 dark:bg-[#341822] text-[#DE1B54] dark:text-rose-400 border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-2xs mb-2 group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.053 15.053 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.57 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-1-1z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block mb-0.5">
+                    {{ localeStore.isAmharic ? 'ይደውሉልን' : 'Contact Us (Call)' }}
+                  </span>
+                  <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE] mb-0.5">
+                    <a :href="`tel:${selectedBranchGPS?.phone || '+251911123456'}`" class="hover:text-[#DE1B54] transition">
+                      {{ selectedBranchGPS?.phone || '+251 911 123 456' }}
+                    </a>
+                  </h4>
+                  <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
+                    {{ localeStore.isAmharic ? 'ለፈጣን ትዕዛዝ እና ጥያቄዎች ይደውሉ' : 'Direct line for phone orders & inquiries' }}
+                  </p>
+                </div>
+                <div class="pt-2 mt-2 border-t border-[#EFE5DB]/70 dark:border-[#382318] flex items-center justify-between">
+                  <a
+                    :href="`tel:${selectedBranchGPS?.phone || '+251911123456'}`"
+                    class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-1"
+                  >
+                    <span>{{ localeStore.isAmharic ? 'አሁን ይደውሉ' : 'Call Now' }}</span>
+                    <span>&rarr;</span>
+                  </a>
+                  <span class="inline-flex items-center space-x-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Online</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 3. Email -->
+              <div class="group bg-[#FAF7F5] dark:bg-[#25150E] hover:bg-white dark:hover:bg-[#2C1810] border border-[#EFE5DB] dark:border-[#3E2319] hover:border-rose-300 dark:hover:border-rose-900/60 rounded-xl p-3.5 sm:p-4 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-lg bg-rose-100/70 dark:bg-[#341822] text-[#DE1B54] dark:text-rose-400 border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-2xs mb-2 group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block mb-0.5">
+                    {{ localeStore.isAmharic ? 'ኢሜይል' : 'Email' }}
+                  </span>
+                  <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE] mb-0.5 truncate">
+                    <a href="mailto:info@keneanbakery.com" class="hover:text-[#DE1B54] transition">
+                      info@keneanbakery.com
+                    </a>
+                  </h4>
+                  <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
+                    {{ localeStore.isAmharic ? 'ለግብረመልስ እና ለትብብር ጥያቄዎች' : 'Customer support & business inquiries' }}
+                  </p>
+                </div>
+                <div class="pt-2 mt-2 border-t border-[#EFE5DB]/70 dark:border-[#382318] flex items-center justify-between">
+                  <a
+                    href="mailto:info@keneanbakery.com"
+                    class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-1"
+                  >
+                    <span>{{ localeStore.isAmharic ? 'ኢሜይል ላክ' : 'Send Email' }}</span>
+                    <span>&nearr;</span>
+                  </a>
+                  <span class="text-[10px] text-gray-400 dark:text-gray-500">24/7 inbox</span>
+                </div>
+              </div>
+
+              <!-- 4. Working Hours -->
+              <div class="group bg-[#FAF7F5] dark:bg-[#25150E] hover:bg-white dark:hover:bg-[#2C1810] border border-[#EFE5DB] dark:border-[#3E2319] hover:border-rose-300 dark:hover:border-rose-900/60 rounded-xl p-3.5 sm:p-4 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-lg bg-rose-100/70 dark:bg-[#341822] text-[#DE1B54] dark:text-rose-400 border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-2xs mb-2 group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block mb-0.5">
+                    {{ localeStore.isAmharic ? 'የስራ ሰዓታት' : 'Working Hours' }}
+                  </span>
+                  <h4 class="font-serif font-bold text-xs sm:text-sm text-[#2A1810] dark:text-[#FAF3EE] mb-0.5">
+                    {{ selectedBranchGPS?.opening_hours || (localeStore.isAmharic ? 'ሰኞ – እሁድ: ከጠዋቱ 1:00 – ማታ 3:00' : '07:00 – 21:00') }}
+                  </h4>
+                  <p class="text-[11px] text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
+                    {{ localeStore.isAmharic ? 'በየቀኑ ትኩስ ዳቦ እና ኬክ ክፍት ነው' : 'Fresh bread & cakes baked daily' }}
+                  </p>
+                </div>
+                <div class="pt-2 mt-2 border-t border-[#EFE5DB]/70 dark:border-[#382318] flex items-center justify-between">
+                  <span class="inline-flex items-center space-x-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>{{ localeStore.isAmharic ? 'አሁን ክፍት ነው' : 'Open Daily' }}</span>
+                  </span>
+                  <span class="text-[10px] text-gray-400 dark:text-gray-500 font-mono">7 AM – 9 PM</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ================= RIGHT COLUMN: REALISTIC SATELLITE/GPS MAP WITH EXPLORE ================= -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-2.5">
+            
+            <!-- Map Controls Toolbar: Branch selector + Satellite toggle + Explore button -->
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <!-- Branch Switcher Pills -->
+              <div class="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5 max-w-full">
+                <span class="text-[10px] font-bold text-[#786B60] dark:text-[#A89A90] shrink-0 mr-0.5 flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>{{ localeStore.isAmharic ? 'GPS:' : 'GPS:' }}</span>
+                </span>
+                <button
+                  v-for="b in branchGPSList"
+                  :key="b.id"
+                  @click="selectBranchLocation(b)"
+                  type="button"
+                  class="px-2.5 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap text-[11px] font-semibold"
+                  :class="selectedBranchGPS?.id === b.id
+                    ? 'bg-[#DE1B54] text-white shadow-xs font-bold'
+                    : 'bg-[#FAF7F5] dark:bg-[#2C1810] text-[#786B60] dark:text-[#C5B7AF] hover:bg-rose-50 dark:hover:bg-[#382015] border border-gray-200/80 dark:border-[#3E2319]'"
+                >
+                  {{ b.name }}
+                </button>
+              </div>
+
+              <!-- Action Buttons: Satellite toggle + Explore Button -->
+              <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <!-- Satellite Layer Toggle -->
+                <button
+                  @click="toggleMapType"
+                  type="button"
+                  class="px-2.5 py-1 bg-[#FAF7F5] dark:bg-[#2C1810] hover:bg-rose-50 dark:hover:bg-[#382015] border border-gray-200/80 dark:border-[#3E2319] rounded-lg text-[11px] font-bold text-gray-700 dark:text-gray-200 hover:text-[#DE1B54] flex items-center space-x-1 transition cursor-pointer shadow-2xs"
+                  :title="mapType === 'k' ? 'Switch to Roadmap' : 'Switch to Realistic Satellite'"
+                >
+                  <span class="inline-flex items-center space-x-1"><SvgIcon :name="mapType === 'k' ? 'satellite' : 'map'" class="w-3.5 h-3.5" /><span>{{ mapType === 'k' ? "Satellite" : "Map" }}</span></span>
+                </button>
+
+                <!-- Explore Button (Requirements 5 & 6) -->
+                <button
+                  type="button"
+                  @click="toggleExplore"
+                  class="px-3.5 py-1 rounded-lg font-bold text-[11px] shadow-sm transition-all duration-200 flex items-center space-x-1 cursor-pointer active:scale-95"
+                  :class="isMapExpanded
+                    ? 'bg-[#2A1810] dark:bg-white text-white dark:text-[#2A1810] hover:bg-[#3D2317] dark:hover:bg-gray-100'
+                    : 'bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-rose-500/20'"
+                >
+                  <SvgIcon :name="isMapExpanded ? 'x' : 'compass'" class="w-3.5 h-3.5" />
+                  <span>{{ isMapExpanded ? (localeStore.isAmharic ? 'አሳንስ' : 'Collapse') : (localeStore.isAmharic ? 'ያስሱ' : 'Explore') }}</span>
+                </button>
+
+                <!-- Directions Link -->
+                <a
+                  :href="googleDirectionsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-2.5 py-1 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-[#DE1B54] dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-[11px] font-bold flex items-center space-x-0.5 transition"
+                  title="Open driving directions in Google Maps"
+                >
+                  <span>{{ localeStore.isAmharic ? 'አቅጣጫ' : 'Directions' }}</span>
+                  <span>&nearr;</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Realistic Satellite Map Container (Sleek Side-by-Side Height) -->
+            <div
+              ref="mapContainerRef"
+              class="relative w-full rounded-xl overflow-hidden border border-[#EFE5DB] dark:border-[#3E2319] shadow-inner bg-[#F0E8DF] dark:bg-[#140C07] transition-all duration-500 ease-in-out group flex-1 min-h-[310px]"
+              :class="[
+                isMapExpanded ? 'h-[480px] sm:h-[540px] shadow-xl ring-2 ring-[#DE1B54]/20' : 'h-[310px] sm:h-[350px] lg:h-[370px]',
+                { 'shimmer-wave': !mapLoaded && shouldLoadMapIframe }
+              ]"
+            >
+              <!-- Live Google Maps Iframe (Satellite View t=k) -->
+              <iframe
+                v-if="shouldLoadMapIframe && selectedBranchGPS"
+                :key="`${selectedBranchGPS.id}-${mapType}-${isMapExpanded}`"
+                :src="googleMapEmbedUrl"
+                class="w-full h-full border-0 transition-opacity duration-500"
+                :class="mapLoaded ? 'opacity-100' : 'opacity-0'"
+                allowfullscreen=""
+                loading="lazy"
+                @load="mapLoaded = true"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Kenean Cake & Bread Realistic Satellite GPS Location"
+              ></iframe>
+
+              <!-- Facade Placeholder -->
+              <div v-else-if="selectedBranchGPS" class="w-full h-full flex flex-col items-center justify-center p-4 text-center space-y-2 bg-[#F5EFE9] dark:bg-[#1E120B]">
+                <SvgIcon name="satellite" class="w-10 h-10 text-[#DE1B54] animate-bounce" />
+                <h5 class="text-xs font-bold text-[#2A1810] dark:text-white">
+                  {{ selectedBranchGPS.name }} &middot; {{ selectedBranchGPS.area }}
+                </h5>
+                <button
+                  type="button"
+                  @click="toggleExplore"
+                  class="px-4 py-1.5 bg-[#DE1B54] hover:bg-[#C51345] text-white text-[11px] font-bold rounded-lg shadow-sm transition cursor-pointer"
+                >
+                  Explore Satellite View
+                </button>
+              </div>
+
+              <!-- Top-Left Floating Info Card -->
+              <div v-if="selectedBranchGPS" class="absolute top-2.5 left-2.5 bg-white/95 dark:bg-[#20120B]/95 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-gray-200/80 dark:border-[#3F2418] shadow-sm pointer-events-auto max-w-[190px] space-y-0.5">
+                <div class="font-serif font-black text-[11px] text-[#2A1810] dark:text-white flex items-center space-x-1">
+                  <SvgIcon name="cupcake" class="w-3.5 h-3.5 text-rose-500" />
+                  <span class="truncate">{{ selectedBranchGPS.name }}</span>
+                </div>
+                <div class="text-[9px] text-gray-500 dark:text-gray-400 truncate">
+                  {{ selectedBranchGPS.area }}
+                </div>
+                <a
+                  :href="googleLargerMapUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[9px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-0.5 pt-0.5"
+                >
+                  <span>{{ localeStore.isAmharic ? 'በትልቁ ይመልከቱ' : 'View larger map' }}</span>
+                  <span>&nearr;</span>
+                </a>
+              </div>
+
+              <!-- Top-Right Mode Badge -->
+              <div class="absolute top-2.5 right-2.5 z-10 flex items-center space-x-1.5">
+                <span
+                  v-if="mapType === 'k'"
+                  class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-[9px] font-semibold flex items-center space-x-1 shadow-sm"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Satellite GPS</span>
+                </span>
+                <span
+                  v-if="isMapExpanded"
+                  class="px-2 py-0.5 rounded-md bg-[#DE1B54] text-white text-[9px] font-bold shadow-sm"
+                >
+                  <span>Explore Mode</span>
+                </span>
+              </div>
+
+              <!-- Bottom Floating HUD: Coordinates, Distance & Copy GPS -->
+              <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+                <div class="pointer-events-auto bg-black/65 backdrop-blur-md px-2 py-0.5 rounded-md text-[9px] font-mono text-white/90 shadow-sm">
+                  <span class="inline-flex items-center space-x-1"><SvgIcon name="map-pin" class="w-3 h-3 text-[#DE1B54]" /><span>{{ selectedBranchGPS?.lat?.toFixed(4) }}° N, {{ selectedBranchGPS?.lng?.toFixed(4) }}° E</span></span>
                 </div>
 
-                <!-- Live Distance Button / Result -->
-                <div class="flex items-center space-x-2">
+                <div class="pointer-events-auto flex items-center space-x-1.5">
                   <button
                     v-if="!userDistanceText"
                     @click="calculateDistanceToBakery"
                     :disabled="calculatingDistance"
                     type="button"
-                    class="font-bold text-[#DE1B54] hover:underline flex items-center space-x-1 cursor-pointer disabled:opacity-50"
+                    class="px-2 py-0.5 bg-white/95 dark:bg-[#20120B]/95 backdrop-blur-md rounded-md text-[9px] font-bold text-[#DE1B54] shadow-sm hover:bg-rose-50 dark:hover:bg-[#341822] cursor-pointer disabled:opacity-50 transition"
                   >
-                    <span>📡</span>
-                    <span>{{ calculatingDistance ? (localeStore.isAmharic ? 'በማስላት ላይ...' : 'Locating...') : (localeStore.isAmharic ? 'ርቀቴን እወቅ' : 'My Distance') }}</span>
+                    <span class="inline-flex items-center space-x-1"><SvgIcon name="navigation" class="w-3 h-3 text-[#DE1B54]" /><span>{{ calculatingDistance ? (localeStore.isAmharic ? "በማስላት ላይ..." : "Locating...") : (localeStore.isAmharic ? "ርቀቴን እወቅ" : "My Distance") }}</span></span>
                   </button>
-                  <span v-else class="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                    🚗 {{ userDistanceText }}
+                  <span v-else class="px-2 py-0.5 bg-emerald-600 text-white rounded-md text-[9px] font-bold shadow-sm">
+                    <span class="inline-flex items-center space-x-1"><SvgIcon name="car" class="w-3 h-3 text-white" /><span>{{ userDistanceText }}</span></span>
                   </span>
 
-                  <!-- Copy GPS Link -->
                   <button
                     @click="copyCoordinates"
                     type="button"
-                    class="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 p-0.5 transition cursor-pointer"
+                    class="px-2 py-0.5 bg-white/95 dark:bg-[#20120B]/95 backdrop-blur-md rounded-md text-[9px] font-bold text-gray-700 dark:text-gray-200 shadow-sm hover:text-[#DE1B54] cursor-pointer transition"
                     :title="copiedCoords ? 'Copied!' : 'Copy GPS Coordinates'"
                   >
-                    <span v-if="copiedCoords" class="text-emerald-500 font-bold">✓</span>
-                    <span v-else>📋</span>
+                    <SvgIcon :name="copiedCoords ? 'check' : 'copy'" class="w-3 h-3" />
                   </button>
                 </div>
               </div>
 
             </div>
 
-            <!-- ================= 4 CONTACT DETAILS ================= -->
-            <div v-if="selectedBranchGPS" class="space-y-4 pt-2">
-              
-              <!-- 1. Our Location -->
-              <div class="flex items-start space-x-3.5 group">
-                <div class="w-11 h-11 rounded-full bg-[#FCE7F0] dark:bg-[#341822] text-[#DE1B54] border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform mt-0.5">
-                  <!-- Location Pin SVG -->
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                  </svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between">
-                    <h4 class="font-serif font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE]">
-                      {{ localeStore.isAmharic ? 'የእኛ አድራሻ' : 'Our Location' }}
-                    </h4>
-                    <a
-                      :href="googleDirectionsUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-[11px] font-bold text-[#DE1B54] hover:underline flex items-center space-x-1"
-                      title="Get directions in Google Maps"
-                    >
-                      <span>🧭 {{ localeStore.isAmharic ? 'አቅጣጫ' : 'Directions' }}</span>
-                      <span>&nearr;</span>
-                    </a>
-                  </div>
-                  <a
-                    :href="googleLargerMapUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] hover:text-[#DE1B54] dark:hover:text-rose-400 block truncate mt-0.5 transition cursor-pointer"
-                    title="Click to view full branch location on Google Maps"
-                  >
-                    {{ selectedBranchGPS.address }}
-                  </a>
-                </div>
-              </div>
-
-              <!-- 2. Call Us -->
-              <div class="flex items-center space-x-3.5 group">
-                <div class="w-11 h-11 rounded-full bg-[#FCE7F0] dark:bg-[#341822] text-[#DE1B54] border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                  <!-- Phone SVG -->
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.053 15.053 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.57 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-1-1z" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <h4 class="font-serif font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE]">
-                    {{ localeStore.isAmharic ? 'ይደውሉልን' : 'Call Us' }}
-                  </h4>
-                  <a
-                    :href="`tel:${selectedBranchGPS.phone}`"
-                    class="text-xs font-semibold text-[#DE1B54] hover:underline block truncate mt-0.5"
-                  >
-                    {{ selectedBranchGPS.phone }}
-                  </a>
-                </div>
-              </div>
-
-              <!-- 3. Email Us -->
-              <div class="flex items-center space-x-3.5 group">
-                <div class="w-11 h-11 rounded-full bg-[#FCE7F0] dark:bg-[#341822] text-[#DE1B54] border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                  <!-- Envelope SVG -->
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <h4 class="font-serif font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE]">
-                    {{ localeStore.isAmharic ? 'ኢሜይል ያድርጉልን' : 'Email Us' }}
-                  </h4>
-                  <a
-                    href="mailto:info@keneanbakery.com"
-                    class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] hover:text-[#DE1B54] block truncate mt-0.5"
-                  >
-                    info@keneanbakery.com
-                  </a>
-                </div>
-              </div>
-
-              <!-- 4. Working Hours -->
-              <div class="flex items-center space-x-3.5 group">
-                <div class="w-11 h-11 rounded-full bg-[#FCE7F0] dark:bg-[#341822] text-[#DE1B54] border border-rose-200/60 dark:border-[#58263A] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                  <!-- Clock SVG -->
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <h4 class="font-serif font-bold text-sm text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-2">
-                    <span>{{ localeStore.isAmharic ? 'የስራ ሰዓታት' : 'Working Hours' }}</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                  </h4>
-                  <p class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] truncate mt-0.5">
-                    {{ selectedBranchGPS.opening_hours || (localeStore.isAmharic ? 'ሰኞ – እሁድ: ከጠዋቱ 1:00 – ማታ 3:00' : 'Mon – Sun: 07:00 – 21:00') }}
-                  </p>
-                </div>
-              </div>
-
-            </div>
-
           </div>
 
-          <!-- ================= RIGHT COLUMN: "SEND US A MESSAGE" FORM (7 cols) ================= -->
-          <div class="lg:col-span-7 space-y-6 pt-2 lg:pt-0">
+        </div>
+
+        <!-- ================= FOLLOW US SOCIAL MEDIA SECTION ================= -->
+        <div class="mt-6 pt-5 border-t border-[#EFE5DB] dark:border-[#382318]">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             
-            <!-- Form Header with Pink Envelope Icon (Exact Mockup Match) -->
-            <div class="space-y-1.5 border-b border-rose-100/80 dark:border-[#382318] pb-4">
-              <div class="flex items-center space-x-2.5">
-                <!-- Pink Envelope with Heart Badge Icon -->
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#DE1B54] to-[#F78BA8] text-white flex items-center justify-center shadow-xs">
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                  </svg>
-                </div>
-                <h3 class="text-2xl sm:text-3xl font-serif font-black text-[#2A1810] dark:text-[#FAF3EE]">
-                  {{ localeStore.isAmharic ? 'መልእክት ይላኩልን' : 'Send us a Message' }}
+            <!-- Follow Us Title & Description -->
+            <div class="space-y-1 text-center md:text-left">
+              <div class="flex items-center justify-center md:justify-start space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#DE1B54] shrink-0"></span>
+                <h3 class="font-serif font-black text-sm sm:text-base text-[#2A1810] dark:text-[#FAF3EE] tracking-tight">
+                  {{ localeStore.isAmharic ? 'ይከተሉን' : 'Follow Us' }}
                 </h3>
               </div>
-              <p class="text-xs sm:text-sm text-[#6E5D53] dark:text-[#C5B7AF] leading-relaxed">
-                {{ localeStore.isAmharic ? 'ከእርስዎ መስማት ደስ ይለናል! በፍቅር የተጋገረ' : "We'd love to hear from you. Freshly baked with love!" }}
+              <p class="text-xs text-[#6E5D53] dark:text-[#C5B7AF] max-w-md">
+                {{ localeStore.isAmharic
+                  ? 'የቅርብ ጊዜ ዝመናዎችን፣ አዳዲስ የኬክ ዲዛይኖችን እና ልዩ ቅናሾችን በማህበራዊ ሚዲያችን ይከታተሉ'
+                  : 'Stay connected for daily fresh bakes, celebration cake inspirations, and bakery updates.'
+                }}
               </p>
             </div>
 
-            <!-- Success Confirmation Banner -->
-            <div
-              v-if="submitSuccess"
-              class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 space-y-2 animate-in fade-in zoom-in duration-300"
-            >
-              <div class="flex items-center space-x-2 font-serif font-bold text-base">
-                <span class="text-xl">🧁</span>
-                <span>{{ localeStore.isAmharic ? 'መልእክትዎ በተሳካ ሁኔታ ደርሶናል!' : 'Thank you! Message Sent Successfully!' }}</span>
-              </div>
-              <p class="text-xs text-emerald-700 dark:text-emerald-300">
-                {{ localeStore.isAmharic ? 'የእኛ ዋና ኬክ ጋጋሪዎች መልእክትዎን አይተው በአጭር ጊዜ ውስጥ መልስ ይሰጡዎታል።' : 'Our master bakers have received your inquiry and will get in touch with you shortly.' }}
-              </p>
-              <button
-                @click="resetForm"
-                type="button"
-                class="mt-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+            <!-- Four Social Media Platforms Neatly Side by Side -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full md:w-auto">
+              <a
+                v-for="platform in socialPlatforms"
+                :key="platform.id"
+                :href="platform.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="platform.name"
+                class="group flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-md hover:-translate-y-0.5 bg-[#FAF7F5] dark:bg-[#25150E] border-[#EFE5DB] dark:border-[#3E2319]"
+                :class="platform.hoverClass"
               >
-                {{ localeStore.isAmharic ? 'ሌላ መልእክት ይላኩ' : 'Send Another Message' }}
-              </button>
-            </div>
-
-            <!-- The Contact Form with Real-time & Submit Validation -->
-            <form v-else @submit.prevent="handleSubmitMessage" novalidate class="space-y-4.5">
-              
-              <!-- Row 1: Full Name * & Email * -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
-                <!-- Full Name: Required, Letters only (no numbers / special characters), 3–25 chars -->
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                    <label for="contact-name" class="block text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                      {{ localeStore.isAmharic ? 'ሙሉ ስም' : 'Full Name' }} <span class="text-[#DE1B54] font-bold">*</span>
-                    </label>
-                    <span class="text-[11px] text-[#8C7A6F] dark:text-[#AFA39B]">
-                      {{ localeStore.isAmharic ? 'ፊደላት ብቻ (3–25)' : 'Letters only (3–25 chars)' }}
-                    </span>
-                  </div>
-                  <div class="relative">
-                    <input
-                      id="contact-name"
-                      ref="nameInputRef"
-                      v-model="form.name"
-                      type="text"
-                      maxlength="25"
-                      @input="onFieldInput('name')"
-                      @blur="onFieldBlur('name')"
-                      :placeholder="localeStore.isAmharic ? 'ሙሉ ስምዎን ያስገቡ' : 'e.g. Sara Mengistu'"
-                      class="w-full rounded-2xl px-4 py-3 text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none transition pr-10"
-                      :class="getFieldClass('name')"
-                    />
-                    <!-- Real-time Valid / Invalid Feedback Icon -->
-                    <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-                      <span v-if="touched.name && !errors.name && form.name.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
-                      <span v-else-if="touched.name && errors.name" class="text-rose-500 font-bold text-sm">!</span>
-                    </div>
-                  </div>
-                  <!-- Validation Error Message below field -->
-                  <div
-                    v-if="touched.name && errors.name"
-                    class="flex items-center space-x-1.5 text-xs text-rose-600 dark:text-rose-400 pt-0.5 font-semibold animate-in fade-in duration-200"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                    </svg>
-                    <span>{{ errors.name }}</span>
-                  </div>
-                </div>
-
-                <!-- Email: Required, Valid Email, Must be @gmail.com -->
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                    <label for="contact-email" class="block text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                      {{ localeStore.isAmharic ? 'ኢሜይል አድራሻ' : 'Email Address' }} <span class="text-[#DE1B54] font-bold">*</span>
-                    </label>
-                    <span class="text-[11px] text-[#8C7A6F] dark:text-[#AFA39B]">@gmail.com</span>
-                  </div>
-                  <div class="relative">
-                    <input
-                      id="contact-email"
-                      ref="emailInputRef"
-                      v-model="form.email"
-                      type="email"
-                      @input="onFieldInput('email')"
-                      @blur="onFieldBlur('email')"
-                      placeholder="example@gmail.com"
-                      class="w-full rounded-2xl px-4 py-3 text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none transition pr-10"
-                      :class="getFieldClass('email')"
-                    />
-                    <!-- Real-time Valid / Invalid Feedback Icon -->
-                    <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-                      <span v-if="touched.email && !errors.email && form.email.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
-                      <span v-else-if="touched.email && errors.email" class="text-rose-500 font-bold text-sm">!</span>
-                    </div>
-                  </div>
-                  <!-- Validation Error Message below field -->
-                  <div
-                    v-if="touched.email && errors.email"
-                    class="flex items-center space-x-1.5 text-xs text-rose-600 dark:text-rose-400 pt-0.5 font-semibold animate-in fade-in duration-200"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                    </svg>
-                    <span>{{ errors.email }}</span>
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- Row 2: Phone Number * & Subject -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
-                <!-- Phone Number: Required, Ethiopian format (09, 07, +2519, +2517) -->
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                    <label for="contact-phone" class="block text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                      {{ localeStore.isAmharic ? 'ስልክ ቁጥር' : 'Phone Number' }} <span class="text-[#DE1B54] font-bold">*</span>
-                    </label>
-                    <span class="text-[11px] text-[#8C7A6F] dark:text-[#AFA39B]">09 / 07 / +251</span>
-                  </div>
-                  <div class="relative">
-                    <input
-                      id="contact-phone"
-                      ref="phoneInputRef"
-                      v-model="form.phone"
-                      type="tel"
-                      maxlength="17"
-                      @input="onFieldInput('phone')"
-                      @blur="onFieldBlur('phone')"
-                      placeholder="09XXXXXXXX or +2519XXXXXXXX"
-                      class="w-full rounded-2xl px-4 py-3 text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none transition pr-10 font-mono"
-                      :class="getFieldClass('phone')"
-                    />
-                    <!-- Real-time Valid / Invalid Feedback Icon -->
-                    <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-                      <span v-if="touched.phone && !errors.phone && form.phone.trim()" class="text-emerald-500 font-bold text-sm">✓</span>
-                      <span v-else-if="touched.phone && errors.phone" class="text-rose-500 font-bold text-sm">!</span>
-                    </div>
-                  </div>
-                  <!-- Validation Error Message below field -->
-                  <div
-                    v-if="touched.phone && errors.phone"
-                    class="flex items-center space-x-1.5 text-xs text-rose-600 dark:text-rose-400 pt-0.5 font-semibold animate-in fade-in duration-200"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                    </svg>
-                    <span>{{ errors.phone }}</span>
-                  </div>
-                </div>
-
-                <!-- Subject Dropdown -->
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                      {{ localeStore.isAmharic ? 'ርዕሰ ጉዳይ' : 'Subject' }}
-                    </label>
-                    <span class="text-[11px] text-[#8C7A6F] dark:text-[#AFA39B]">{{ localeStore.isAmharic ? 'አማራጭ' : 'Topic' }}</span>
-                  </div>
-                  <div class="relative">
-                    <select
-                      v-model="form.subject"
-                      class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#3E2319] focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#2A1810] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#DE1B54]/20 transition cursor-pointer appearance-none pr-10"
-                    >
-                      <option value="General Bakery Inquiry">{{ localeStore.isAmharic ? 'አጠቃላይ የዳቦ ቤት ጥያቄ' : 'General Bakery Inquiry' }}</option>
-                      <option value="Custom Cake Quotation">{{ localeStore.isAmharic ? 'ብጁ ኬክ እና የሰርግ ኬክ' : 'Custom Cake & Wedding Cakes' }}</option>
-                      <option value="Corporate Catering">{{ localeStore.isAmharic ? 'የድርጅት እና የዝግጅት ኬክ ትዕዛዝ' : 'Corporate & Event Catering' }}</option>
-                      <option value="Delivery Question">{{ localeStore.isAmharic ? 'የማድረሻ አገልግሎት ጥያቄ' : 'Delivery & Coverage Question' }}</option>
-                      <option value="Taste & Feedback">{{ localeStore.isAmharic ? 'አስተያየት እና ጥቆማዎች' : 'Taste & Service Feedback' }}</option>
-                    </select>
-                    <!-- Chevron Dropdown Icon -->
-                    <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                      <svg class="w-4 h-4 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              <!-- Row 3: Your Message * with Live Character Counter (min 10, max 300) -->
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <label for="contact-message" class="block text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE]">
-                    {{ localeStore.isAmharic ? 'የእርስዎ መልእክት' : 'Your Message' }} <span class="text-[#DE1B54] font-bold">*</span>
-                  </label>
-                  
-                  <!-- Live Character Counter (e.g. 45/300) -->
-                  <div class="flex items-center space-x-1.5 font-mono text-xs">
-                    <span
-                      class="font-bold transition-colors"
-                      :class="{
-                        'text-emerald-600 dark:text-emerald-400': form.message.length >= 10 && form.message.length <= 250,
-                        'text-amber-500 font-black': form.message.length > 250 && form.message.length < 300,
-                        'text-rose-600 dark:text-rose-400 font-black': form.message.length >= 300 || (touched.message && form.message.length < 10),
-                        'text-gray-400 dark:text-gray-500': !touched.message && form.message.length < 10
-                      }"
-                    >
-                      {{ form.message.length }}
-                    </span>
-                    <span class="text-gray-400 dark:text-[#8C7A6F]">/ 300</span>
-                  </div>
-                </div>
-
-                <div class="relative">
-                  <textarea
-                    id="contact-message"
-                    ref="messageInputRef"
-                    v-model="form.message"
-                    rows="4"
-                    maxlength="300"
-                    @input="onFieldInput('message')"
-                    @blur="onFieldBlur('message')"
-                    :placeholder="localeStore.isAmharic ? 'የሚፈልጉትን፣ የቀን ምርጫ እና ማንኛውንም ጥያቄ እዚህ ይጻፉ (ቢያንስ 10 ፊደላት)...' : 'Tell us what you need, your event date, flavor preferences, or any questions (min 10 characters)...'"
-                    class="w-full rounded-2xl p-4 text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none transition resize-y"
-                    :class="getFieldClass('message')"
-                  ></textarea>
-                </div>
-
-                <!-- Live Message Error or Guidance Helper below textarea -->
-                <div class="flex items-center justify-between text-xs pt-0.5">
-                  <div
-                    v-if="touched.message && errors.message"
-                    class="flex items-center space-x-1.5 text-xs text-rose-600 dark:text-rose-400 font-semibold animate-in fade-in duration-200"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                    </svg>
-                    <span>{{ errors.message }}</span>
-                  </div>
-                  <div v-else class="text-[11px] text-[#8C7A6F] dark:text-[#AFA39B]">
-                    {{ localeStore.isAmharic ? 'ቢያንስ 10 ፊደላት፣ ቢበዛ 300 ፊደላት' : 'Min 10 characters, max 300 characters' }}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Row 4: Submit Button (Vibrant Berry Pink Pill Button Matching Mockup) -->
-              <div class="pt-2">
-                <button
-                  type="submit"
-                  :disabled="isSubmitting"
-                  class="w-full sm:w-auto px-9 py-3.5 rounded-full bg-gradient-to-r from-[#DE1B54] to-[#C51345] hover:from-[#E12A61] hover:to-[#AF0E3B] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#DE1B54]/25 hover:shadow-lg hover:shadow-[#DE1B54]/40 active:scale-95 disabled:opacity-60 transition-all duration-200 flex items-center justify-center space-x-2.5 cursor-pointer"
+                <!-- Platform Brand SVG Icon Container with Recognizable Brand Styling -->
+                <div
+                  class="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 group-hover:scale-110 shadow-2xs shrink-0"
+                  :class="platform.iconContainerClass"
                 >
-                  <!-- Paper Airplane Icon (Exact match to mockup) -->
-                  <svg v-if="!isSubmitting" class="w-4 h-4 fill-current transform -rotate-12" viewBox="0 0 24 24">
-                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                  </svg>
-                  <span v-else class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <SvgIcon :name="platform.icon" class="w-4 h-4 transition-transform" />
+                </div>
 
-                  <span>{{ isSubmitting ? (localeStore.isAmharic ? 'በመላክ ላይ...' : 'Sending Message...') : (localeStore.isAmharic ? 'መልእክት ላክ →' : 'Send Message →') }}</span>
-                </button>
-              </div>
-
-            </form>
+                <!-- Platform Name & Account Label -->
+                <div class="flex flex-col min-w-0 text-left">
+                  <span class="text-xs font-bold font-serif text-[#2A1810] dark:text-[#FAF3EE] group-hover:text-[#DE1B54] dark:group-hover:text-rose-400 transition-colors truncate">
+                    {{ platform.name }}
+                  </span>
+                  <span class="text-[10px] text-[#786B60] dark:text-[#A89A90] truncate font-mono">
+                    {{ platform.label }}
+                  </span>
+                </div>
+              </a>
+            </div>
 
           </div>
-
         </div>
       </div>
 
@@ -614,11 +423,11 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import api from '../api';
 import { useLocaleStore } from '../stores/locale';
 import { useToastStore } from '../stores/toast';
 import { useBranchStore } from '../stores/branch';
 import { resolveBranchCoordinates } from '../utils/ethiopiaGeo';
-import api from '../api';
 
 const props = defineProps({
   standalone: {
@@ -631,19 +440,76 @@ const localeStore = useLocaleStore();
 const toast = useToastStore();
 const branchStore = useBranchStore();
 
+const businessInfo = ref(null);
+
+const fetchBusinessInfo = async () => {
+  try {
+    const res = await api.get('/business-info');
+    if (res.data) {
+      businessInfo.value = res.data;
+    }
+  } catch (err) {
+    console.error('Failed to load business info for social links', err);
+  }
+};
+
+const socialPlatforms = computed(() => {
+  const s = businessInfo.value?.social || {};
+  return [
+    {
+      id: 'instagram',
+      name: 'Instagram',
+      label: s.instagram ? s.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\/?/, '@').replace(/\/$/, '') : '@keneanbakery',
+      url: s.instagram || 'https://instagram.com/keneanbakery',
+      icon: 'instagram',
+      iconContainerClass: 'bg-rose-50 text-[#DE1B54] dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/40 group-hover:bg-[#E4405F] group-hover:text-white group-hover:border-[#E4405F]',
+      hoverClass: 'hover:border-[#E4405F]/50 hover:bg-white dark:hover:bg-[#2C1810]',
+    },
+    {
+      id: 'telegram',
+      name: 'Telegram',
+      label: s.telegram ? s.telegram.replace(/^https?:\/\/(www\.)?t\.me\/?/, '@').replace(/\/$/, '') : 'Channel',
+      url: s.telegram || 'https://t.me/keneanbakery',
+      icon: 'telegram',
+      iconContainerClass: 'bg-sky-50 text-[#229ED9] dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200/60 dark:border-sky-900/40 group-hover:bg-[#229ED9] group-hover:text-white group-hover:border-[#229ED9]',
+      hoverClass: 'hover:border-[#229ED9]/50 hover:bg-white dark:hover:bg-[#2C1810]',
+    },
+    {
+      id: 'facebook',
+      name: 'Facebook',
+      label: localeStore.isAmharic ? 'ገጽ' : 'Official Page',
+      url: s.facebook || 'https://facebook.com/keneanbakery',
+      icon: 'facebook',
+      iconContainerClass: 'bg-blue-50 text-[#1877F2] dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200/60 dark:border-blue-900/40 group-hover:bg-[#1877F2] group-hover:text-white group-hover:border-[#1877F2]',
+      hoverClass: 'hover:border-[#1877F2]/50 hover:bg-white dark:hover:bg-[#2C1810]',
+    },
+    {
+      id: 'tiktok',
+      name: 'TikTok',
+      label: s.tiktok ? s.tiktok.replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, '@').replace(/\/$/, '') : '@keneanbakery',
+      url: s.tiktok || 'https://tiktok.com/@keneanbakery',
+      icon: 'tiktok',
+      iconContainerClass: 'bg-stone-100 text-stone-800 dark:bg-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700 group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black group-hover:border-black',
+      hoverClass: 'hover:border-stone-400 hover:bg-white dark:hover:bg-[#2C1810]',
+    },
+  ];
+});
+
 const mapContainerRef = ref(null);
 const shouldLoadMapIframe = ref(false);
+const isMapExpanded = ref(false);
 let mapObserver = null;
 
 onMounted(async () => {
-  // Always fetch latest branches from database to stay 100% in sync with Branch Management
   try {
-    await branchStore.fetchBranches();
+    await Promise.allSettled([
+      branchStore.fetchBranches(),
+      fetchBusinessInfo(),
+    ]);
   } catch (err) {
-    console.error('Failed to load branches on contact section', err);
+    console.error('Failed to load branches or business info on contact section', err);
   }
 
-  // If standalone on /contact, load immediately; otherwise lazy load on scroll
   if (props.standalone) {
     shouldLoadMapIframe.value = true;
     return;
@@ -673,138 +539,7 @@ onUnmounted(() => {
   }
 });
 
-// Form State, Input Element References & Real-time Validation
-const nameInputRef = ref(null);
-const emailInputRef = ref(null);
-const phoneInputRef = ref(null);
-const messageInputRef = ref(null);
-
-const form = ref({
-  name: '',
-  email: '',
-  phone: '',
-  subject: 'General Bakery Inquiry',
-  message: '',
-});
-
-const errors = ref({
-  name: '',
-  email: '',
-  phone: '',
-  message: '',
-});
-
-const touched = ref({
-  name: false,
-  email: false,
-  phone: false,
-  message: false,
-});
-
-const isSubmitting = ref(false);
-const submitSuccess = ref(false);
-
-// Validation Regex Constants
-const NAME_REGEX = /^[\p{L}\s]+$/u;
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const ETHIO_PHONE_REGEX = /^(?:\+251[97]\d{8}|0[97]\d{8})$/;
-
-// Field Validators (Bilingual English / Amharic)
-function validateName(val) {
-  const v = (val || '').trim();
-  if (!v) {
-    return localeStore.isAmharic ? 'ሙሉ ስም ማስገባት ግዴታ ነው።' : 'Full Name is required.';
-  }
-  if (v.length < 3) {
-    return localeStore.isAmharic ? 'ሙሉ ስም ቢያንስ 3 ፊደላት መሆን አለበት።' : 'Full Name must be at least 3 characters.';
-  }
-  if (v.length > 25) {
-    return localeStore.isAmharic ? 'ሙሉ ስም ከ 25 ፊደላት መብለጥ የለበትም።' : 'Full Name cannot exceed 25 characters.';
-  }
-  if (!NAME_REGEX.test(v)) {
-    return localeStore.isAmharic
-      ? 'ሙሉ ስም ፊደላት እና ክፍተት ብቻ መያዝ አለበት (ቁጥሮች ወይም ልዩ ምልክቶች አይፈቀዱም)።'
-      : 'Full Name must contain only letters and spaces (no numbers or special characters).';
-  }
-  return '';
-}
-
-function validateEmail(val) {
-  const v = (val || '').trim();
-  if (!v) {
-    return localeStore.isAmharic ? 'የኢሜይል አድራሻ ማስገባት ግዴታ ነው።' : 'Email Address is required.';
-  }
-  if (!EMAIL_REGEX.test(v)) {
-    return localeStore.isAmharic
-      ? 'እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ (ለምሳሌ፡ example@gmail.com)።'
-      : 'Please enter a valid email address (e.g. example@gmail.com).';
-  }
-  return '';
-}
-
-function validatePhone(val) {
-  const raw = (val || '').trim();
-  if (!raw) {
-    return localeStore.isAmharic ? 'ስልክ ቁጥር ማስገባት ግዴታ ነው።' : 'Phone Number is required.';
-  }
-  const cleaned = raw.replace(/[\s\-]+/g, '');
-  if (!ETHIO_PHONE_REGEX.test(cleaned)) {
-    return localeStore.isAmharic
-      ? 'ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ (09XXXXXXXX፣ 07XXXXXXXX ወይም +2519XXXXXXXX)።'
-      : 'Must be a valid Ethiopian phone number (09XXXXXXXX, 07XXXXXXXX, +2519XXXXXXXX, or +2517XXXXXXXX).';
-  }
-  return '';
-}
-
-function validateMessage(val) {
-  const v = (val || '').trim();
-  if (!v) {
-    return localeStore.isAmharic ? 'መልእክት ማስገባት ግዴታ ነው።' : 'Message is required.';
-  }
-  if (v.length < 10) {
-    return localeStore.isAmharic ? 'መልእክት ቢያንስ 10 ፊደላት መሆን አለበት።' : 'Message must be at least 10 characters.';
-  }
-  if (val && val.length > 300) {
-    return localeStore.isAmharic ? 'መልእክት ከ 300 ፊደላት መብለጥ የለበትም።' : 'Message cannot exceed 300 characters.';
-  }
-  return '';
-}
-
-// Real-time Input Validation Handler (clears errors instantly when input becomes valid)
-function onFieldInput(field) {
-  touched.value[field] = true;
-  if (field === 'name') errors.value.name = validateName(form.value.name);
-  if (field === 'email') errors.value.email = validateEmail(form.value.email);
-  if (field === 'phone') errors.value.phone = validatePhone(form.value.phone);
-  if (field === 'message') errors.value.message = validateMessage(form.value.message);
-}
-
-// Blur Validation Handler
-function onFieldBlur(field) {
-  touched.value[field] = true;
-  if (field === 'name') errors.value.name = validateName(form.value.name);
-  if (field === 'email') errors.value.email = validateEmail(form.value.email);
-  if (field === 'phone') errors.value.phone = validatePhone(form.value.phone);
-  if (field === 'message') errors.value.message = validateMessage(form.value.message);
-}
-
-// Dynamic Input Styling based on validation state
-function getFieldClass(field) {
-  if (touched.value[field]) {
-    if (errors.value[field]) {
-      return 'border-2 border-rose-400 dark:border-rose-600 bg-rose-50/40 dark:bg-rose-950/20 text-[#2A1810] dark:text-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25 shadow-xs';
-    }
-    const val = (form.value[field] || '').trim();
-    if (val) {
-      return 'border-2 border-emerald-400/80 dark:border-emerald-600/80 bg-emerald-50/20 dark:bg-emerald-950/15 text-[#2A1810] dark:text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 shadow-xs';
-    }
-  }
-  return 'border border-gray-200 dark:border-[#3E2319] bg-[#FAF7F5] dark:bg-[#2A1810] text-[#2A1810] dark:text-white focus:border-[#DE1B54] focus:bg-white dark:focus:bg-[#1E120B] focus:ring-2 focus:ring-[#DE1B54]/20';
-}
-
 // Branch GPS Coordinates resolved dynamically via shared ethiopiaGeo helper
-
-// Dynamically mapped branches from database
 const branchGPSList = computed(() => {
   const bList = branchStore.branches || [];
   const activeOnly = bList.filter(b => b.status === 'Active');
@@ -815,11 +550,11 @@ const branchGPSList = computed(() => {
       id: 1,
       name: 'Dessie Main Branch',
       area: 'Piazza, Central Dessie',
-      address: 'Piazza, Central Dessie, Ethiopia',
+      address: 'Piazza Commercial Center, Dessie, Amhara, Ethiopia',
       city: 'Dessie',
       region: 'Amhara',
-      phone: '+251 911 123 456',
-      opening_hours: 'Mon–Sun 07:00–21:00',
+      phone: '+251 911 223 344',
+      opening_hours: '07:00 – 21:00',
       lat: 11.1292,
       lng: 39.6387,
       elev: 2470,
@@ -836,8 +571,8 @@ const branchGPSList = computed(() => {
       address: fullAddr,
       city: b.city || 'Dessie',
       region: b.region || 'Amhara',
-      phone: b.phone || '+251 911 123 456',
-      opening_hours: b.opening_hours || 'Mon–Sun 07:00–21:00',
+      phone: b.phone || '+251 911 223 344',
+      opening_hours: b.opening_hours || '07:00 – 21:00',
       lat: coords.lat,
       lng: coords.lng,
       elev: coords.elev || 2470,
@@ -859,7 +594,8 @@ watch(
   { immediate: true }
 );
 
-const mapType = ref('m'); // 'm' for roadmap, 'k' for satellite
+// Map State: Defaults to 'k' (Satellite View) for realistic satellite imagery
+const mapType = ref('k'); // 'k' for satellite, 'm' for roadmap
 const mapLoaded = ref(false);
 const copiedCoords = ref(false);
 const calculatingDistance = ref(false);
@@ -869,7 +605,8 @@ const userDistanceText = ref('');
 const googleMapEmbedUrl = computed(() => {
   if (!selectedBranchGPS.value) return '';
   const { lat, lng } = selectedBranchGPS.value;
-  return `https://maps.google.com/maps?q=${lat},${lng}&t=${mapType.value}&z=16&ie=UTF8&iwloc=&output=embed`;
+  const zoom = isMapExpanded.value ? 18 : 16;
+  return `https://maps.google.com/maps?q=${lat},${lng}&t=${mapType.value}&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
 });
 
 // Google Maps Real Navigation / Directions URL
@@ -895,6 +632,20 @@ function selectBranchLocation(b) {
 function toggleMapType() {
   mapLoaded.value = false;
   mapType.value = mapType.value === 'm' ? 'k' : 'm';
+}
+
+// Explore Button Handler: Expands map, loads iframe, and focuses view
+function toggleExplore() {
+  shouldLoadMapIframe.value = true;
+  isMapExpanded.value = !isMapExpanded.value;
+  if (isMapExpanded.value && mapType.value !== 'k') {
+    mapType.value = 'k';
+  }
+  if (isMapExpanded.value && mapContainerRef.value) {
+    setTimeout(() => {
+      mapContainerRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+  }
 }
 
 // Copy GPS Coordinates to Clipboard
@@ -956,7 +707,6 @@ function calculateDistanceToBakery() {
     (err) => {
       calculatingDistance.value = false;
       console.warn('Geolocation permission denied or timed out:', err);
-      // Graceful fallback based on selected branch city
       const city = selectedBranchGPS.value?.city || 'Dessie';
       userDistanceText.value = `~2.5 km away (~8 min drive in ${city})`;
       toast.info(`Using estimated local ${city} distance: 2.5 km`);
@@ -964,117 +714,9 @@ function calculateDistanceToBakery() {
     { timeout: 7000 }
   );
 }
-
-// Submit Message Form to Backend API with Full Validation
-async function handleSubmitMessage() {
-  // Mark all fields as touched to display errors for invalid inputs
-  touched.value.name = true;
-  touched.value.email = true;
-  touched.value.phone = true;
-  touched.value.message = true;
-
-  // Execute all validators
-  errors.value.name = validateName(form.value.name);
-  errors.value.email = validateEmail(form.value.email);
-  errors.value.phone = validatePhone(form.value.phone);
-  errors.value.message = validateMessage(form.value.message);
-
-  const hasErrors = Boolean(
-    errors.value.name ||
-    errors.value.email ||
-    errors.value.phone ||
-    errors.value.message
-  );
-
-  // Prevent form submission if any field is invalid
-  if (hasErrors) {
-    toast.error(
-      localeStore.isAmharic
-        ? 'እባክዎ የቀረቡትን የስህተት ምልክቶች አስተካክለው እንደገና ይሞክሩ።'
-        : 'Please correct the highlighted errors before submitting.'
-    );
-
-    // Focus the first invalid field for seamless UX
-    if (errors.value.name) {
-      nameInputRef.value?.focus();
-    } else if (errors.value.email) {
-      emailInputRef.value?.focus();
-    } else if (errors.value.phone) {
-      phoneInputRef.value?.focus();
-    } else if (errors.value.message) {
-      messageInputRef.value?.focus();
-    }
-    return;
-  }
-
-  isSubmitting.value = true;
-  try {
-    const payload = {
-      name: form.value.name.trim(),
-      email: form.value.email.trim(),
-      phone: form.value.phone.trim().replace(/[\s\-]+/g, ''),
-      subject: form.value.subject || 'General Bakery Inquiry',
-      message: form.value.message.trim(),
-    };
-
-    const res = await api.post('/contact', payload);
-    submitSuccess.value = true;
-    toast.success(
-      localeStore.isAmharic
-        ? 'መልእክትዎ በተሳካ ሁኔታ ለዋና ጋጋሪዎቻችን ደርሷል!'
-        : (res.data?.message || 'Your message has been sent to Kenean Cake & Bread!')
-    );
-  } catch (err) {
-    console.error('Contact submission error:', err);
-    if (err.response?.status === 422 && err.response?.data?.errors) {
-      const serverErrors = err.response.data.errors;
-      if (serverErrors.name) errors.value.name = serverErrors.name[0];
-      if (serverErrors.email) errors.value.email = serverErrors.email[0];
-      if (serverErrors.phone) errors.value.phone = serverErrors.phone[0];
-      if (serverErrors.message) errors.value.message = serverErrors.message[0];
-      toast.error(
-        localeStore.isAmharic
-          ? 'እባክዎ የቀረቡትን የስህተት ምልክቶች ያስተካክሉ።'
-          : (err.response.data.message || 'Please fix the highlighted errors before submitting.')
-      );
-    } else {
-      toast.error(
-        localeStore.isAmharic
-          ? 'መልእክቱን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።'
-          : 'Failed to send message. Please check your connection and try again.'
-      );
-    }
-  } finally {
-    isSubmitting.value = false;
-  }
-}
-
-function resetForm() {
-  submitSuccess.value = false;
-  form.value = {
-    name: '',
-    email: '',
-    phone: '',
-    subject: 'General Bakery Inquiry',
-    message: '',
-  };
-  errors.value = {
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-  };
-  touched.value = {
-    name: false,
-    email: false,
-    phone: false,
-    message: false,
-  };
-}
 </script>
 
 <style scoped>
-/* Clean scrollbar for GPS branch buttons */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }

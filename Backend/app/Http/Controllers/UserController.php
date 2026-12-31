@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\Branch;
 use App\Models\AuditLog;
+use App\Services\RealtimeService;
 
 class UserController extends Controller
 {
@@ -28,7 +29,7 @@ class UserController extends Controller
         $branchId = $request->query('branch_id');
         $tab = $request->query('tab', 'staff'); // 'staff' or 'customers'
 
-        $query = User::with('branch');
+        $query = User::with(['branch', 'employeeProfile']);
 
         // Scoping for Branch Managers: strictly restricted to their own branch
         if ($user && in_array($user->role, ['Branch Manager', 'Branch Admin', 'Main Branch Manager'])) {
@@ -75,8 +76,8 @@ class UserController extends Controller
             }
             if (strlen($initials) < 2) $initials = strtoupper(substr($u->role, 0, 2));
 
-            // Standardize display role: 'Branch Admin' presented as 'Branch Manager'
-            $displayRole = $u->role === 'Branch Admin' ? 'Branch Manager' : $u->role;
+            // Accurate role presentation
+            $displayRole = $u->role;
 
             return [
                 'user_id' => $u->user_id,
@@ -90,6 +91,11 @@ class UserController extends Controller
                 'branch_id' => $u->branch_id,
                 'branch_name' => $u->branch ? $u->branch->branch_name : ($u->role === 'Customer' ? 'Online Customer' : 'All branches'),
                 'salary' => ($isSuperAdmin || ($user && $user->user_id === $u->user_id)) ? (float) $u->salary : null,
+                'bonus' => $isSuperAdmin ? (float) ($u->bonus ?? $u->employeeProfile?->bonus ?? 0.00) : null,
+                'bank_name' => $isSuperAdmin ? ($u->bank_name ?? $u->employeeProfile?->bank_name ?? 'Commercial Bank of Ethiopia (CBE)') : null,
+                'account_type' => $isSuperAdmin ? ($u->account_type ?? $u->employeeProfile?->account_type ?? 'Savings') : null,
+                'account_holder_name' => $isSuperAdmin ? ($u->account_holder_name ?? $u->employeeProfile?->account_holder_name ?? $u->full_name) : null,
+                'account_number' => $isSuperAdmin ? ($u->account_number ?? $u->employeeProfile?->account_number ?? ('1000' . str_pad($u->user_id, 8, '0', STR_PAD_LEFT))) : null,
                 'employment_status' => $u->employment_status ?: $u->status,
                 'status' => $u->status,
                 'hire_date' => $u->hire_date ? $u->hire_date->format('Y-m-d') : null,
@@ -121,16 +127,17 @@ class UserController extends Controller
             'role' => 'required|string',
             'branch_id' => 'nullable|exists:branches,branch_id',
             'salary' => 'nullable|numeric|min:0',
+            'bonus' => 'nullable|numeric|min:0',
+            'bank_name' => 'nullable|string|max:100',
+            'account_type' => 'nullable|string|max:50',
+            'account_holder_name' => 'nullable|string|max:150',
+            'account_number' => 'nullable|string|max:50',
             'status' => 'nullable|in:Active,Inactive,Suspended',
             'employment_status' => 'nullable|in:Active,On Leave,Inactive,Suspended,Terminated',
             'hire_date' => 'nullable|date',
         ]);
 
         $role = $validated['role'];
-        if ($role === 'Branch Admin') {
-            $role = 'Branch Manager';
-        }
-
         $branchId = $validated['branch_id'] ?? null;
 
         // Branch Manager permission enforcement
@@ -207,10 +214,21 @@ class UserController extends Controller
             }
         }
 
-        // Only Super Admin can set salary upon creation
+        // Only Super Admin can set salary & banking details upon creation
         $salary = 0.00;
-        if ($currentUser && $currentUser->role === 'Super Admin' && isset($validated['salary'])) {
-            $salary = (float) $validated['salary'];
+        $bonus = 0.00;
+        $bankName = null;
+        $accountType = 'Savings';
+        $accountHolderName = $validated['full_name'];
+        $accountNumber = null;
+
+        if ($currentUser && $currentUser->role === 'Super Admin') {
+            if (isset($validated['salary'])) $salary = (float) $validated['salary'];
+            if (isset($validated['bonus'])) $bonus = (float) $validated['bonus'];
+            if (isset($validated['bank_name'])) $bankName = $validated['bank_name'];
+            if (isset($validated['account_type'])) $accountType = $validated['account_type'];
+            if (isset($validated['account_holder_name'])) $accountHolderName = $validated['account_holder_name'];
+            if (isset($validated['account_number'])) $accountNumber = $validated['account_number'];
         }
 
         $user = User::create([
@@ -221,11 +239,28 @@ class UserController extends Controller
             'role' => $role,
             'branch_id' => $branchId,
             'salary' => $salary,
+            'bonus' => $bonus,
+            'bank_name' => $bankName,
+            'account_type' => $accountType,
+            'account_holder_name' => $accountHolderName,
+            'account_number' => $accountNumber,
             'employment_status' => $validated['employment_status'] ?? ($validated['status'] ?? 'Active'),
             'status' => $validated['status'] ?? 'Active',
             'hire_date' => $validated['hire_date'] ?? now()->toDateString(),
             'password' => Hash::make('password123'),
         ]);
+
+        if ($role !== 'Customer') {
+            \App\Models\EmployeeProfile::create([
+                'user_id' => $user->user_id,
+                'salary' => $salary,
+                'bonus' => $bonus,
+                'bank_name' => $bankName,
+                'account_type' => $accountType,
+                'account_holder_name' => $accountHolderName,
+                'account_number' => $accountNumber,
+            ]);
+        }
 
         // When Super Admin creates a Branch Manager, keep branch.manager_id synchronized
         if ($currentUser && $currentUser->role === 'Super Admin' && in_array($role, ['Branch Manager', 'Main Branch Manager']) && $branchId) {
@@ -243,6 +278,8 @@ class UserController extends Controller
             'new_value' => "{$user->role} · " . ($user->branch ? $user->branch->branch_name : 'All branches') . ($user->salary > 0 ? " · ETB {$user->salary}" : ""),
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('user.created', 'User', $user->user_id, $user->branch_id, null, null, $user->role, 'created', ['user_name' => $user->full_name]);
 
         return response()->json($user->load('branch'), 201);
     }
@@ -310,14 +347,24 @@ class UserController extends Controller
             'role' => 'sometimes|string',
             'branch_id' => 'nullable|exists:branches,branch_id',
             'salary' => 'nullable|numeric|min:0',
+            'bonus' => 'nullable|numeric|min:0',
+            'bank_name' => 'nullable|string|max:100',
+            'account_type' => 'nullable|string|max:50',
+            'account_holder_name' => 'nullable|string|max:150',
+            'account_number' => 'nullable|string|max:50',
             'employment_status' => 'sometimes|in:Active,On Leave,Inactive,Suspended,Terminated',
             'status' => 'sometimes|in:Active,Inactive,Suspended',
             'hire_date' => 'nullable|date',
         ]);
 
-        // Branch Managers CANNOT edit salary, change branch, or assign manager roles
+        // Branch Managers CANNOT edit salary, banking details, change branch, or assign manager roles
         if (!$isSuperAdmin) {
             unset($validated['salary']);
+            unset($validated['bonus']);
+            unset($validated['bank_name']);
+            unset($validated['account_type']);
+            unset($validated['account_holder_name']);
+            unset($validated['account_number']);
             unset($validated['branch_id']);
             if (isset($validated['role'])) {
                 $allowedStaffRoles = [
@@ -337,9 +384,6 @@ class UserController extends Controller
         }
 
         if (isset($validated['role'])) {
-            if ($validated['role'] === 'Branch Admin') {
-                $validated['role'] = 'Branch Manager';
-            }
             if (in_array($validated['role'], ['Super Admin', 'Customer'])) {
                 $validated['branch_id'] = null;
             }
@@ -411,26 +455,43 @@ class UserController extends Controller
             ]);
         }
 
+        // Synchronize with EmployeeProfile for Super Admin updates
+        if ($isSuperAdmin && $user->role !== 'Customer') {
+            $profileData = [];
+            if (isset($validated['salary'])) $profileData['salary'] = (float) $validated['salary'];
+            if (isset($validated['bonus'])) $profileData['bonus'] = (float) $validated['bonus'];
+            if (array_key_exists('bank_name', $validated)) $profileData['bank_name'] = $validated['bank_name'];
+            if (array_key_exists('account_type', $validated)) $profileData['account_type'] = $validated['account_type'];
+            if (array_key_exists('account_holder_name', $validated)) $profileData['account_holder_name'] = $validated['account_holder_name'];
+            if (array_key_exists('account_number', $validated)) $profileData['account_number'] = $validated['account_number'];
+
+            if (!empty($profileData)) {
+                \App\Models\EmployeeProfile::updateOrCreate(
+                    ['user_id' => $user->user_id],
+                    $profileData
+                );
+            }
+        }
+
+        RealtimeService::record('user.updated', 'User', $user->user_id, $user->branch_id, null, null, $user->role, 'updated', ['user_name' => $user->full_name]);
+
         return response()->json($user);
     }
 
     /**
      * Get branch staff and manager quota usage.
+     * Strictly restricted to Super Admin.
      */
     public function branchQuotas(Request $request)
     {
         $currentUser = $request->user();
-        if (!$currentUser || in_array($currentUser->role, ['Customer', 'Branch Staff', 'Branch Seller', 'Servant', 'Delivery Staff'])) {
-            return response()->json(['message' => 'Unauthorized.'], 403);
+        if (!$currentUser || $currentUser->role !== 'Super Admin') {
+            return response()->json(['message' => 'Unauthorized: Only Super Admin can view and manage branch quotas.'], 403);
         }
 
         $query = Branch::with(['users' => function ($q) {
             $q->where('role', '!=', 'Customer');
         }]);
-
-        if (in_array($currentUser->role, ['Branch Manager', 'Branch Admin'])) {
-            $query->where('branch_id', $currentUser->branch_id);
-        }
 
         $branches = $query->get()->map(function ($b) {
             $managerCount = $b->users->filter(function ($u) {
@@ -510,6 +571,8 @@ class UserController extends Controller
             'new_value' => 'Deleted',
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('user.deleted', 'User', $id, null, null, null, null, 'deleted', ['user_name' => $userName]);
 
         return response()->json(['message' => 'User deleted successfully.']);
     }
@@ -605,6 +668,8 @@ class UserController extends Controller
             'created_at' => now(),
         ]);
 
+        RealtimeService::record('user.updated', 'User', $user->user_id, $user->branch_id, null, null, $user->role, 'status_updated', ['user_name' => $user->full_name, 'status' => $user->status]);
+
         return response()->json([
             'message' => "Account status for {$user->full_name} updated to {$user->status}.",
             'user' => $user->load('branch'),
@@ -648,6 +713,8 @@ class UserController extends Controller
             'new_value' => "ETB " . number_format((float) $validated['salary'], 2),
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('salary.updated', 'User', $user->user_id, $user->branch_id, null, $user->user_id, null, 'salary_updated', ['user_name' => $user->full_name]);
 
         return response()->json([
             'message' => "Salary for {$user->full_name} updated to ETB " . number_format((float) $validated['salary'], 2),

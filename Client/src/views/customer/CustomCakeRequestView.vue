@@ -18,7 +18,7 @@
       <!-- Contact Information -->
       <div class="p-4 rounded-xl bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] space-y-3">
         <div class="text-xs font-bold text-[#2A1810] dark:text-[#FAF3EE] flex items-center space-x-1.5">
-          <span>👤</span>
+          <SvgIcon name="user" class="w-4 h-4 text-gray-500" />
           <span>{{ localeStore.isAmharic ? 'የእውቂያ መረጃ (ለዋጋ መረጃና ክትትል)' : 'Contact Information (For Quotation & Order Tracking)' }}</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -69,6 +69,7 @@
           class="w-full bg-[#FAF7F5] dark:bg-[#2A1810] border border-gray-200 dark:border-[#382318] focus:border-[#DE1B54] rounded-xl px-4 py-2.5 text-xs text-[#29231F] dark:text-[#FAF3EE] focus:outline-none min-h-[40px]"
           required
         >
+          <option value="" disabled>{{ localeStore.isAmharic ? '-- እባክዎ ቅርንጫፍ ይምረጡ --' : '-- Please select a fulfillment branch --' }}</option>
           <option v-for="b in branches" :key="b.branch_id" :value="b.branch_id">
             {{ localeStore.tBranch(b.branch_name) }} — {{ b.address }}
           </option>
@@ -197,7 +198,7 @@ const form = ref({
   customer_name: authStore.user?.full_name || '',
   customer_phone: authStore.user?.phone || '',
   customer_email: authStore.user?.email || '',
-  branch_id: branchStore.selectedBranchId || 2,
+  branch_id: (branchStore.selectedBranchId && branchStore.selectedBranchId !== 'all') ? branchStore.selectedBranchId : '',
   cake_size: 'Medium',
   flavor: 'Chocolate',
   message: '',
@@ -213,7 +214,7 @@ const loadBranches = async () => {
   try {
     const res = await api.get('/branches');
     branches.value = res.data;
-    if (branchStore.selectedBranchId) {
+    if (branchStore.selectedBranchId && branchStore.selectedBranchId !== 'all') {
       form.value.branch_id = branchStore.selectedBranchId;
     }
   } catch (e) {}

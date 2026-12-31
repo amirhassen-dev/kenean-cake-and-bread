@@ -2,11 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\SessionTimeoutService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\User;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class RoleAuthorizationMiddleware
 {
@@ -17,17 +17,21 @@ class RoleAuthorizationMiddleware
      */
     public function handle(Request $request, Closure $next, ...$allowedRoles): Response
     {
+        if ($request->attributes->get('session_expired_inactivity')) {
+            return SessionTimeoutService::expiredResponse();
+        }
+
         // 1. Resolve user via Sanctum bearer token or auth guard
         $user = $request->user();
 
         if (!$user) {
-            $tokenString = $request->bearerToken();
-            if ($tokenString) {
-                $token = PersonalAccessToken::findToken($tokenString);
-                if ($token) {
-                    $user = $token->tokenable;
-                    $request->setUserResolver(fn () => $user);
-                }
+            $resolved = SessionTimeoutService::resolveAndEnforceToken($request);
+            if ($resolved['expired']) {
+                return SessionTimeoutService::expiredResponse();
+            }
+            if ($resolved['user']) {
+                $user = $resolved['user'];
+                $request->setUserResolver(fn () => $user);
             }
         }
 
@@ -36,7 +40,7 @@ class RoleAuthorizationMiddleware
         }
 
         // Check if user account is deactivated or suspended
-        if ($user->status !== 'Active') {
+        if ($user->status && in_array(strtolower($user->status), ['inactive', 'suspended', 'deactivated'])) {
             return response()->json([
                 'message' => 'Access denied: Your account is currently ' . strtolower($user->status) . '. Please contact the Super Admin.'
             ], 403);

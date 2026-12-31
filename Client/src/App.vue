@@ -24,21 +24,46 @@
 
     <!-- Global SweetBakes Confirmation & Prompt Modal Dialog -->
     <ModalDialog class="print:hidden" />
+
+    <!-- Global 10-Minute Inactivity Warning Modal -->
+    <SessionTimeoutModal class="print:hidden" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import InitialLoadingScreen from './components/InitialLoadingScreen.vue';
 import PageTransition from './components/PageTransition.vue';
 import ToastNotification from './components/ToastNotification.vue';
 import ModalDialog from './components/ModalDialog.vue';
+import SessionTimeoutModal from './components/SessionTimeoutModal.vue';
+import { useInactivityTimeout } from './composables/useInactivityTimeout';
+import { useRealtimeStore } from './stores/realtime';
+import { usePushStore } from './stores/push';
+import { useAuthStore } from './stores/auth';
 
 const router = useRouter();
+const realtimeStore = useRealtimeStore();
+const pushStore = usePushStore();
+const authStore = useAuthStore();
+const inactivityTimeout = useInactivityTimeout();
 const isLoading = ref(false);
 const progress = ref(0);
 let progressTimer = null;
+
+onMounted(() => {
+  realtimeStore.init();
+  pushStore.syncSubscriptionState();
+  inactivityTimeout.init();
+});
+
+watch(
+  () => authStore.token,
+  () => {
+    pushStore.syncSubscriptionState();
+  }
+);
 
 router.beforeEach((to, from) => {
   if (to.path !== from.path) {

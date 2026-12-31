@@ -24,7 +24,8 @@ export const useCartStore = defineStore('cart', {
       storedItems = [];
     }
 
-    const savedBranch = parseInt(localStorage.getItem('cart_branch_id')) || parseInt(localStorage.getItem('selectedBranchId')) || 1;
+    const rawBranch = localStorage.getItem('cart_branch_id') || localStorage.getItem('selectedBranchId');
+    const savedBranch = (rawBranch && rawBranch !== 'all' && !isNaN(Number(rawBranch))) ? parseInt(rawBranch) : null;
 
     return {
       items: storedItems,
@@ -74,10 +75,11 @@ export const useCartStore = defineStore('cart', {
         return { success: false, message: 'Invalid product item.' };
       }
 
-      if (branchId && !isNaN(branchId)) {
+      if (branchId && !isNaN(Number(branchId))) {
         this.branchId = Number(branchId);
       } else if (!this.branchId || isNaN(this.branchId)) {
-        this.branchId = parseInt(localStorage.getItem('selectedBranchId')) || 1;
+        const fromStorage = localStorage.getItem('selectedBranchId');
+        this.branchId = (fromStorage && fromStorage !== 'all' && !isNaN(Number(fromStorage))) ? Number(fromStorage) : null;
       }
 
       const qty = Math.max(1, Number(requestedQty ?? product.quantity ?? 1) || 1);
@@ -151,7 +153,6 @@ export const useCartStore = defineStore('cart', {
 
         if (qty > available) {
           this.save();
-          this.isDrawerOpen = true;
           return {
             success: true,
             reason: 'capped',
@@ -161,7 +162,6 @@ export const useCartStore = defineStore('cart', {
       }
 
       this.save();
-      this.isDrawerOpen = true;
       return { success: true };
     },
 
@@ -256,7 +256,7 @@ export const useCartStore = defineStore('cart', {
     },
 
     async revalidateForBranch(newBranchId) {
-      if (!newBranchId) return;
+      if (!newBranchId || newBranchId === 'all') return;
       this.branchId = Number(newBranchId);
       this.save();
 
@@ -348,6 +348,7 @@ export const useCartStore = defineStore('cart', {
     },
 
     async syncWithBackend() {
+      if (!this.branchId) return; // Only sync with backend when a specific fulfillment branch is assigned
       try {
         let sessionId = localStorage.getItem('cart_session_id');
         if (!sessionId) {
@@ -361,7 +362,7 @@ export const useCartStore = defineStore('cart', {
         }));
 
         await api.post('/cart/sync', {
-          branch_id: Number(this.branchId) || 1,
+          branch_id: Number(this.branchId),
           session_id: sessionId,
           items: validItems,
         });
@@ -373,8 +374,11 @@ export const useCartStore = defineStore('cart', {
 
     save() {
       localStorage.setItem('cart_items', JSON.stringify(this.items));
-      localStorage.setItem('cart_branch_id', String(this.branchId));
-      localStorage.setItem('selectedBranchId', String(this.branchId));
+      if (this.branchId) {
+        localStorage.setItem('cart_branch_id', String(this.branchId));
+      } else {
+        localStorage.removeItem('cart_branch_id');
+      }
       this.syncWithBackend();
     },
   },

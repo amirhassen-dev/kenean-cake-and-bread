@@ -27,6 +27,7 @@ use App\Http\Controllers\StaffReportController;
 use App\Http\Controllers\OrderReportController;
 use App\Http\Controllers\ReceivedStockController;
 use App\Http\Controllers\StockDispatchController;
+use App\Http\Controllers\DeviceTokenController;
 
 // Lightweight API Health Check Endpoint
 Route::get('/health', function () {
@@ -47,11 +48,19 @@ Route::get('/health', function () {
 // Public Auth with Rate Limiting (v4.1 Section 10 & 11: 5 attempts/min)
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:60,1');
-Route::post('/auth/send-verification-code', [AuthController::class, 'sendEmailVerification'])->middleware('throttle:15,1');
-Route::post('/auth/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:30,1');
-Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:30,1');
-Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:30,1');
+Route::post('/auth/send-verification-code', [AuthController::class, 'sendEmailVerification'])->middleware('throttle:6,1');
+Route::post('/auth/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
+Route::post('/auth/verify-reset-otp', [AuthController::class, 'verifyResetOtp'])->middleware('throttle:10,1');
+Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 Route::post('/auth/switch-role', [AuthController::class, 'switchRole'])->middleware('throttle:30,1');
+
+// Web Push & Mobile Device Push Subscriptions
+Route::get('/push/vapid-public-key', [DeviceTokenController::class, 'vapidPublicKey']);
+Route::post('/push/subscribe', [DeviceTokenController::class, 'store']);
+Route::post('/push/unsubscribe', [DeviceTokenController::class, 'destroy']);
+Route::post('/customer/device-token', [DeviceTokenController::class, 'store']);
+Route::delete('/customer/device-token/{token}', [DeviceTokenController::class, 'destroy']);
 
 // Public Branches & Catalog
 Route::get('/branches', [BranchController::class, 'index']);
@@ -96,19 +105,24 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/promotions/active', [PromotionController::class, 'activePromotions']);
 Route::post('/promotions/validate', [PromotionController::class, 'validatePromo']);
 
-// Public Payment Webhook & Simulated Test Gateway
+// Public Payment Webhook & Simulated Test Gateway & Proof Upload
 Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
 Route::post('/payments/simulate', [PaymentController::class, 'simulatePayment']);
+Route::post('/payments/upload-screenshot', [PaymentController::class, 'uploadScreenshot']);
+Route::post('/orders/{id}/reupload-proof', [PaymentController::class, 'reuploadProof']);
 
 // Core application endpoints
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/auth/user', [AuthController::class, 'user']);
     Route::get('/auth/users', [AuthController::class, 'listUsers']);
+    Route::post('/auth/keep-alive', [AuthController::class, 'keepAlive']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::patch('/auth/profile', [AuthController::class, 'updateProfile']);
     Route::post('/auth/profile-photo', [AuthController::class, 'uploadProfilePhoto']);
     Route::delete('/auth/profile-photo', [AuthController::class, 'deleteProfilePhoto']);
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
+    Route::get('/push/status', [DeviceTokenController::class, 'status']);
+    Route::post('/push/test', [DeviceTokenController::class, 'sendTest']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/mark-read', [NotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
@@ -144,6 +158,7 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
     Route::get('/salaries/my-account', [SalaryController::class, 'myAccount']);
     Route::match(['put', 'patch'], '/salaries/{userId}', [SalaryController::class, 'updateSalary'])->middleware('role:Super Admin');
     Route::post('/salary-requests', [SalaryController::class, 'submitCorrectionRequest']);
+    Route::post('/salary-correction-requests', [SalaryController::class, 'submitCorrectionRequest']);
     Route::get('/salary-requests', [SalaryController::class, 'listCorrectionRequests']);
     Route::match(['post', 'put', 'patch'], '/salary-requests/{id}/review', [SalaryController::class, 'reviewCorrectionRequest'])->middleware('role:Super Admin');
     Route::match(['post', 'put', 'patch'], '/salary-requests/{id}/status', [SalaryController::class, 'reviewCorrectionRequest'])->middleware('role:Super Admin');
@@ -180,7 +195,7 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
     Route::get('/transfers', [TransferController::class, 'index']);
     Route::get('/transfers/{id}', [TransferController::class, 'show']);
     Route::post('/transfers', [TransferController::class, 'store'])->middleware('role:Super Admin,Main Branch Manager');
-    Route::post('/transfers/{id}/approve', [TransferController::class, 'approve'])->middleware('role:Super Admin');
+    Route::post('/transfers/{id}/approve', [TransferController::class, 'approve'])->middleware('role:Super Admin,Main Branch Manager');
     Route::post('/transfers/{id}/dispatch', [TransferController::class, 'dispatch'])->middleware('role:Super Admin,Main Branch Manager');
     Route::post('/transfers/{id}/receive', [TransferController::class, 'receive']);
     Route::post('/transfers/{id}/resolve', [TransferController::class, 'resolve'])->middleware('role:Super Admin,Main Branch Manager');
@@ -189,26 +204,32 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
     Route::post('/stock-requests', [TransferController::class, 'storeRequest']);
     Route::post('/stock-requests/{id}/convert', [TransferController::class, 'convertRequest'])->middleware('role:Super Admin,Main Branch Manager');
 
-    // Orders (Section 2: Branch Managers & Staff manage; Super Admin blocked from direct order processing)
-    Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{id}', [OrderController::class, 'show']);
+    // Orders (Branch Orders belong exclusively to each branch's Seller; Branch Managers & Super Admin excluded)
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff,Servant,Delivery Staff');
+    Route::get('/orders/{id}', [OrderController::class, 'show'])
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff,Servant,Delivery Staff');
     Route::post('/orders/pos', [OrderController::class, 'storePOSOrder'])
-        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff,Main Branch Manager,Branch Manager,Branch Admin,Super Admin');
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
     Route::match(['patch', 'put'], '/orders/{id}/status', [OrderController::class, 'updateStatus'])
-        ->middleware('role:Branch Manager,Branch Admin,Main Branch Manager,Branch Staff,Branch Seller,Branch Seller / Cashier,Cashier,Servant,Delivery Staff');
-    Route::patch('/orders/{id}/branch', [OrderController::class, 'reassignBranch'])->middleware('role:Super Admin');
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff,Servant,Delivery Staff');
 
-    // Custom Cakes (Section 2: Branch Managers & Staff manage; Super Admin blocked from direct management)
-    Route::get('/custom-cakes', [CustomCakeController::class, 'index']);
-    Route::get('/custom-cakes/{id}', [CustomCakeController::class, 'show']);
+    // Custom Cakes (Branch Custom Orders belong exclusively to each branch's Seller; Branch Managers & Super Admin excluded)
+    Route::get('/custom-cakes', [CustomCakeController::class, 'index'])
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
+    Route::get('/custom-cakes/{id}', [CustomCakeController::class, 'show'])
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
     Route::match(['patch', 'put'], '/custom-cakes/{id}/quote', [CustomCakeController::class, 'quote'])
-        ->middleware('role:Super Admin,Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
     Route::match(['patch', 'put'], '/custom-cakes/{id}/status', [CustomCakeController::class, 'updateStatus'])
-        ->middleware('role:Branch Manager,Branch Admin,Main Branch Manager,Branch Staff,Branch Seller,Branch Seller / Cashier,Cashier,Servant,Delivery Staff');
+        ->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff,Servant,Delivery Staff');
 
-    // Payments & Refunds
-    Route::get('/payments', [PaymentController::class, 'index'])->middleware('role:Super Admin,Main Branch Manager,Branch Manager,Branch Admin');
-    Route::post('/payments/refund', [PaymentController::class, 'refund'])->middleware('role:Super Admin,Main Branch Manager');
+    // Payments, Verification & Refunds (Restricted to Branch Sellers/Cashiers & Branch Managers; Super Admin excluded)
+    Route::get('/payments', [PaymentController::class, 'index'])->middleware('role:Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
+    Route::get('/payments/verifications', [PaymentController::class, 'verifications'])->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier');
+    Route::post('/payments/{id}/approve', [PaymentController::class, 'approve'])->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier');
+    Route::post('/payments/{id}/reject', [PaymentController::class, 'reject'])->middleware('role:Branch Seller,Branch Seller / Cashier,Cashier');
+    Route::post('/payments/refund', [PaymentController::class, 'refund'])->middleware('role:Main Branch Manager');
     Route::post('/orders/release-expired', [OrderController::class, 'releaseExpiredEndpoint'])->middleware('role:Super Admin,Main Branch Manager,Branch Manager,Branch Admin');
 
     // Three-Level Order & Custom Cake Reporting System
@@ -257,6 +278,7 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
     // System & Website Content Settings (Super Admin Only)
     Route::get('/settings', [SettingController::class, 'index'])->middleware('role:Super Admin');
     Route::post('/settings', [SettingController::class, 'update'])->middleware('role:Super Admin');
+    Route::post('/settings/test-email', [SettingController::class, 'sendTestEmail'])->middleware('role:Super Admin');
     Route::post('/settings/upload-image', [WebsiteSettingController::class, 'uploadImage'])->middleware('role:Super Admin');
 
     // Branch management (Super Admin Only)
@@ -279,7 +301,6 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
     Route::post('/categories', [CatalogController::class, 'storeCategory'])->middleware('role:Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
     Route::delete('/categories/{id}', [CatalogController::class, 'destroyCategory'])->middleware('role:Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
     Route::post('/products/{id}/branch-price', [CatalogController::class, 'setBranchPrice'])->middleware('role:Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
-    Route::post('/products/report-price-update', [CatalogController::class, 'reportPriceUpdate'])->middleware('role:Main Branch Manager,Branch Manager,Branch Admin,Branch Seller,Branch Seller / Cashier,Cashier,Branch Staff');
 
     // Banners & Website Content Management
     Route::get('/banners', [WebsiteSettingController::class, 'adminBanners']);
@@ -311,6 +332,10 @@ Route::prefix('/admin')->middleware(['admin.auth'])->group(function () {
         ]);
     })->middleware('role:Super Admin');
 });
+
+// Realtime Events Sync & Stream (Works for authenticated users and guest storefront)
+Route::get('/realtime/sync', [\App\Http\Controllers\RealtimeController::class, 'sync']);
+Route::get('/realtime/stream', [\App\Http\Controllers\RealtimeController::class, 'stream']);
 
 // Customer Storefront Order & Cake Endpoints
 Route::post('/orders/track', [OrderController::class, 'trackOrder'])->middleware('throttle:15,1');

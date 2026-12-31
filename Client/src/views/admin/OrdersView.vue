@@ -1,36 +1,27 @@
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-poppins print:hidden">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <h2 class="dash-title text-xl sm:text-2xl">
-          {{ isBranchScoped ? `${userBranchName} Branch Orders` : 'All Orders' }}
-        </h2>
-        <span
-          v-if="isBranchScoped"
-          class="dash-badge-pending"
-        >
-          📍 {{ userBranchName }} Only
-        </span>
-        <span
-          v-if="isManager"
-          class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300"
-        >
-          👁️ Read-Only Supervision
+    <!-- Header: Branch Seller / Cashier Counter -->
+    <div class="dash-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="dash-title">
+          {{ canCreatePOSOrder ? 'Cashier & Orders' : 'Order Preparation' }}
+        </h1>
+        <span class="dash-badge-pending">
+          <span class="inline-flex items-center gap-1.5"><SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" /><span>{{ userBranchName }}</span></span>
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           v-if="canCreatePOSOrder"
           @click="openPOSModal"
-          class="px-4 py-2 bg-[#DE1B54] hover:bg-[#C51345] text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition flex items-center space-x-1.5 cursor-pointer active:scale-95"
+          class="dash-btn-primary"
         >
-          <span>🧾</span>
+          <SvgIcon name="receipt" class="w-4 h-4 text-white" />
           <span>New Counter Sale (POS)</span>
         </button>
         <button
           @click="exportCSV"
-          class="dash-btn-secondary text-xs sm:text-sm"
+          class="dash-btn-secondary"
         >
           Export CSV
         </button>
@@ -65,6 +56,16 @@
         <span class="opacity-80">({{ pendingCount }})</span>
       </button>
       <button
+        @click="setStatusFilter('Verification')"
+        class="transition cursor-pointer flex items-center space-x-1"
+        :class="activeStatus === 'Verification' ? 'dash-pill-active' : 'dash-pill-inactive text-[#DE1B54] dark:text-rose-400 border border-rose-200 dark:border-rose-900/60'"
+      >
+        <span class="inline-flex items-center gap-1"><SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" /><span>Verification</span></span>
+        <span v-if="verificationCount > 0" class="px-1.5 py-0.2 bg-[#DE1B54] text-white rounded-full text-[10px] font-bold">
+          {{ verificationCount }}
+        </span>
+      </button>
+      <button
         v-for="st in ['Confirmed', 'Preparing', 'Ready', 'Out for delivery', 'Completed', 'Cancelled']"
         :key="st"
         @click="setStatusFilter(st)"
@@ -72,6 +73,28 @@
         :class="activeStatus === st ? 'dash-pill-active' : 'dash-pill-inactive'"
       >
         {{ st }}
+      </button>
+    </div>
+
+    <!-- Dessie Pickup & Dispatch Window Strip -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="dash-label mr-1">Pickup Window:</span>
+      <button
+        v-for="slot in [
+          { key: 'all', label: 'All Slots' },
+          { key: 'morning', label: 'Morning 8–11 AM' },
+          { key: 'afternoon', label: 'Afternoon 2–5 PM' },
+          { key: 'evening', label: 'Evening 5–8 PM' }
+        ]"
+        :key="slot.key"
+        type="button"
+        @click="activeTimeSlot = slot.key"
+        class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition cursor-pointer"
+        :class="activeTimeSlot === slot.key
+          ? 'bg-[#29231F] dark:bg-[#A87552] text-white border-transparent shadow-2xs'
+          : 'bg-white dark:bg-[#1C120C] text-[#553B2D] dark:text-[#D7C6B8] border-[#E6DED3] dark:border-[#352117] hover:bg-[#F8F3EA]'"
+      >
+        {{ slot.label }}
       </button>
     </div>
 
@@ -90,24 +113,10 @@
 
       <div>
         <label class="dash-label block mb-1">Branch</label>
-        <div
-          v-if="isBranchScoped"
-          class="dash-badge-neutral w-full py-2 px-3 text-xs justify-start truncate"
-        >
-          <span>📍</span>
+        <div class="dash-badge-neutral w-full py-2 px-3 text-xs justify-start truncate">
+          <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
           <span>{{ userBranchName }} Branch</span>
         </div>
-        <select
-          v-else
-          v-model="filters.branch_id"
-          @change="applyFilters"
-          class="dash-select"
-        >
-          <option value="all">All branches</option>
-          <option v-for="b in branches" :key="b.branch_id" :value="b.branch_id">
-            {{ b.branch_name }}
-          </option>
-        </select>
       </div>
 
       <div>
@@ -161,7 +170,7 @@
         <button
           type="button"
           @click="clearCustomDates"
-          class="text-xs font-semibold text-[#BA5420] hover:underline cursor-pointer"
+          class="text-xs font-semibold text-[#DE1B54] hover:underline cursor-pointer"
         >
           Reset Custom Dates
         </button>
@@ -187,11 +196,11 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F4EFEA]">
-              <tr v-if="orders.length === 0">
-                <td colspan="8" class="dash-td text-center py-8 text-[#7D6E64]">No orders found for this view.</td>
+              <tr v-if="filteredOrders.length === 0">
+                <td colspan="8" class="dash-td text-center py-8 text-[#7D6E64]">No orders found for this view or pickup window.</td>
               </tr>
               <tr
-                v-for="ord in orders"
+                v-for="ord in paginatedOrders"
                 :key="ord.order_id"
                 @click="selectOrder(ord)"
                 class="dash-tr cursor-pointer"
@@ -203,13 +212,18 @@
                   <div class="font-bold text-[#2B1810]">{{ getCustomerDisplayName(ord) }}</div>
                   <div v-if="getCustomerPhone(ord)" class="text-[11px] text-[#7D6E64]">{{ getCustomerPhone(ord) }}</div>
                 </td>
-                <td class="dash-td text-[#4A3A30]">{{ ord.fulfillment_method }}</td>
+                <td class="dash-td">
+                  <div>{{ ord.fulfillment_method }}</div>
+                  <div v-if="ord.preferred_time_slot" class="text-xs text-[#A87552] dark:text-[#DFC7B2] font-medium mt-0.5">
+                    {{ ord.preferred_time_slot }}
+                  </div>
+                </td>
                 <td class="dash-td text-[#4A3A30]">
                   <div class="flex items-center space-x-1.5 flex-wrap">
                     <span>{{ ord.payment ? `${ord.payment.payment_method} · ${ord.payment.payment_status}` : '—' }}</span>
                     <span
                       v-if="ord.payment?.is_test || ord.payment?.transaction_reference?.startsWith('TEST-') || ord.payment?.payment_status?.includes('TEST')"
-                      class="px-1.5 py-0.2 text-[9px] font-black uppercase rounded bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300 border border-purple-300 dark:border-purple-700"
+                      class="px-2 py-0.5 text-xs font-bold uppercase rounded bg-[#F6EFE6] text-[#553B2D] border border-[#DFD1C0]"
                     >
                       TEST
                     </span>
@@ -238,6 +252,16 @@
               </tr>
             </tbody>
           </table>
+          <PaginationBar
+            v-if="filteredOrders.length > 0"
+            v-model:currentPage="currentPage"
+            v-model:perPage="perPage"
+            :totalItems="filteredOrders.length"
+            :perPageOptions="perPageOptions"
+            itemName="orders"
+            itemNameAm="ትዕዛዞች"
+            class="mt-3"
+          />
         </div>
       </div>
 
@@ -257,20 +281,11 @@
             <!-- Staff POS Print Receipt Button -->
             <button
               @click="printReceipt(selectedOrder)"
-              class="px-3 py-1.5 bg-white border border-[#D8CDC0] hover:border-[#BA5420] hover:text-[#BA5420] text-xs font-bold text-[#382C24] rounded-xl transition shadow-2xs flex items-center space-x-1.5 cursor-pointer"
+              class="px-3 py-1.5 bg-white border border-[#D8CDC0] hover:border-[#DE1B54] hover:text-[#DE1B54] text-xs font-bold text-[#382C24] rounded-xl transition shadow-2xs flex items-center space-x-1.5 cursor-pointer"
               title="Print Customer Order Receipt"
             >
-              <span>🖨️</span>
+              <SvgIcon name="printer" class="w-4 h-4" />
               <span>Print Receipt</span>
-            </button>
-
-            <!-- Super Admin Reassign Branch Button -->
-            <button
-              v-if="isSuperAdmin && selectedOrder.order_status !== 'Completed' && selectedOrder.order_status !== 'Cancelled'"
-              @click="openReassignModal"
-              class="text-[11px] text-[#BA5420] font-semibold hover:underline"
-            >
-              Change branch
             </button>
           </div>
         </div>
@@ -282,52 +297,129 @@
             <span class="text-[10px] px-2 py-0.2 bg-[#387A54]/10 text-[#387A54] rounded font-bold">Verified Order</span>
           </div>
           <div class="font-bold text-[#2A1D15]">
-            👤 {{ getCustomerDisplayName(selectedOrder) }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="user" class="w-4 h-4 text-gray-500" /><span>{{ getCustomerDisplayName(selectedOrder) }}</span></span>
           </div>
           <div v-if="getCustomerPhone(selectedOrder)" class="text-[#6A5A50] text-[11px]">
-            📞 {{ getCustomerPhone(selectedOrder) }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="phone" class="w-4 h-4 text-gray-500" /><span>{{ getCustomerPhone(selectedOrder) }}</span></span>
           </div>
           <div v-if="selectedOrder.user?.email" class="text-[#7D6E64] text-[11px]">
-            ✉️ {{ selectedOrder.user.email }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="mail" class="w-4 h-4 text-gray-500" /><span>{{ selectedOrder.user.email }}</span></span>
           </div>
           <div v-if="selectedOrder.address?.street || selectedOrder.delivery_address" class="text-[#6A5A50] text-[11px]">
-            📍 {{ selectedOrder.address?.street || selectedOrder.delivery_address }}
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" /><span>{{ selectedOrder.address?.street || selectedOrder.delivery_address }}</span></span>
+          </div>
+          <div v-if="selectedOrder.preferred_time_slot" class="text-[#DE1B54] font-semibold text-[11px]">
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="clock" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>Window: {{ selectedOrder.preferred_time_slot }}</span></span>
+          </div>
+          <div v-if="selectedOrder.order_notes" class="text-[#6A5A50] italic text-[11px]">
+            <span class="inline-flex items-center gap-1.5"><SvgIcon name="file-text" class="w-3.5 h-3.5 text-gray-500" /><span>Note: “{{ selectedOrder.order_notes }}”</span></span>
           </div>
         </div>
 
-        <!-- Payment & Transaction Details Card -->
-        <div class="bg-[#FAF7F5] dark:bg-[#1E120B] p-3 rounded-xl border border-[#EFE8DF] dark:border-[#382318] space-y-1.5 text-xs">
+        <!-- Payment & Verification Details Card -->
+        <div class="bg-[#FAF7F5] dark:bg-[#1E120B] p-3.5 rounded-xl border border-[#EFE8DF] dark:border-[#382318] space-y-2 text-xs">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-[#8A7B71] dark:text-[#A8988E]">Payment Info</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider text-[#8A7B71] dark:text-[#A8988E]">Payment &amp; Verification</span>
             <span
               v-if="selectedOrder.payment?.is_test || selectedOrder.payment?.transaction_reference?.startsWith('TEST-') || selectedOrder.payment?.payment_status?.includes('TEST')"
-              class="px-1.5 py-0.2 text-[9px] font-black uppercase rounded bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300 border border-purple-300"
+              class="px-1.5 py-0.2 text-[9px] font-black uppercase rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700"
             >
               TEST MODE
             </span>
           </div>
+
           <div class="flex items-center justify-between">
             <span class="text-[#786B60] dark:text-[#A8988E]">Method:</span>
-            <span class="font-bold text-[#2A1D15] dark:text-[#FAF3EE]">{{ selectedOrder.payment?.payment_method || '—' }}</span>
+            <span class="font-bold text-[#2A1D15] dark:text-[#FAF3EE]">{{ selectedOrder.payment?.payment_method || 'Cash / Pickup' }}</span>
           </div>
+
           <div class="flex items-center justify-between">
-            <span class="text-[#786B60] dark:text-[#A8988E]">Payment Status:</span>
-            <span class="font-bold font-mono" :class="selectedOrder.payment?.payment_status?.includes('PAID') ? 'text-[#387A54] dark:text-emerald-400' : 'text-[#B98235] dark:text-amber-400'">
+            <span class="text-[#786B60] dark:text-[#B8A597]">Payment Status:</span>
+            <span
+              class="font-bold font-mono px-2.5 py-0.5 rounded-full text-xs border"
+              :class="{
+                'dash-badge-delivered': selectedOrder.payment?.payment_status === 'Paid' || selectedOrder.payment?.payment_status === 'PAID_TEST',
+                'dash-badge-preparing': selectedOrder.payment?.payment_status === 'Pending Verification' || selectedOrder.payment?.payment_status === 'Pending',
+                'dash-badge-danger': selectedOrder.payment?.payment_status === 'Rejected',
+                'dash-badge-pending': !selectedOrder.payment?.payment_status
+              }"
+            >
               {{ selectedOrder.payment?.payment_status || 'PENDING' }}
             </span>
           </div>
+
           <div v-if="selectedOrder.payment?.transaction_reference" class="flex items-center justify-between">
             <span class="text-[#786B60] dark:text-[#A8988E]">Reference:</span>
             <span class="font-mono text-[11px] text-[#2A1D15] dark:text-[#FAF3EE]">{{ selectedOrder.payment.transaction_reference }}</span>
           </div>
+
+          <!-- Payment Screenshot Section -->
+          <div v-if="selectedOrder.payment?.payment_screenshot" class="pt-2 border-t border-[#EFE8DF] dark:border-[#382318] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[11px] text-[#2A1D15] dark:text-[#FAF3EE] flex items-center space-x-1">
+                <SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" />
+                <span>Payment Screenshot</span>
+              </span>
+              <button
+                type="button"
+                @click="previewScreenshot = selectedOrder.payment.payment_screenshot"
+                class="text-[11px] font-bold text-[#DE1B54] dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                View Full Receipt →
+              </button>
+            </div>
+            <div
+              @click="previewScreenshot = selectedOrder.payment.payment_screenshot"
+              class="h-24 w-full rounded-lg overflow-hidden border border-gray-200 dark:border-[#382318] bg-black/5 cursor-pointer relative group flex items-center justify-center"
+            >
+              <img
+                :src="selectedOrder.payment.payment_screenshot"
+                alt="Receipt screenshot"
+                class="w-full h-full object-cover group-hover:scale-105 transition"
+              />
+              <span class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+                <span class="inline-flex items-center gap-1"><SvgIcon name="search" class="w-3.5 h-3.5" /><span>Click to Zoom</span></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Rejection reason if rejected -->
+          <div v-if="selectedOrder.payment?.rejection_reason" class="p-2.5 rounded-lg bg-[#FDF2F5] dark:bg-[#3D1220] border border-[#F5C6D4] dark:border-[#7A1F39] text-sm text-[#B81443] dark:text-[#FDB4C6]">
+            <strong>Rejection Reason:</strong> {{ selectedOrder.payment.rejection_reason }}
+          </div>
+
+          <!-- Verifier info if verified -->
+          <div v-if="selectedOrder.payment?.verified_by || selectedOrder.payment?.verified_at" class="text-[10px] text-[#786B60] dark:text-[#A8988E] italic">
+            Verified {{ selectedOrder.payment.verified_at ? `at ${selectedOrder.payment.verified_at}` : '' }}
+          </div>
+
+          <!-- Payment Verification Action Buttons for Branch Seller -->
+          <div
+            v-if="!isManager && (selectedOrder.payment?.payment_status === 'Pending Verification' || (selectedOrder.payment?.payment_screenshot && selectedOrder.payment?.payment_status !== 'Paid'))"
+            class="pt-2 border-t border-[#EFE8DF] dark:border-[#382318] flex items-center gap-2"
+          >
+            <button
+              type="button"
+              @click="approvePayment(selectedOrder)"
+              class="flex-1 dash-btn-green py-2 px-3"
+            >
+              <SvgIcon name="check" class="w-4 h-4 text-white" />
+              <span>Approve Payment</span>
+            </button>
+            <button
+              type="button"
+              @click="openRejectModal(selectedOrder)"
+              class="dash-btn-primary py-2 px-3"
+            >
+              <SvgIcon name="x" class="w-4 h-4 text-white" />
+              <span>Reject</span>
+            </button>
+          </div>
+
           <div class="flex items-center justify-between border-t border-[#EFE8DF] dark:border-[#382318] pt-1">
             <span class="text-[#786B60] dark:text-[#A8988E]">Order Amount:</span>
             <span class="font-bold font-mono text-sm text-[#2A1D15] dark:text-[#FAF3EE]">ETB {{ Number(selectedOrder.total_amount).toLocaleString() }}</span>
           </div>
-        </div>
-
-        <div class="text-[11px] bg-[#FCFAF7] border border-[#EFE8DF] p-2.5 rounded-lg text-[#7A6B60] leading-tight">
-          * Branch assignment is mandatory and cannot be changed after payment without Super Admin action.
         </div>
 
         <!-- Items Table -->
@@ -359,7 +451,7 @@
 
           <div class="flex items-center justify-between text-sm font-bold text-[#241710] pt-2 border-t border-[#F0E9DF]">
             <span>Total</span>
-            <span class="text-[#BA5420]">ETB {{ Number(selectedOrder.total_amount).toLocaleString() }}</span>
+            <span class="text-[#DE1B54]">ETB {{ Number(selectedOrder.total_amount).toLocaleString() }}</span>
           </div>
         </div>
 
@@ -372,65 +464,65 @@
               :key="hist.history_id"
               class="flex items-start space-x-2"
             >
-              <span class="text-[#BA5420]">•</span>
+              <span class="text-[#DE1B54]">•</span>
               <div>
-                <span class="font-medium text-[#382C24]">{{ hist.new_status }}</span>
+                <span class="font-medium text-[#382C24] dark:text-[#FAF3EE]">{{ hist.new_status }}</span>
                 <span> → {{ hist.note || 'status updated' }}, {{ formatTime(hist.changed_at) }}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Action Buttons: Branch Seller & Staff Order Confirmation Lifecycle (v4.1 Section 1 & 3: Managers are Read-Only) -->
-        <div v-if="isManager" class="pt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 text-center font-medium">
-          👁️ <strong>Branch Manager Supervisory Mode (Read-Only)</strong>: Status changes and customer handovers are performed by Branch Sellers and Staff.
+        <!-- Action Buttons: Branch Seller & Staff Order Confirmation Lifecycle (v4.1 Section 1 & 3: Main Branch Manager is Read-Only) -->
+        <div v-if="isManager" class="pt-3 p-3.5 bg-[#F3E9DC] border border-[#DFD1C0] dark:bg-[#2A1B13] dark:border-[#4A3124] rounded-xl text-sm text-[#553B2D] dark:text-[#E8D8C4] text-center font-medium">
+          <span class="inline-flex items-center gap-1.5"><SvgIcon name="eye" class="w-4 h-4 text-[#DE1B54]" /><strong>Main Branch Supervisory Mode (Read-Only)</strong></span>: Status changes and customer handovers are performed by Branch Sellers and Staff.
         </div>
         <div v-else class="pt-3 flex space-x-3">
           <button
             v-if="selectedOrder.order_status === 'Pending'"
             @click="updateOrderStatus(selectedOrder, 'Confirmed')"
-            class="flex-1 py-2.5 px-3 bg-[#BA5420] hover:bg-[#9E4314] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+            class="flex-1 dash-btn-primary py-2.5 px-3"
           >
-            <span>✓</span>
+            <SvgIcon name="check" class="w-4 h-4 text-white" />
             <span>Confirm Order</span>
           </button>
           <button
             v-else-if="selectedOrder.order_status === 'Confirmed'"
             @click="updateOrderStatus(selectedOrder, 'Preparing')"
-            class="flex-1 py-2.5 px-3 bg-[#BA5420] hover:bg-[#9E4314] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+            class="flex-1 dash-btn-primary py-2.5 px-3"
           >
-            <span>🍳</span>
+            <SvgIcon name="chef" class="w-4 h-4 text-white" />
             <span>Start Preparing</span>
           </button>
           <button
             v-else-if="selectedOrder.order_status === 'Preparing'"
             @click="updateOrderStatus(selectedOrder, 'Ready')"
-            class="flex-1 py-2.5 px-3 bg-[#BA5420] hover:bg-[#9E4314] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+            class="flex-1 dash-btn-primary py-2.5 px-3"
           >
-            <span>🎂</span>
+            <SvgIcon name="cake" class="w-4 h-4 text-white" />
             <span>Mark Ready</span>
           </button>
           <button
             v-else-if="selectedOrder.order_status === 'Ready'"
             @click="updateOrderStatus(selectedOrder, selectedOrder.fulfillment_method === 'Delivery' ? 'Out for delivery' : 'Completed')"
-            class="flex-1 py-2.5 px-3 bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+            class="flex-1 dash-btn-green py-2.5 px-3"
           >
-            <span>{{ selectedOrder.fulfillment_method === 'Delivery' ? '🚚' : '✓' }}</span>
+            <SvgIcon :name="selectedOrder.fulfillment_method === 'Delivery' ? 'truck' : 'check'" class="w-4 h-4 text-white" />
             <span>{{ selectedOrder.fulfillment_method === 'Delivery' ? 'Dispatch for Delivery' : 'Complete & Handover' }}</span>
           </button>
           <button
             v-else-if="selectedOrder.order_status === 'Out for delivery'"
             @click="updateOrderStatus(selectedOrder, 'Completed')"
-            class="flex-1 py-2.5 px-3 bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer flex items-center justify-center space-x-1.5"
+            class="flex-1 dash-btn-green py-2.5 px-3"
           >
-            <span>✓</span>
+            <SvgIcon name="check" class="w-4 h-4 text-white" />
             <span>Mark Delivered</span>
           </button>
 
           <button
             v-if="selectedOrder.order_status !== 'Cancelled' && selectedOrder.order_status !== 'Completed'"
             @click="cancelOrder(selectedOrder)"
-            class="px-4 py-2 bg-white border border-[#D8CDC0] hover:bg-[#F4ECE3] text-[#6A5A50] text-xs font-semibold rounded-xl transition cursor-pointer"
+            class="dash-btn-secondary py-2 px-4"
           >
             Cancel Order
           </button>
@@ -438,57 +530,100 @@
       </div>
     </div>
 
-    <!-- Reassign Branch Modal (Super Admin Action) -->
-    <div v-if="reassignModalOpen" class="fixed inset-0 bg-black/40 flex items-center justify-center p-3 sm:p-4 z-50">
-      <div class="bg-white border border-[#E7DFD5] rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-        <h3 class="text-base font-serif font-bold text-[#2A1D15]">
-          Reassign Order Branch: {{ selectedOrder?.order_number }}
-        </h3>
-        <p class="text-xs text-[#7A6B60]">
-          Currently fulfilling from {{ selectedOrder?.branch?.branch_name }}. Stock reservations will be transferred inside a database transaction.
+    <!-- Payment Screenshot Lightbox Modal -->
+    <div
+      v-if="previewScreenshot"
+      @click="previewScreenshot = null"
+      class="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 z-50 cursor-pointer"
+    >
+      <div
+        @click.stop
+        class="bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3 cursor-default"
+      >
+        <div class="flex items-center justify-between border-b border-gray-200 dark:border-[#382318] pb-2">
+          <h3 class="text-sm font-bold text-[#2A1D15] dark:text-[#FAF3EE] flex items-center space-x-1.5">
+            <SvgIcon name="camera" class="w-4 h-4 text-[#DE1B54]" />
+            <span>Customer Payment Receipt Proof</span>
+          </h3>
+          <button
+            type="button"
+            @click="previewScreenshot = null"
+            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold cursor-pointer"
+          ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
+        </div>
+        <div class="max-h-[75vh] overflow-auto flex items-center justify-center bg-gray-50 dark:bg-black/20 rounded-xl p-2">
+          <img
+            :src="previewScreenshot"
+            alt="Payment Receipt Full"
+            class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-sm"
+          />
+        </div>
+        <div class="flex justify-end pt-1">
+          <button
+            type="button"
+            @click="previewScreenshot = null"
+            class="px-4 py-1.5 text-xs font-bold bg-gray-200 dark:bg-[#25150E] text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-300 cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reject Payment Modal -->
+    <div
+      v-if="rejectModalOpen"
+      class="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50"
+    >
+      <div class="bg-white dark:bg-[#1E120B] border border-gray-200 dark:border-[#382318] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center space-x-2 text-rose-600">
+          <SvgIcon name="alert-triangle" class="w-5 h-5 text-amber-500" />
+          <h3 class="text-base font-bold text-[#2A1D15] dark:text-[#FAF3EE]">
+            Reject Customer Payment
+          </h3>
+        </div>
+        <p class="text-xs text-[#786B60] dark:text-[#C5B7AF] leading-relaxed">
+          Order <strong>#{{ targetPaymentOrder?.order_number }}</strong> will remain unapproved. Please provide a clear reason so the customer can upload the correct payment proof.
         </p>
 
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-medium text-[#65554B] mb-1">New Branch</label>
-            <select
-              v-model="reassignForm.new_branch_id"
-              class="w-full border border-[#D8CDC0] rounded-lg px-3 py-2 text-sm text-[#2D231D] bg-[#FDFBF7]"
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-[#2A1D15] dark:text-[#FAF3EE]">
+            Rejection Reason (Required)
+          </label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button
+              type="button"
+              v-for="r in ['Incorrect amount paid', 'Transaction reference not found', 'Unclear / blurry screenshot', 'Duplicate payment proof']"
+              :key="r"
+              @click="rejectionReason = r"
+              class="px-2 py-1 text-[11px] rounded-lg border border-gray-200 dark:border-[#382318] bg-[#FAF7F5] dark:bg-[#25150E] hover:border-rose-400 text-gray-700 dark:text-gray-300 cursor-pointer"
             >
-              <option
-                v-for="b in branches"
-                :key="b.branch_id"
-                :value="b.branch_id"
-                :disabled="b.branch_id === selectedOrder?.branch_id"
-              >
-                {{ b.branch_name }} ({{ b.branch_code }})
-              </option>
-            </select>
+              {{ r }}
+            </button>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#65554B] mb-1">Reason for Reassignment</label>
-            <textarea
-              v-model="reassignForm.reason"
-              rows="3"
-              placeholder="e.g. Original branch experienced oven breakdown; customer approved fulfillment from Bole."
-              class="w-full border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] bg-[#FDFBF7]"
-            ></textarea>
-          </div>
+          <textarea
+            v-model="rejectionReason"
+            rows="3"
+            placeholder="e.g. Received ETB 200 instead of ETB 500, or receipt image is unreadable..."
+            class="w-full border border-gray-200 dark:border-[#382318] rounded-xl px-3 py-2 text-xs text-[#2D231D] dark:text-[#FAF3EE] bg-[#FDFBF7] dark:bg-[#160E0A] focus:outline-rose-500"
+          ></textarea>
         </div>
 
-        <div class="flex justify-end space-x-3 pt-2">
+        <div class="flex justify-end space-x-2.5 pt-2">
           <button
-            @click="reassignModalOpen = false"
-            class="px-4 py-2 text-xs font-medium text-[#6A5A50] hover:bg-[#F3EFE9] rounded-lg"
+            type="button"
+            @click="rejectModalOpen = false; targetPaymentOrder = null"
+            class="px-4 py-2 text-xs font-bold text-[#6A5A50] dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#25150E] rounded-xl cursor-pointer"
           >
             Cancel
           </button>
           <button
-            @click="submitReassignBranch"
-            class="px-4 py-2 text-xs font-medium bg-[#BA5420] text-white hover:bg-[#9E4314] rounded-lg shadow-sm"
+            type="button"
+            @click="confirmRejectPayment"
+            :disabled="!rejectionReason.trim()"
+            class="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl shadow-xs cursor-pointer active:scale-95"
           >
-            Confirm Reassignment
+            Confirm Rejection
           </button>
         </div>
       </div>
@@ -505,7 +640,7 @@
         <!-- Modal Header -->
         <div class="px-5 py-3.5 border-b border-gray-200 dark:border-[#382318] flex items-center justify-between bg-[#FAF7F5] dark:bg-[#25150E]">
           <div class="flex items-center space-x-2.5">
-            <span class="text-xl">🧾</span>
+            <SvgIcon name="receipt" class="w-5 h-5 text-[#DE1B54]" />
             <div>
               <h3 class="text-base font-bold text-[#2A1810] dark:text-[#FAF3EE]">New Counter Walk-In Sale (POS)</h3>
               <p class="text-[11px] text-[#786B60] dark:text-[#C5B7AF]">
@@ -641,7 +776,7 @@
                 </div>
               </div>
               <div v-else class="text-center py-8 text-gray-400 text-xs">
-                🛒 Cart is empty. Click any item on the left to add.
+                <span class="inline-flex items-center gap-1.5"><SvgIcon name="shopping-cart" class="w-4 h-4 text-gray-400" /><span>Cart is empty. Click any item on the left to add.</span></span>
               </div>
             </div>
 
@@ -679,7 +814,7 @@
                     class="py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer"
                     :class="posPaymentMethod === 'Cash' ? 'bg-[#DE1B54] text-white border-[#DE1B54]' : 'bg-white dark:bg-[#25150E] border-gray-200 dark:border-[#382318] text-gray-700 dark:text-gray-300'"
                   >
-                    💵 Cash
+                    <span class="inline-flex items-center gap-1"><SvgIcon name="banknote" class="w-3.5 h-3.5 text-emerald-600" /><span>Cash</span></span>
                   </button>
                   <button
                     type="button"
@@ -687,7 +822,7 @@
                     class="py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer"
                     :class="posPaymentMethod === 'Card' ? 'bg-[#DE1B54] text-white border-[#DE1B54]' : 'bg-white dark:bg-[#25150E] border-gray-200 dark:border-[#382318] text-gray-700 dark:text-gray-300'"
                   >
-                    💳 Card / POS
+                    <span class="inline-flex items-center gap-1"><SvgIcon name="credit-card" class="w-3.5 h-3.5 text-blue-500" /><span>Card / POS</span></span>
                   </button>
                   <button
                     type="button"
@@ -695,7 +830,7 @@
                     class="py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer"
                     :class="posPaymentMethod === 'Telebirr' ? 'bg-[#DE1B54] text-white border-[#DE1B54]' : 'bg-white dark:bg-[#25150E] border-gray-200 dark:border-[#382318] text-gray-700 dark:text-gray-300'"
                   >
-                    📱 Telebirr
+                    <span class="inline-flex items-center gap-1"><SvgIcon name="smartphone" class="w-3.5 h-3.5 text-sky-500" /><span>Telebirr</span></span>
                   </button>
                 </div>
               </div>
@@ -779,7 +914,7 @@
                   class="flex-2 py-2 text-xs font-bold text-white bg-[#DE1B54] hover:bg-[#C51345] disabled:opacity-50 rounded-xl transition cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm"
                 >
                   <span v-if="posSubmitting">Recording...</span>
-                  <span v-else>Complete Sale & Print 🖨️</span>
+                  <span v-else>Complete Sale & Print</span>
                 </button>
               </div>
             </div>
@@ -794,7 +929,7 @@
     v-if="selectedOrder"
     id="order-receipt-container"
     class="hidden print:block bg-white text-[#1A1412] font-sans antialiased"
-    aria-label="SweetBakes Official Order Receipt"
+    aria-label="Kenean Cake & Bread Official Order Receipt"
   >
     <div class="receipt-card max-w-[760px] mx-auto p-5 sm:p-6 bg-white border border-[#D4C8BE] rounded-2xl">
       
@@ -802,9 +937,9 @@
       <div class="flex items-start justify-between border-b-2 border-[#3D251E] pb-3 mb-3">
         <div class="space-y-0.5">
           <div class="flex items-center space-x-2">
-            <span class="text-2xl leading-none">🧁</span>
-            <span class="font-serif font-black text-2xl tracking-tight text-[#3D251E]">SweetBakes</span>
-            <span class="text-xs uppercase font-sans font-black tracking-widest text-[#BA5420] ml-1">Bakery</span>
+            <SvgIcon name="cupcake" class="w-6 h-6 text-[#DE1B54]" />
+            <span class="font-serif font-black text-2xl tracking-tight text-[#3D251E]">Kenean</span>
+            <span class="text-xs uppercase font-sans font-black tracking-widest text-[#DE1B54] ml-1">Cake &amp; Bread</span>
           </div>
           <p class="text-[11px] text-[#5C4A3E] font-medium tracking-wide">
             Artisan Cakes &middot; Fresh Pastries &middot; Handcrafted Daily
@@ -821,7 +956,7 @@
               class="uppercase tracking-wider px-2 py-0.5 rounded text-[10px] font-bold inline-block"
               :class="{
                 'bg-emerald-100 text-emerald-900 border border-emerald-300': ['Confirmed', 'Ready', 'Completed'].includes(selectedOrder.order_status),
-                'bg-amber-100 text-amber-900 border border-amber-300': ['Pending', 'Preparing'].includes(selectedOrder.order_status),
+                'bg-slate-100 text-slate-800 border border-slate-300': ['Pending', 'Preparing'].includes(selectedOrder.order_status),
                 'bg-rose-100 text-rose-900 border border-rose-300': selectedOrder.order_status === 'Cancelled',
               }"
             >
@@ -837,13 +972,13 @@
           <div class="text-[10px] font-bold uppercase tracking-wider text-[#8A796E]">Fulfilling Bakery Branch</div>
           <div class="font-bold text-[#3D251E] text-sm">
             {{ selectedOrder.branch?.branch_name || userBranchName }}
-            <span v-if="selectedOrder.branch?.branch_type === 'Main'" class="text-[10px] font-normal text-[#BA5420]">(Main HQ)</span>
+            <span v-if="selectedOrder.branch?.branch_type === 'Main'" class="text-[10px] font-normal text-[#DE1B54]">(Main HQ)</span>
           </div>
           <div class="text-[#5C4A3E] text-[11px]">
-            📍 {{ selectedOrder.branch?.address || 'Addis Ababa, Ethiopia' }}
+            <span class="inline-flex items-center gap-1"><SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>{{ selectedOrder.branch?.address || 'Piazza Commercial Center, Dessie, Ethiopia' }}</span></span>
           </div>
           <div class="text-[#5C4A3E] text-[11px]">
-            📞 {{ selectedOrder.branch?.phone || '+251 911 123 456' }} &middot; ✉️ {{ selectedOrder.branch?.email || 'info@sweetbakes.com' }}
+            <span class="inline-flex items-center gap-1"><SvgIcon name="phone" class="w-3.5 h-3.5 text-gray-500" /><span>{{ selectedOrder.branch?.phone || '+251 91 123 4567' }}</span></span> &middot; <span class="inline-flex items-center gap-1"><SvgIcon name="mail" class="w-3.5 h-3.5 text-gray-500" /><span>{{ selectedOrder.branch?.email || 'info@keneanbakery.com' }}</span></span>
           </div>
         </div>
 
@@ -869,28 +1004,28 @@
             {{ getCustomerDisplayName(selectedOrder) }}
           </div>
           <div class="text-[#5C4A3E] text-[11px] font-medium">
-            📞 {{ getCustomerPhone(selectedOrder) || 'N/A' }}
+            <span class="inline-flex items-center gap-1"><SvgIcon name="phone" class="w-3.5 h-3.5 text-gray-500" /><span>{{ getCustomerPhone(selectedOrder) || "N/A" }}</span></span>
           </div>
           <div v-if="selectedOrder.user?.email || selectedOrder.customer_email" class="text-[#5C4A3E] text-[11px] truncate">
-            ✉️ {{ selectedOrder.user?.email || selectedOrder.customer_email }}
+            <span class="inline-flex items-center gap-1"><SvgIcon name="mail" class="w-3.5 h-3.5 text-gray-500" /><span>{{ selectedOrder.user?.email || selectedOrder.customer_email }}</span></span>
           </div>
         </div>
 
         <div class="space-y-0.5">
           <div class="text-[10px] font-bold uppercase tracking-wider text-[#8A796E]">Fulfillment Mode</div>
           <div class="font-bold text-[#3D251E] text-xs">
-            <span v-if="selectedOrder.fulfillment_method === 'Delivery'" class="text-[#BA5420]">
-              🚀 Doorstep Courier Delivery
+            <span v-if="selectedOrder.fulfillment_method === 'Delivery'" class="text-[#553B2D]">
+              <span class="inline-flex items-center gap-1"><SvgIcon name="truck" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>Dessie Courier Delivery</span></span>
             </span>
-            <span v-else class="text-[#047857]">
-              🛍️ In-Store Counter Pickup
+            <span v-else class="text-[#387A54]">
+              <span class="inline-flex items-center gap-1"><SvgIcon name="shopping-bag" class="w-3.5 h-3.5 text-[#DE1B54]" /><span>In-Store Counter Pickup</span></span>
             </span>
           </div>
           <div class="text-[#5C4A3E] text-[11px] leading-snug pt-0.5">
             <span class="font-semibold text-[#3D251E]">
               {{ selectedOrder.fulfillment_method === 'Pickup' ? 'Pickup Location:' : 'Delivery Address:' }}
             </span>
-            <span class="block text-[#5C4A3E] mt-0.5">{{ selectedOrder.address?.street || selectedOrder.delivery_address || 'Addis Ababa, Ethiopia' }}</span>
+            <span class="block text-[#5C4A3E] mt-0.5">{{ selectedOrder.address?.street || selectedOrder.delivery_address || 'Dessie, Amhara, Ethiopia' }}</span>
           </div>
         </div>
       </div>
@@ -942,7 +1077,7 @@
           <div class="flex items-center space-x-1.5 text-[11px]">
             <span class="font-semibold text-[#3D251E]">Status:</span>
             <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[10px]">
-              {{ (selectedOrder.payment?.payment_status || 'Paid').toUpperCase() }} ✓
+              <span class="inline-flex items-center gap-1"><span>{{ (selectedOrder.payment?.payment_status || "Paid").toUpperCase() }}</span><SvgIcon name="check" class="w-3.5 h-3.5 text-emerald-600" /></span>
             </span>
           </div>
           <div v-if="selectedOrder.payment?.transaction_reference" class="flex items-center space-x-1.5 text-[10px]">
@@ -978,13 +1113,13 @@
       <!-- 6. Receipt Footer & Thank-You Message -->
       <div class="border-t border-dashed border-[#E6DED3] pt-2.5 text-center space-y-0.5">
         <div class="text-xs font-serif font-bold text-[#3D251E]">
-          ❤️ Thank you for choosing SweetBakes Bakery!
+          Thank you for choosing Kenean Cake &amp; Bread!
         </div>
         <p class="text-[10px] text-[#7A6B60] max-w-lg mx-auto leading-tight">
-          We appreciate your business and hope you enjoy our freshly baked delicacies. For inquiries, contact the branch quoting your Order Number.
+          We appreciate your business and hope you enjoy our freshly baked delicacies. For inquiries, contact our Dessie branch quoting your Order Number.
         </p>
         <div class="text-[9px] text-[#A6978C] uppercase tracking-wider pt-0.5">
-          SweetBakes Bakery Management &middot; Addis Ababa, Ethiopia &middot; www.sweetbakes.com
+          Kenean Cake &amp; Bread &middot; Dessie, Ethiopia
         </div>
       </div>
 
@@ -993,34 +1128,39 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useDialogStore } from '../../stores/dialog';
 import { useToastStore } from '../../stores/toast';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import api from '../../api';
 
+const router = useRouter();
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
 const dialog = useDialogStore();
 const toast = useToastStore();
-const isSuperAdmin = computed(() => authStore.user?.role === 'Super Admin');
-const isManager = computed(() => ['Branch Manager', 'Main Branch Manager', 'Branch Admin'].includes(authStore.user?.role));
-const isBranchScoped = computed(() => authStore.user?.role !== 'Super Admin');
+const isBranchScoped = computed(() => true);
 const userBranchId = computed(() => authStore.user?.branch_id || authStore.user?.branch?.branch_id);
 const userBranchName = computed(() => authStore.user?.branch?.branch_name || 'My');
 
 const orders = ref([]);
 const branches = ref([]);
 const pendingCount = ref(0);
+const verificationCount = ref(0);
 const activeStatus = ref('All');
+const activeTimeSlot = ref('all');
 const selectedOrder = ref(null);
 const successMsg = ref('');
 const errorMsg = ref('');
 
-const reassignModalOpen = ref(false);
-const reassignForm = ref({
-  new_branch_id: null,
-  reason: '',
-});
+const previewScreenshot = ref(null);
+const rejectModalOpen = ref(false);
+const rejectionReason = ref('');
+const targetPaymentOrder = ref(null);
 
 const filters = ref({
   search: '',
@@ -1029,6 +1169,27 @@ const filters = ref({
   date: 'all',
   start_date: '',
   end_date: '',
+});
+
+const filteredOrders = computed(() => {
+  if (activeTimeSlot.value === 'all') return orders.value;
+  return orders.value.filter((ord) => {
+    const slot = String(ord.preferred_time_slot || '').toLowerCase();
+    if (activeTimeSlot.value === 'morning') return slot.includes('morning') || slot.includes('8:00');
+    if (activeTimeSlot.value === 'afternoon') return slot.includes('afternoon') || slot.includes('2:00');
+    if (activeTimeSlot.value === 'evening') return slot.includes('evening') || slot.includes('5:00');
+    return true;
+  });
+});
+
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedOrders,
+  totalItems: totalOrdersCount,
+} = usePagination(filteredOrders, 10, {
+  watchFilters: [filters, activeStatus, activeTimeSlot],
 });
 
 function getCustomerDisplayName(ord) {
@@ -1071,6 +1232,7 @@ const loadOrders = async () => {
     });
     orders.value = res.data.orders;
     pendingCount.value = res.data.pending_count;
+    verificationCount.value = res.data.verification_count || 0;
 
     if (!selectedOrder.value && orders.value.length > 0) {
       selectedOrder.value = orders.value[0];
@@ -1080,6 +1242,61 @@ const loadOrders = async () => {
   } catch (err) {
     console.error('Failed to load orders', err);
     errorMsg.value = 'Failed to load orders.';
+  }
+};
+
+const approvePayment = async (ord) => {
+  if (!ord) return;
+  const paymentId = ord.payment?.payment_id || ord.order_id;
+  try {
+    const res = await api.post(`/admin/payments/${paymentId}/approve`);
+    const msg = res.data.message || `Payment verified & approved for #${ord.order_number}! Order moved to Preparing.`;
+    successMsg.value = msg;
+    toast.success(msg);
+    await loadOrders();
+    if (selectedOrder.value && selectedOrder.value.order_id === ord.order_id) {
+      const refreshed = orders.value.find(o => o.order_id === ord.order_id);
+      if (refreshed) selectedOrder.value = refreshed;
+    }
+  } catch (err) {
+    console.error('Failed to approve payment', err);
+    const msg = err.response?.data?.message || 'Failed to approve payment';
+    errorMsg.value = msg;
+    toast.error(msg);
+  }
+};
+
+const openRejectModal = (ord) => {
+  targetPaymentOrder.value = ord;
+  rejectionReason.value = '';
+  rejectModalOpen.value = true;
+};
+
+const confirmRejectPayment = async () => {
+  if (!targetPaymentOrder.value || !rejectionReason.value.trim()) {
+    toast.warning('Please enter a rejection reason.');
+    return;
+  }
+  const paymentId = targetPaymentOrder.value.payment?.payment_id || targetPaymentOrder.value.order_id;
+  try {
+    const res = await api.post(`/admin/payments/${paymentId}/reject`, {
+      rejection_reason: rejectionReason.value.trim()
+    });
+    const msg = res.data.message || 'Payment rejected. Customer can re-upload proof.';
+    toast.info(msg);
+    successMsg.value = msg;
+    rejectModalOpen.value = false;
+    const targetId = targetPaymentOrder.value.order_id;
+    targetPaymentOrder.value = null;
+    await loadOrders();
+    if (selectedOrder.value && selectedOrder.value.order_id === targetId) {
+      const refreshed = orders.value.find(o => o.order_id === targetId);
+      if (refreshed) selectedOrder.value = refreshed;
+    }
+  } catch (err) {
+    console.error('Failed to reject payment', err);
+    const msg = err.response?.data?.message || 'Failed to reject payment';
+    toast.error(msg);
   }
 };
 
@@ -1136,34 +1353,6 @@ const cancelOrder = async (ord) => {
   }
 };
 
-const openReassignModal = () => {
-  if (!selectedOrder.value) return;
-  reassignForm.value.new_branch_id = branches.value.find((b) => b.branch_id !== selectedOrder.value.branch_id)?.branch_id || null;
-  reassignForm.value.reason = 'Customer agreed to branch switch due to immediate fulfillment availability.';
-  reassignModalOpen.value = true;
-};
-
-const submitReassignBranch = async () => {
-  if (!selectedOrder.value || !reassignForm.value.new_branch_id) return;
-  if (!reassignForm.value.reason.trim()) {
-    toast.warning('Please provide a reason for the audit trail.');
-    return;
-  }
-
-  try {
-    const res = await api.patch(`/admin/orders/${selectedOrder.value.order_id}/branch`, reassignForm.value);
-    selectedOrder.value = res.data;
-    const msg = `Order ${selectedOrder.value.order_number} reassigned to ${res.data.branch?.branch_name}!`;
-    successMsg.value = msg;
-    toast.success(msg);
-    reassignModalOpen.value = false;
-    await loadOrders();
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to reassign branch';
-    toast.error(msg);
-  }
-};
-
 const formatTime = (dt) => {
   if (!dt) return '—';
   try {
@@ -1195,7 +1384,15 @@ const exportCSV = () => {
   document.body.removeChild(link);
 };
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(async () => {
+  if (['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'].includes(authStore.user?.role)) {
+    toast.error('Branch orders belong exclusively to branch sellers.');
+    router.replace('/admin/overview');
+    return;
+  }
   if (isBranchScoped.value && userBranchId.value) {
     filters.value.branch_id = userBranchId.value;
   }
@@ -1204,11 +1401,27 @@ onMounted(async () => {
     const bRes = await api.get('/branches');
     branches.value = bRes.data;
   } catch (e) {}
-  loadOrders();
+  await loadOrders();
+
+  // Automatic real-time UI updates across multiple devices/tabs
+  realtimeUnsubs = [
+    realtimeStore.on('order', () => loadOrders()),
+    realtimeStore.on('payment', () => loadOrders()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadOrders();
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 
 const canCreatePOSOrder = computed(() =>
-  ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Branch Staff'].includes(authStore.user?.role)
+  ['Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Branch Staff'].includes(authStore.user?.role)
 );
 const currentBranchId = computed(() => userBranchId.value || branches.value[0]?.branch_id || 1);
 const currentBranchName = computed(() => userBranchName.value || branches.value.find(b => b.branch_id === currentBranchId.value)?.branch_name || 'Main');
@@ -1418,7 +1631,7 @@ function printReceipt(order) {
   }
   const originalTitle = document.title;
   if (selectedOrder.value?.order_number) {
-    document.title = `SweetBakes-Receipt-${selectedOrder.value.order_number}`;
+    document.title = `Kenean-Receipt-${selectedOrder.value.order_number}`;
   }
   window.print();
   setTimeout(() => {

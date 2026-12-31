@@ -25,7 +25,7 @@
         :class="isWishlisted ? 'text-[#DE1B54]' : 'text-gray-400 hover:text-[#DE1B54]'"
         :title="localeStore.isAmharic ? 'ወደ ምኞት ዝርዝር ጨምር' : 'Add to Wishlist'"
       >
-        <span>{{ isWishlisted ? '♥' : '♡' }}</span>
+        <SvgIcon name="heart" :filled="isWishlisted" class="w-4 h-4 text-[#DE1B54]" />
       </button>
 
       <!-- Availability Badge (Bottom Right) -->
@@ -42,7 +42,7 @@
         class="absolute bottom-3 left-3 bg-emerald-800/95 backdrop-blur-xs text-white text-xs font-semibold tracking-wide px-2.5 py-0.5 rounded-full border border-emerald-600/50 shadow-xs flex items-center space-x-1"
         :title="localeStore.isAmharic ? '100% የጾም ምግብ - ያለ ወተትና እንቁላል የተዘጋጀ' : '100% Ethiopian Fasting (Ye\'Tsom / ጾም) - Plant-Based & Dairy Free'"
       >
-        <span class="text-xs">🌿</span>
+        <SvgIcon name="leaf" class="w-3.5 h-3.5 text-emerald-300" />
         <span>Ye'Tsom / ጾም</span>
       </span>
     </div>
@@ -54,15 +54,6 @@
           <router-link :to="`/product/${product.product_id}`" class="text-base sm:text-[17px] font-product font-bold text-[#29231F] dark:text-[#FBF7F4] group-hover:text-[#DE1B54] transition-colors line-clamp-1">
             {{ localeStore.tProduct(product.product_name) }}
           </router-link>
-        </div>
-
-        <!-- Star rating row from real database reviews -->
-        <div class="flex items-center space-x-1.5 text-xs sm:text-sm mb-2">
-          <span class="text-amber-400 tracking-tighter">
-            <span v-for="s in 5" :key="s" :class="s <= Math.round(ratingNumber) ? 'text-amber-400' : 'text-gray-300 dark:text-gray-600'">★</span>
-          </span>
-          <span class="text-gray-700 dark:text-gray-300 text-xs font-bold">{{ ratingNumber > 0 ? ratingNumber.toFixed(1) : '—' }}</span>
-          <span class="text-gray-400 dark:text-gray-500 text-[11px] sm:text-xs">({{ reviewCountNumber }} {{ localeStore.isAmharic ? 'አስተያየት' : (reviewCountNumber === 1 ? 'review' : 'reviews') }})</span>
         </div>
 
         <p class="text-[13px] sm:text-sm text-[#786B60] dark:text-[#B3A69C] line-clamp-2 leading-relaxed">
@@ -93,12 +84,13 @@
           <button
             @click="handleAddToCart"
             :disabled="isOutOfStock || isAdding || !branchStore.isCurrentBranchShoppingEnabled"
-            class="min-h-[42px] flex items-center space-x-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer"
+            class="min-h-[42px] flex items-center space-x-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer"
             :class="!branchStore.isCurrentBranchShoppingEnabled || isOutOfStock 
               ? 'bg-gray-200 dark:bg-gray-800 text-gray-500 cursor-not-allowed' 
-              : 'bg-[#DE1B54] hover:bg-[#C51345] text-white active:scale-95'"
+              : (isAdding ? 'bg-[#387A54] text-white scale-95' : 'bg-[#DE1B54] hover:bg-[#C51345] text-white active:scale-95')"
           >
-            <svg v-if="branchStore.isCurrentBranchShoppingEnabled && !isAdding" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <SvgIcon v-if="branchStore.isCurrentBranchShoppingEnabled && isAdding" name="check" class="w-3.5 h-3.5 text-white" />
+            <svg v-else-if="branchStore.isCurrentBranchShoppingEnabled && !isAdding" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
             <span>{{ !branchStore.isCurrentBranchShoppingEnabled ? (localeStore.isAmharic ? 'ለግዢ ዝግ ነው' : 'Unavailable') : (isAdding ? localeStore.t('added_btn') : (isOutOfStock ? localeStore.t('out_of_stock_btn') : localeStore.t('add_btn'))) }}</span>
@@ -156,14 +148,6 @@ async function handleToggleWishlist() {
 
 const displayPrice = computed(() => {
   return Number(props.product.resolved_price ?? props.product.price ?? props.product.base_price ?? 0);
-});
-
-const ratingNumber = computed(() => {
-  return Number(props.product.rating ?? 0);
-});
-
-const reviewCountNumber = computed(() => {
-  return Number(props.product.reviews_count ?? props.product.reviews ?? 0);
 });
 
 const stockNumber = computed(() => {
@@ -273,14 +257,24 @@ function handleAddToCart() {
   } else if (res && res.success === false) {
     toastStore.error(res.message || 'Could not add to cart.');
   } else {
-    toastStore.success(`Added "${props.product.product_name}" to your bag.`, {
-      label: localeStore.isAmharic ? 'ቦርሳ ይመልከቱ' : 'View Bag',
-      onClick: () => cartStore.toggleDrawer(),
+    toastStore.cartAdded({
+      product_name: props.product.product_name,
+      image_url: productImage.value,
+      price: displayPrice.value,
+      quantity: 1,
+      title: localeStore.isAmharic ? 'ወደ ቦርሳ ተጨምሯል' : 'Added to Bag',
+      message: localeStore.isAmharic 
+        ? `"${props.product.product_name}" በተሳካ ሁኔታ ወደ ቦርሳዎ ተጨምሯል።` 
+        : `"${props.product.product_name}" was successfully added to your bag.`,
+      action: {
+        label: localeStore.isAmharic ? 'ቦርሳ እይ' : 'View Bag',
+        onClick: () => cartStore.openDrawer(),
+      },
     });
   }
 
   setTimeout(() => {
     isAdding.value = false;
-  }, 800);
+  }, 1000);
 }
 </script>

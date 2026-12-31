@@ -990,7 +990,7 @@ class ReportController extends Controller
                 'revenue_today' => $revToday,
                 'orders_today' => $ordersCount,
                 'low_stock_count' => $lowStockCount,
-                'recipient' => 'owner@sweetbakes.com',
+                'recipient' => 'owner@keneanbakery.com',
             ],
         ]);
     }

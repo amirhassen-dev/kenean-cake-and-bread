@@ -16,6 +16,7 @@ use App\Models\BranchInventory;
 use App\Models\InventoryTransaction;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Services\RealtimeService;
 use App\Models\CustomCakeRequest;
 use App\Models\DeliveryZone;
 use App\Models\AppSetting;
@@ -52,16 +53,18 @@ class OrderController extends Controller
         $userBranchId = $user?->branch_id ?? ($user ? Branch::where('manager_id', $user->user_id)->value('branch_id') : null);
         $query = Order::with(['branch', 'user', 'items.product', 'payment', 'statusHistory']);
 
-        // Scoping rule: Super Admin does not manage branch operational orders; these belong exclusively to Branch Sellers and Branch Managers.
+        // Branch Orders belong exclusively to the branch Seller; Super Admin & Branch Managers do not manage branch orders
+        if ($user && in_array($user->role, ['Super Admin', 'Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json([
+                'orders' => [],
+                'pending_count' => 0,
+                'message' => 'Branch Orders belong exclusively to the branch Seller. Managers and Super Admin do not manage branch orders.',
+            ], 403);
+        }
+
+        // Scoping rule: branch sellers/staff are strictly scoped to their assigned branch
         if ($user && $user->role !== 'Customer') {
-            if ($user->role === 'Super Admin') {
-                return response()->json([
-                    'orders' => [],
-                    'pending_count' => 0,
-                    'message' => 'Operational orders belong exclusively to Branch Sellers and Branch Managers.',
-                ]);
-            } elseif ($userBranchId) {
-                // Non-super-admin is strictly scoped to own branch; cannot query other branches
+            if ($userBranchId) {
                 $query->where('branch_id', $userBranchId);
             } else {
                 $query->whereRaw('1 = 0');
@@ -82,7 +85,14 @@ class OrderController extends Controller
 
         // Status filter
         if ($request->has('status') && $request->status && $request->status !== 'All') {
-            $query->where('order_status', $request->status);
+            if ($request->status === 'Verification') {
+                $query->whereHas('payment', function ($pq) {
+                    $pq->where('payment_status', 'Pending Verification')
+                       ->orWhereNotNull('payment_screenshot');
+                });
+            } else {
+                $query->where('order_status', $request->status);
+            }
         }
 
         // Method filter
@@ -131,16 +141,20 @@ class OrderController extends Controller
 
         $orders = $query->latest('placed_at')->get();
 
-        // Calculate pending count respecting branch scoping
+        // Calculate pending and verification counts respecting branch scoping
         $countQuery = Order::query();
-        if ($user && $user->role !== 'Super Admin' && $userBranchId) {
+        if ($userBranchId) {
             $countQuery->where('branch_id', $userBranchId);
         }
         $pendingCount = (clone $countQuery)->where('order_status', 'Pending')->count();
+        $verificationCount = (clone $countQuery)->whereHas('payment', function ($pq) {
+            $pq->where('payment_status', 'Pending Verification');
+        })->count();
 
         return response()->json([
             'orders' => $orders,
             'pending_count' => $pendingCount,
+            'verification_count' => $verificationCount,
         ]);
     }
 
@@ -166,6 +180,9 @@ class OrderController extends Controller
 
         if ($user->role === 'Super Admin') {
             return response()->json(['message' => 'Operational order management belongs exclusively to Branch Sellers and Branch Managers.'], 403);
+        }
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json(['message' => 'Branch Orders belong exclusively to the branch Seller.'], 403);
         }
         $userBranchId = $user->branch_id ?? Branch::where('manager_id', $user->user_id)->value('branch_id');
         if ($user->role !== 'Customer' && (!$userBranchId || $order->branch_id != $userBranchId)) {
@@ -232,7 +249,7 @@ class OrderController extends Controller
                     'order_type' => $order->order_type ?? 'delivery',
                     'status' => $order->status,
                     'status_label' => $statusMap[$order->status] ?? ucfirst($order->status),
-                    'branch_name' => $order->branch?->branch_name ?? 'SweetBakes Bakery',
+                    'branch_name' => $order->branch?->branch_name ?? 'Kenean Cake & Bread',
                     'created_at' => $order->created_at?->toIso8601String(),
                     'confirmed_at' => $order->confirmed_at?->toIso8601String(),
                     'prepared_at' => $order->prepared_at?->toIso8601String(),
@@ -276,7 +293,7 @@ class OrderController extends Controller
                     'order_type' => 'custom_cake',
                     'status' => $cake->status,
                     'status_label' => $cakeStatusMap[$cake->status] ?? $cake->status,
-                    'branch_name' => $cake->branch?->branch_name ?? 'SweetBakes Bakery',
+                    'branch_name' => $cake->branch?->branch_name ?? 'Kenean Cake & Bread',
                     'created_at' => $cake->created_at?->toIso8601String(),
                     'delivery_date' => $cake->needed_by ? $cake->needed_by->format('Y-m-d') : null,
                     'items_count' => 1,
@@ -315,6 +332,12 @@ class OrderController extends Controller
         }
 
         $branchId = $request->input('branch_id');
+        if (empty($branchId) || $branchId === 'all') {
+            return response()->json([
+                'message' => 'Please select a specific bakery branch before placing an order. "All Branches" is for browsing only.'
+            ], 422);
+        }
+
         $branch = \App\Models\Branch::find($branchId);
         if ($branch && (!$branch->is_shopping_enabled || $branch->status !== 'Active')) {
             return response()->json([
@@ -344,6 +367,12 @@ class OrderController extends Controller
         $user = $request->user();
         if (!$user) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        if (in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json([
+                'message' => 'Branch Orders and walk-in counter POS belong exclusively to the branch Seller.',
+            ], 403);
         }
 
         $validated = $request->validate([
@@ -381,10 +410,16 @@ class OrderController extends Controller
         $order = Order::with(['items', 'payment', 'branch'])->findOrFail($id);
         $user = $request->user();
 
-        // Operational order management belongs exclusively to Branch Sellers and Branch Managers
+        // Operational order management belongs exclusively to Branch Sellers
         if ($user && $user->role === 'Super Admin') {
             return response()->json([
-                'message' => 'Super Admin does not manage branch operational orders. Order management belongs exclusively to Branch Sellers and Branch Managers.',
+                'message' => 'Super Admin does not manage branch operational orders. Order management belongs exclusively to Branch Sellers.',
+            ], 403);
+        }
+
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json([
+                'message' => 'Branch Orders belong exclusively to the branch Seller. Branch Managers do not manage branch orders.',
             ], 403);
         }
 
@@ -571,6 +606,16 @@ class OrderController extends Controller
             }
         });
 
+        RealtimeService::record('order.status_updated', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'status_updated', ['order_number' => $order->order_number, 'status' => $newStatus, 'old_status' => $oldStatus]);
+
+        if ($oldStatus !== $newStatus) {
+            \App\Services\MailConfigService::sendGuestOrderAlertIfNeeded(
+                $order,
+                "Order {$order->order_number}: {$newStatus}",
+                "Your order status is now {$newStatus}."
+            );
+        }
+
         return response()->json($order->load(['items.product', 'payment', 'statusHistory']));
     }
 
@@ -598,6 +643,9 @@ class OrderController extends Controller
 
         if ($user->role === 'Super Admin') {
             return response()->json(['message' => 'Operational order management belongs exclusively to Branch Sellers and Branch Managers.'], 403);
+        }
+        if ($user && in_array($user->role, ['Main Branch Manager', 'Branch Manager', 'Branch Admin'])) {
+            return response()->json(['message' => 'Branch Orders belong exclusively to the branch Seller.'], 403);
         }
 
         $isCustomer = ($user->role === 'Customer');
@@ -702,93 +750,13 @@ class OrderController extends Controller
             }
         });
 
+        RealtimeService::record('order.cancelled', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'cancelled', ['order_number' => $order->order_number]);
+        RealtimeService::record('inventory.updated', 'Inventory', null, $order->branch_id, null, null, null, 'restocked');
+
         return response()->json([
             'message' => 'Order cancelled successfully and stock reservation released.',
             'order' => $order->fresh(['items.product', 'payment', 'statusHistory']),
         ]);
-    }
-
-    /**
-     * Reassign branch (Super Admin only action)
-     * Rule: The branch_id on an order is mandatory and cannot be changed after payment without Super Admin action.
-     */
-    public function reassignBranch(Request $request, $id)
-    {
-        $order = Order::with(['items', 'branch'])->findOrFail($id);
-        $user = $request->user();
-
-        $validated = $request->validate([
-            'new_branch_id' => 'required|exists:branches,branch_id',
-            'reason' => 'required|string|max:500',
-        ]);
-
-        $newBranch = Branch::findOrFail($validated['new_branch_id']);
-        if ($newBranch->branch_id === $order->branch_id) {
-            return response()->json(['message' => 'Order is already assigned to this branch.'], 422);
-        }
-        if ($newBranch->status !== 'Active') {
-            return response()->json(['message' => 'Destination branch is inactive.'], 422);
-        }
-
-        DB::transaction(function () use ($order, $newBranch, $validated, $user) {
-            $oldBranchName = $order->branch?->branch_name ?? "Branch #{$order->branch_id}";
-
-            // Re-validate and shift reservation if order is not completed
-            if ($order->order_status !== 'Completed' && $order->order_status !== 'Cancelled') {
-                foreach ($order->items as $item) {
-                    // Check availability at new branch
-                    $newInv = BranchInventory::where('branch_id', $newBranch->branch_id)
-                        ->where('product_id', $item->product_id)
-                        ->lockForUpdate()
-                        ->first();
-
-                    $availableAtNew = $newInv ? max(0, $newInv->quantity_on_hand - $newInv->reserved_quantity) : 0;
-                    if ($availableAtNew < $item->quantity) {
-                        abort(422, "Cannot reassign to {$newBranch->branch_name}: insufficient available stock for {$item->product_name} (Requested: {$item->quantity}, Available: {$availableAtNew}).");
-                    }
-
-                    // Release at old branch
-                    $oldInv = BranchInventory::where('branch_id', $order->branch_id)
-                        ->where('product_id', $item->product_id)
-                        ->lockForUpdate()
-                        ->first();
-                    if ($oldInv) {
-                        $oldInv->reserved_quantity = max(0, $oldInv->reserved_quantity - $item->quantity);
-                        $oldInv->save();
-                    }
-
-                    // Reserve at new branch
-                    $newInv->reserved_quantity += $item->quantity;
-                    $newInv->save();
-                }
-            }
-
-            $order->branch_id = $newBranch->branch_id;
-            $order->save();
-
-            OrderStatusHistory::create([
-                'order_id' => $order->order_id,
-                'old_status' => $order->order_status,
-                'new_status' => $order->order_status,
-                'changed_by' => $user?->user_id,
-                'note' => "Branch reassigned from {$oldBranchName} to {$newBranch->branch_name} by Super Admin: {$validated['reason']}",
-                'changed_at' => now(),
-            ]);
-
-            AuditLog::create([
-                'user_id' => $user?->user_id,
-                'user_name' => $user ? ($user->full_name . ' (' . $user->role . ')') : 'Super Admin',
-                'action' => 'Order branch reassigned',
-                'record' => $order->order_number,
-                'entity_type' => 'Order',
-                'entity_id' => (string) $order->order_id,
-                'old_value' => $oldBranchName,
-                'new_value' => $newBranch->branch_name,
-                'created_at' => now(),
-            ]);
-        });
-
-        return response()->json($order->fresh(['branch', 'items.product', 'payment', 'statusHistory']));
     }
 
     /**
@@ -945,6 +913,8 @@ class OrderController extends Controller
             'new_value' => 'Deleted from customer view (Archived)',
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('order.deleted', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'deleted');
 
         return response()->json([
             'message' => "Order #{$orderNumber} successfully removed from your order history.",

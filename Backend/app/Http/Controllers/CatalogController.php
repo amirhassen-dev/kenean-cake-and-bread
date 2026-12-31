@@ -10,15 +10,35 @@ use App\Models\Branch;
 use App\Models\BranchProductPrice;
 use App\Models\BranchInventory;
 use App\Models\AuditLog;
+use App\Services\RealtimeService;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use App\Models\OrderItem;
 
 class CatalogController extends Controller
 {
-    public function categories()
+    public function categories(Request $request)
     {
-        return response()->json(Category::withCount('products')->get());
+        $branchId = $request->query('branch_id');
+        $isSingleBranch = ($branchId && $branchId !== 'all');
+
+        $categories = Category::withCount(['products' => function ($q) use ($isSingleBranch, $branchId) {
+            $q->where('status', 'Active');
+            if ($isSingleBranch) {
+                $q->whereHas('branchInventory', function ($iq) use ($branchId) {
+                    $iq->where('branch_id', $branchId)
+                       ->where('status', '!=', 'Inactive')
+                       ->whereRaw('(quantity_on_hand - reserved_quantity) > 0');
+                });
+            } else {
+                $q->whereHas('branchInventory', function ($iq) {
+                    $iq->where('status', '!=', 'Inactive')
+                       ->whereRaw('(quantity_on_hand - reserved_quantity) > 0');
+                });
+            }
+        }])->get();
+
+        return response()->json($categories);
     }
 
     public function products(Request $request)
@@ -27,8 +47,31 @@ class CatalogController extends Controller
         $categoryId = $request->query('category_id');
         $search = $request->query('search');
 
+        // Customer storefront requests must only show in-stock available products (> 0)
+        $isCustomerCatalog = $request->is('*catalog*') 
+            || $request->boolean('available_only') 
+            || (!$request->user() && !$request->has('include_out_of_stock'))
+            || ($request->user() && $request->user()->role === 'Customer');
+
         $query = Product::with(['category', 'images', 'branchPrices', 'reviews'])
             ->where('status', 'Active');
+
+        $isSingleBranch = ($branchId && $branchId !== 'all');
+
+        if ($isSingleBranch) {
+            $query->whereHas('branchInventory', function ($q) use ($branchId, $isCustomerCatalog) {
+                $q->where('branch_id', $branchId)
+                  ->where('status', '!=', 'Inactive');
+                if ($isCustomerCatalog) {
+                    $q->whereRaw('(quantity_on_hand - reserved_quantity) > 0');
+                }
+            });
+        } elseif ($isCustomerCatalog) {
+            $query->whereHas('branchInventory', function ($q) {
+                $q->where('status', '!=', 'Inactive')
+                  ->whereRaw('(quantity_on_hand - reserved_quantity) > 0');
+            });
+        }
 
         if ($categoryId && $categoryId !== 'all') {
             $query->where('category_id', $categoryId);
@@ -177,6 +220,12 @@ class CatalogController extends Controller
             ];
         });
 
+        if ($isCustomerCatalog) {
+            $products = $products->filter(function ($p) {
+                return (int) $p['available'] > 0 && $p['stock_status'] !== 'Out of Stock';
+            })->values();
+        }
+
         return response()->json($products);
     }
 
@@ -275,6 +324,19 @@ class CatalogController extends Controller
             $reserved = (int) $inventories->sum('reserved_quantity');
             $available = max(0, $onHand - $reserved);
             $stockStatus = $available <= 0 ? 'Out of Stock' : 'Healthy';
+        }
+
+        $isCustomerCatalog = $request->is('*catalog*') 
+            || (!$request->user() && !$request->has('include_out_of_stock')) 
+            || ($request->user() && $request->user()->role === 'Customer');
+
+        if ($isCustomerCatalog && $available <= 0) {
+            return response()->json([
+                'message' => 'Product is currently sold out or out of stock at this branch.',
+                'available' => 0,
+                'stock_status' => 'Out of Stock',
+                'is_sold_out' => true,
+            ], 404);
         }
 
         $revCount = $product->reviews->count();
@@ -398,6 +460,7 @@ class CatalogController extends Controller
             'shelf_life_hours' => 'nullable|integer|min:1',
             'description' => 'nullable|string',
             'image_url' => 'nullable|string',
+            'is_fasting' => 'nullable|boolean',
         ]);
 
         $product = Product::create([
@@ -406,6 +469,7 @@ class CatalogController extends Controller
             'base_price' => $validated['base_price'],
             'shelf_life_hours' => $validated['shelf_life_hours'] ?? 48,
             'description' => $validated['description'] ?? '',
+            'is_fasting' => isset($validated['is_fasting']) ? (bool) $validated['is_fasting'] : false,
             'status' => 'Active',
         ]);
 
@@ -417,13 +481,13 @@ class CatalogController extends Controller
             ]);
         }
 
-        // Initialize branch inventory for all existing branches
+        // Initialize branch inventory for all existing branches (Requirement 9: New products default to 0 initial stock)
         $branches = Branch::all();
         foreach ($branches as $branch) {
             BranchInventory::firstOrCreate(
                 ['branch_id' => $branch->branch_id, 'product_id' => $product->product_id],
                 [
-                    'quantity_on_hand' => 20,
+                    'quantity_on_hand' => 0,
                     'reserved_quantity' => 0,
                     'reorder_level' => 10,
                 ]
@@ -450,6 +514,8 @@ class CatalogController extends Controller
             'created_at' => now(),
         ]);
 
+        RealtimeService::record('product.created', 'Product', $product->product_id, null, null, null, null, 'created', ['product_name' => $product->product_name]);
+
         return response()->json($product->load(['category', 'images']), 201);
     }
 
@@ -469,6 +535,7 @@ class CatalogController extends Controller
             'description' => 'sometimes|string',
             'status' => 'sometimes|in:Active,Inactive',
             'image_url' => 'nullable|string',
+            'is_fasting' => 'nullable|boolean',
         ]);
 
         $oldPrice = $user->branch_id ? $product->getPriceForBranch($user->branch_id) : $product->base_price;
@@ -526,6 +593,8 @@ class CatalogController extends Controller
             'created_at' => now(),
         ]);
 
+        RealtimeService::record('product.updated', 'Product', $product->product_id, null, null, null, null, 'updated', ['product_name' => $product->product_name]);
+
         return response()->json($product->load(['category', 'images', 'branchPrices']));
     }
 
@@ -564,6 +633,8 @@ class CatalogController extends Controller
             'new_value' => 'Deleted',
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('product.deleted', 'Product', $id, null, null, null, null, 'deleted', ['product_name' => $name]);
 
         return response()->json(['message' => $msg, 'product_id' => (int) $id]);
     }
@@ -625,6 +696,8 @@ class CatalogController extends Controller
             'created_at' => now(),
         ]);
 
+        RealtimeService::record('category.deleted', 'Category', $id, null, null, null, null, 'deleted', ['category_name' => $name]);
+
         return response()->json(['message' => "Category '{$name}' deleted successfully"]);
     }
 
@@ -657,6 +730,8 @@ class CatalogController extends Controller
             'new_value' => $category->category_name,
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('category.created', 'Category', $category->category_id, null, null, null, null, 'created', ['category_name' => $category->category_name]);
 
         return response()->json($category, 201);
     }
@@ -717,6 +792,8 @@ class CatalogController extends Controller
             ]);
         }
 
+        RealtimeService::record('product.updated', 'ProductPrice', $productId, $validated['branch_id'], null, null, null, 'price_updated', ['product_id' => $productId, 'price' => $validated['price']]);
+
         return response()->json($priceRecord);
     }
 
@@ -764,54 +841,5 @@ class CatalogController extends Controller
 
         $request->merge(['branch_id' => $targetBranchId]);
         return $this->setBranchPrice($request, $validated['product_id']);
-    }
-
-    /**
-     * Submit a Product & Price Update Report to the Super Admin.
-     * Section 1 requirement: Branch Managers must submit product and price update reports to the Super Admin.
-     */
-    public function reportPriceUpdate(Request $request)
-    {
-        $authError = $this->checkBranchManagerPermission($request);
-        if ($authError) return $authError;
-
-        $user = $request->user();
-
-        $validated = $request->validate([
-            'title' => 'nullable|string|max:255',
-            'content' => 'required|string|min:5|max:2000',
-        ]);
-
-        $superAdmin = \App\Models\User::where('role', 'Super Admin')->first();
-        $branchName = $user->branch ? $user->branch->branch_name : 'Branch';
-
-        $reportTitle = $validated['title'] ?: "Product & Price Update Report - {$branchName}";
-
-        $report = \App\Models\StaffReport::create([
-            'user_id' => $user->user_id,
-            'branch_id' => $user->branch_id ?: 1,
-            'report_type' => 'Price Update',
-            'title' => $reportTitle,
-            'content' => $validated['content'],
-            'submitted_to_id' => $superAdmin?->user_id,
-            'status' => 'Submitted',
-        ]);
-
-        AuditLog::create([
-            'user_id' => $user->user_id,
-            'user_name' => $user->full_name . " ({$user->role})",
-            'action' => 'Price update report submitted',
-            'record' => $report->title,
-            'entity_type' => 'StaffReport',
-            'entity_id' => (string) $report->report_id,
-            'old_value' => '—',
-            'new_value' => "Price update report forwarded to Super Admin ({$branchName})",
-            'created_at' => now(),
-        ]);
-
-        return response()->json([
-            'message' => 'Product and price update report successfully submitted to the Super Admin.',
-            'report' => $report->load(['user', 'branch']),
-        ], 201);
     }
 }

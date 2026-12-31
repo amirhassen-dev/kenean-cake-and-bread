@@ -4,9 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#1E120B] p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-[#382318] shadow-xs">
       <div class="space-y-1">
         <div class="flex items-center space-x-2.5">
-          <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-[#341822] text-[#DE1B54] flex items-center justify-center text-lg font-black shadow-2xs">
-            🔔
-          </span>
+          <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-[#341822] text-[#DE1B54] flex items-center justify-center text-lg font-black shadow-2xs"><SvgIcon name="bell" class="w-6 h-6 text-[#DE1B54]" /></span>
           <h2 class="font-serif font-black text-xl sm:text-2xl text-[#2A1D15] dark:text-[#FAF3EE]">
             Notifications
           </h2>
@@ -19,14 +17,28 @@
         </div>
         <p class="text-xs sm:text-sm text-[#786960] dark:text-[#C5B7AF]">
           {{ isBranchSeller 
-            ? 'Real-time order milestone updates and branch customer requests' 
+            ? 'Order updates and customer requests' 
             : (isBranchManager 
-                ? 'Seller reports for review, inventory alerts, and branch transfers' 
-                : 'System health, inventory alerts, and branch transfer notifications') }}
+                ? 'Staff reports, stock alerts, and transfers' 
+                : 'System updates, branch alerts, and reports') }}
         </p>
       </div>
 
-      <div class="flex items-center space-x-2 self-start sm:self-center">
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+        <button
+          v-if="pushStore.isSupported"
+          type="button"
+          @click="toggleStaffBrowserPush"
+          :disabled="pushStore.loading"
+          class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+          :class="pushStore.isSubscribed
+            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+            : 'bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-2xs'"
+        >
+          <SvgIcon name="bell" class="w-3.5 h-3.5" />
+          <span>{{ pushStore.loading ? 'Updating...' : (pushStore.isSubscribed ? 'Browser Push On' : 'Enable Browser Push') }}</span>
+        </button>
+
         <button
           v-if="unreadCount > 0"
           type="button"
@@ -105,7 +117,7 @@
         v-else-if="displayedNotifications.length === 0"
         class="p-12 text-center rounded-2xl bg-white dark:bg-[#1E120B] border border-stone-200/80 dark:border-[#382318] shadow-xs space-y-3"
       >
-        <span class="text-4xl block">🎉</span>
+        <SvgIcon name="sparkles" class="w-10 h-10 text-emerald-600 mx-auto" />
         <h3 class="font-serif font-black text-lg text-[#2A1D15] dark:text-[#FAF3EE]">
           All caught up!
         </h3>
@@ -116,7 +128,7 @@
 
       <!-- Notification Item Cards -->
       <div
-        v-for="n in displayedNotifications"
+        v-for="n in paginatedNotifications"
         :key="n.notification_id"
         class="group relative bg-white dark:bg-[#1E120B] border rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         :class="!n.is_read 
@@ -127,10 +139,10 @@
         <div class="flex items-start space-x-3.5 flex-1 min-w-0">
           <!-- Icon Pill -->
           <div
-            class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border shadow-2xs"
+            class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs"
             :class="getIconConfig(n).class"
           >
-            {{ getIconConfig(n).icon }}
+            <SvgIcon :name="getIconConfig(n).icon" class="w-5 h-5" />
           </div>
 
           <div class="space-y-1 min-w-0 flex-1">
@@ -196,82 +208,47 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Super Admin Only: System Alert Rules Section (Kept tidy at bottom) -->
-    <div
-      v-if="isSuperAdmin"
-      class="bg-white dark:bg-[#1E120B] border border-stone-200/80 dark:border-[#382318] rounded-2xl p-6 shadow-xs space-y-4 mt-8"
-    >
-      <div class="flex items-center space-x-2 border-b border-stone-100 dark:border-[#2A1810] pb-3">
-        <span class="text-lg">⚙️</span>
-        <div>
-          <h3 class="font-serif font-black text-base text-[#2A1D15] dark:text-[#FAF3EE]">
-            System Alert Rules
-          </h3>
-          <p class="text-xs text-stone-500">Configure administrative notifications and automated reminder frequencies</p>
-        </div>
-      </div>
-
-      <form @submit.prevent="saveAlertRules" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-xs font-bold text-stone-600 dark:text-stone-400 mb-1">Low stock destination</label>
-          <select
-            v-model="alertRules.low_stock_goes_to"
-            class="w-full border border-stone-200 dark:border-[#382318] rounded-xl px-3 py-2 text-xs bg-stone-50 dark:bg-[#2A1810] text-[#2D231D] dark:text-[#FAF3EE] focus:ring-1 focus:ring-[#DE1B54]"
-          >
-            <option value="Branch Admin and Main Manager">Branch Admin and Main Manager</option>
-            <option value="Super Admin only">Super Admin only</option>
-            <option value="All managers">All managers</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-stone-600 dark:text-stone-400 mb-1">Unreceived transfer reminder</label>
-          <select
-            v-model="alertRules.unreceived_reminder"
-            class="w-full border border-stone-200 dark:border-[#382318] rounded-xl px-3 py-2 text-xs bg-stone-50 dark:bg-[#2A1810] text-[#2D231D] dark:text-[#FAF3EE] focus:ring-1 focus:ring-[#DE1B54]"
-          >
-            <option value="After 24 hours">After 24 hours</option>
-            <option value="After 12 hours">After 12 hours</option>
-            <option value="After 48 hours">After 48 hours</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-stone-600 dark:text-stone-400 mb-1">Daily summary email</label>
-          <select
-            v-model="alertRules.daily_summary"
-            class="w-full border border-stone-200 dark:border-[#382318] rounded-xl px-3 py-2 text-xs bg-stone-50 dark:bg-[#2A1810] text-[#2D231D] dark:text-[#FAF3EE] focus:ring-1 focus:ring-[#DE1B54]"
-          >
-            <option value="Owner, 20:00">Owner, 20:00</option>
-            <option value="Owner & Managers, 19:00">Owner & Managers, 19:00</option>
-            <option value="Disabled">Disabled</option>
-          </select>
-        </div>
-
-        <div class="sm:col-span-3 flex justify-end pt-2">
-          <button
-            type="submit"
-            :disabled="isSavingRules"
-            class="px-5 py-2 rounded-xl bg-[#2A1D15] hover:bg-[#3D2C20] text-white font-bold text-xs transition shadow-xs cursor-pointer"
-          >
-            {{ isSavingRules ? 'Saving...' : 'Save alert rules' }}
-          </button>
-        </div>
-      </form>
+      <!-- Standard Pagination Bar -->
+      <PaginationBar
+        v-if="displayedNotifications.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="displayedNotifications.length"
+        :perPageOptions="perPageOptions"
+        itemName="notifications"
+        itemNameAm="ማሳወቂያዎች"
+        class="pt-3"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import { useAuthStore } from '../../stores/auth';
+import { useRealtimeStore } from '../../stores/realtime';
 import { useToastStore } from '../../stores/toast';
+import { usePushStore } from '../../stores/push';
 import api from '../../api';
 
 const authStore = useAuthStore();
+const realtimeStore = useRealtimeStore();
 const toastStore = useToastStore();
+const pushStore = usePushStore();
+
+const toggleStaffBrowserPush = async () => {
+  const res = pushStore.isSubscribed
+    ? await pushStore.unsubscribe()
+    : await pushStore.subscribe();
+  if (res.success) {
+    toastStore.success(res.message);
+  } else if (res.message) {
+    toastStore.error(res.message);
+  }
+};
 
 const activeCategory = ref('All');
 const filterOnlyUnread = ref(false);
@@ -279,19 +256,12 @@ const unreadCount = ref(0);
 const notifications = ref([]);
 const isLoading = ref(true);
 const isMarkingAll = ref(false);
-const isSavingRules = ref(false);
 
 const isSuperAdmin = computed(() => authStore.user?.role === 'Super Admin');
 const isBranchManager = computed(() => ['Main Branch Manager', 'Branch Manager', 'Branch Admin'].includes(authStore.user?.role));
 const isBranchSeller = computed(() => {
   const role = authStore.user?.role;
   return ['Branch Seller', 'Branch Seller / Cashier', 'Cashier', 'Branch Staff', 'Servant', 'Delivery Staff'].includes(role);
-});
-
-const alertRules = ref({
-  low_stock_goes_to: 'Branch Admin and Main Manager',
-  unreceived_reminder: 'After 24 hours',
-  daily_summary: 'Owner, 20:00',
 });
 
 const availableCategories = computed(() => {
@@ -315,21 +285,35 @@ const displayedNotifications = computed(() => {
   return list;
 });
 
-const loadNotifications = async () => {
-  isLoading.value = true;
+const {
+  paginatedItems: paginatedNotifications,
+  currentPage,
+  perPage,
+  perPageOptions,
+} = usePagination(displayedNotifications, 10, {
+  watchFilters: [activeCategory, filterOnlyUnread],
+});
+
+const loadNotifications = async (isBackground = false) => {
+  if (!isBackground) {
+    isLoading.value = true;
+  }
   try {
-    const res = await api.get('/admin/notifications', {
-      params: { category: activeCategory.value }
-    });
+    const config = {
+      params: { category: activeCategory.value },
+    };
+    if (isBackground) {
+      config.headers = { 'X-Background-Poll': '1' };
+    }
+    const res = await api.get('/admin/notifications', config);
     notifications.value = res.data.notifications || [];
     unreadCount.value = res.data.unread_count || 0;
-    if (res.data.alert_rules) {
-      alertRules.value = res.data.alert_rules;
-    }
   } catch (err) {
     console.error('Failed to load notifications', err);
   } finally {
-    isLoading.value = false;
+    if (!isBackground) {
+      isLoading.value = false;
+    }
   }
 };
 
@@ -367,70 +351,67 @@ const markSingleAsRead = async (notification) => {
   }
 };
 
-const saveAlertRules = async () => {
-  isSavingRules.value = true;
-  try {
-    await api.post('/admin/notifications/alert-rules', alertRules.value);
-    toastStore.success('Alert rules updated successfully');
-  } catch (err) {
-    toastStore.error(err.response?.data?.message || 'Failed to save alert rules');
-  } finally {
-    isSavingRules.value = false;
-  }
-};
-
 const getIconConfig = (n) => {
   const text = `${n.title} ${n.message}`.toLowerCase();
+  if (n.category === 'Price Update' || text.includes('price')) {
+    return {
+      icon: 'tag',
+      class: 'bg-[#F3E9DC] text-[#553B2D] border-[#D9C4AF] dark:bg-[#2E1D14] dark:text-[#EBD9C5] dark:border-[#553B2D]',
+    };
+  }
   if (text.includes('preparing') || text.includes('kitchen') || text.includes('baking')) {
     return {
-      icon: '👨‍🍳',
-      class: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900',
+      icon: 'chef',
+      class: 'bg-[#F3E9DC] text-[#553B2D] border-[#D9C4AF] dark:bg-[#2E1D14] dark:text-[#EBD9C5] dark:border-[#553B2D]',
     };
   }
-  if (text.includes('out for delivery') || text.includes('driver') || text.includes('dispatch')) {
+  if (n.category === 'Transfers' || text.includes('out for delivery') || text.includes('driver') || text.includes('dispatch') || text.includes('transfer')) {
     return {
-      icon: '🚚',
-      class: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-400 dark:border-sky-900',
+      icon: 'truck',
+      class: 'bg-[#F3E9DC] text-[#553B2D] border-[#D9C4AF] dark:bg-[#2E1D14] dark:text-[#EBD9C5] dark:border-[#553B2D]',
     };
   }
-  if (text.includes('ready') || text.includes('pickup') || text.includes('counter')) {
+  if (n.category === 'Custom Cakes' || text.includes('custom') || text.includes('cake')) {
     return {
-      icon: '🛍️',
-      class: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900',
+      icon: 'cake',
+      class: 'bg-[#FDF2F5] text-[#DE1B54] border-[#F5C6D4] dark:bg-[#3D1220] dark:text-[#FDB4C6] dark:border-[#7A1F39]',
     };
   }
-  if (text.includes('custom') || text.includes('cake') || n.category === 'Custom Cakes') {
+  if (n.category === 'Reports' || text.includes('report')) {
     return {
-      icon: '🎂',
-      class: 'bg-rose-50 text-[#DE1B54] border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900',
+      icon: 'clipboard-list',
+      class: 'bg-[#F6EFE6] text-[#5C4B3F] border-[#E2D5C5] dark:bg-[#261912] dark:text-[#D7C6B8] dark:border-[#432C20]',
     };
   }
-  if (text.includes('report') || n.category === 'Reports') {
+  if (n.category === 'Orders' || text.includes('ready') || text.includes('pickup') || text.includes('order')) {
     return {
-      icon: '📋',
-      class: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900',
+      icon: 'shopping-bag',
+      class: 'bg-[#EEF6F1] text-[#2C6343] border-[#C5DFCF] dark:bg-[#13281C] dark:text-[#8FD4AC] dark:border-[#254D34]',
+    };
+  }
+  if (n.category === 'Stock' || text.includes('stock') || text.includes('inventory')) {
+    return {
+      icon: 'package',
+      class: 'bg-[#F3E9DC] text-[#553B2D] border-[#D9C4AF] dark:bg-[#2E1D14] dark:text-[#EBD9C5] dark:border-[#553B2D]',
     };
   }
   return {
-    icon: '📦',
-    class: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900',
+    icon: 'bell',
+    class: 'bg-[#F3E9DC] text-[#553B2D] border-[#D9C4AF] dark:bg-[#2E1D14] dark:text-[#EBD9C5] dark:border-[#553B2D]',
   };
 };
 
 const getCategoryBadgeClass = (category) => {
   switch (category) {
     case 'Orders':
-      return 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-900';
-    case 'Custom Cakes':
-      return 'bg-rose-50 text-[#DE1B54] border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900';
-    case 'Reports':
-      return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900';
     case 'Stock':
-      return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900';
     case 'Transfers':
-      return 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-900';
+      return 'dash-badge-preparing';
+    case 'Custom Cakes':
+      return 'dash-badge-danger';
+    case 'Reports':
     default:
-      return 'bg-stone-100 text-stone-700 border-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700';
+      return 'dash-badge-pending';
   }
 };
 
@@ -445,14 +426,33 @@ const getActionLabel = (n) => {
 
 const getSafeLink = (n) => {
   if (!n || !n.link) return null;
-  // If Super Admin, block order/custom-order links to maintain strict role separation
-  if (isSuperAdmin.value && (n.link.startsWith('/admin/orders') || n.link.startsWith('/admin/custom-cakes'))) {
+  // If Super Admin, block order/custom-order/payment links to maintain strict role separation
+  if (isSuperAdmin.value && (n.link.startsWith('/admin/orders') || n.link.startsWith('/admin/custom-cakes') || n.link.startsWith('/admin/payments'))) {
     return null;
   }
   return n.link;
 };
 
+let realtimeUnsubs = [];
+let autoRefreshTimer = null;
+
 onMounted(() => {
   loadNotifications();
+
+  // Automatic real-time UI updates
+  realtimeUnsubs = [
+    realtimeStore.on('notification', () => loadNotifications()),
+    realtimeStore.on('*', () => loadNotifications()),
+  ];
+  autoRefreshTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      loadNotifications(true);
+    }
+  }, 10000);
+});
+
+onUnmounted(() => {
+  realtimeUnsubs.forEach(unsub => unsub && unsub());
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
 });
 </script>

@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use App\Models\Cart;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 class PurgeExpiredRecordsCommand extends Command
@@ -39,13 +40,20 @@ class PurgeExpiredRecordsCommand extends Command
 
         $this->info("Purged {$cartsCount} inactive user cart(s) older than 7 days.");
 
-        // 2. Purge expired password reset tokens
+        // 2. Purge expired password reset tokens & email verification codes
         $tokensPurged = DB::table('password_reset_tokens')
             ->where('expires_at', '<', Carbon::now())
             ->orWhereNotNull('used_at')
             ->delete();
 
-        $this->info("Purged {$tokensPurged} expired or used password reset token(s).");
+        $verificationsPurged = 0;
+        if (Schema::hasTable('email_verifications')) {
+            $verificationsPurged = DB::table('email_verifications')
+                ->where('expires_at', '<', Carbon::now())
+                ->delete();
+        }
+
+        $this->info("Purged {$tokensPurged} expired/used password reset token(s) and {$verificationsPurged} expired email verification(s).");
 
         // 3. Log audit action
         AuditLog::create([

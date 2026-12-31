@@ -97,7 +97,7 @@ class StorefrontDynamicSeeder extends Seeder
 
         // Ensure stock for all active products across all branches
         $allProducts = Product::where('status', 'Active')->get();
-        $branches = [1, 2, 3, 4, 5];
+        $branches = \App\Models\Branch::where('status', 'Active')->pluck('branch_id')->toArray() ?: [1];
         foreach ($allProducts as $p) {
             foreach ($branches as $bid) {
                 BranchInventory::updateOrCreate(
@@ -201,13 +201,13 @@ class StorefrontDynamicSeeder extends Seeder
         $reviewsSeed = [
             ['user_id' => $userId, 'product_id' => 1, 'rating' => 5, 'comment' => 'The chocolate cake was amazing! Fresh, beautiful and delicious. Highly recommended!'],
             ['user_id' => $userId, 'product_id' => 2, 'rating' => 5, 'comment' => 'Great service and tasty bread. Will order again soon!'],
-            ['user_id' => $userId, 'product_id' => 1, 'rating' => 5, 'comment' => 'Best bakery in Addis! The custom cake exceeded my expectations.'],
+            ['user_id' => $userId, 'product_id' => 1, 'rating' => 5, 'comment' => 'Best bakery in Dessie! The custom cake exceeded my expectations.'],
             ['user_id' => $userId, 'product_id' => 3, 'rating' => 5, 'comment' => 'The vanilla bean frosting is subtle and creamy. A celebration favorite.'],
             ['user_id' => $userId, 'product_id' => 4, 'rating' => 5, 'comment' => 'Flaky, buttery layers, fresh out of the morning oven. Best croissants in town.'],
-            ['user_id' => $userId, 'product_id' => 14, 'rating' => 5, 'comment' => 'SweetBakes cupcakes are the absolute hit at our office parties. Truly top tier in Ethiopia!'],
-            ['user_id' => $userId, 'product_id' => 7, 'rating' => 5, 'comment' => 'The sourdough bread has that artisan golden crust. My daily morning ritual in Bole.'],
+            ['user_id' => $userId, 'product_id' => 14, 'rating' => 5, 'comment' => 'Kenean cupcakes are the absolute hit at our office parties. Truly top tier in Dessie!'],
+            ['user_id' => $userId, 'product_id' => 7, 'rating' => 5, 'comment' => 'The sourdough bread has that artisan golden crust. My daily morning ritual in Piazza.'],
             ['user_id' => $userId, 'product_id' => 12, 'rating' => 5, 'comment' => 'Ordered the Ye’Tsom fasting cake for our celebration. Perfectly moist and flavorful!'],
-            ['user_id' => $userId, 'product_id' => $strawberryCake->product_id, 'rating' => 5, 'comment' => 'Delivered warm to CMC in under 35 minutes! SweetBakes is our family’s go-to bakery.'],
+            ['user_id' => $userId, 'product_id' => $strawberryCake->product_id, 'rating' => 5, 'comment' => 'Delivered warm to Hotte in under 35 minutes! Kenean is our family’s go-to bakery.'],
             ['user_id' => $userId, 'product_id' => $cookies->product_id, 'rating' => 5, 'comment' => 'Delicious chocolate chunks and crispy edges!'],
         ];
 
@@ -235,14 +235,14 @@ class StorefrontDynamicSeeder extends Seeder
                 'title_am' => 'በፍቅር የተዘጋጀ፣ በየማለዳው ትኩስ የሚጋገር',
                 'subtitle_en' => 'Artisanal Celebration Cakes & Gourmet Pastries',
                 'subtitle_am' => 'የክብረ በዓል ኬኮች እና ጣፋጭ ፔስትሪዎች',
-                'description_en' => 'Order bespoke designer cakes, crispy French croissants, and artisanal breads delivered straight to your door across Addis Ababa.',
-                'description_am' => 'የልደት እና ሰርግ ኬኮች፣ የፈረንሳይ ክሩአሳን እና የተፈጥሮ ዳቦዎችን በሁሉም የአዲስ አበባ ክፍሎች ባሉበት እናደርሳለን።',
+                'description_en' => 'Order bespoke designer cakes, crispy French croissants, and artisanal breads delivered straight to your door across Dessie.',
+                'description_am' => 'የልደት እና ሰርግ ኬኮች፣ የፈረንሳይ ክሩአሳን እና የተፈጥሮ ዳቦዎችን በሁሉም የደሴ አካባቢዎች ባሉበት እናደርሳለን።',
                 'image_url' => '/mockup/hero_cake.jpg',
                 'link_url' => '/shop',
                 'button_text_en' => 'Order Online',
                 'button_text_am' => 'አሁን ይዘዙ',
-                'badge_en' => "Addis Ababa's Favorite Bakery",
-                'badge_am' => 'የአዲስ አበባ ተመራጭ ዳቦ ቤት',
+                'badge_en' => "Dessie's Most Loved Bakery",
+                'badge_am' => 'የደሴ ተመራጭ ዳቦ ቤት',
                 'is_active' => true,
                 'sort_order' => 1,
             ],
@@ -288,14 +288,20 @@ class StorefrontDynamicSeeder extends Seeder
         $settings = [
             ['key' => 'site_name', 'value' => 'Kenean Cake & Bread', 'group' => 'general'],
             ['key' => 'site_tagline', 'value' => 'Artisanal Cake & Fresh Daily Bread', 'group' => 'general'],
-            ['key' => 'business_phone', 'value' => '+251 911 123 456', 'group' => 'contact'],
+            ['key' => 'site_description_en', 'value' => 'Premium bakery and cafe crafted with artisanal passion and Ethiopian flavors in Dessie.', 'group' => 'general'],
+            ['key' => 'site_description_am', 'value' => 'በደሴ ከፍተኛ ጥራት ያለው የኬክና የዳቦ መጋገሪያ ካፌ።', 'group' => 'general'],
+            ['key' => 'business_phone', 'value' => '+251 91 122 3344', 'group' => 'contact'],
             ['key' => 'business_email', 'value' => 'info@keneanbakery.com', 'group' => 'contact'],
-            ['key' => 'business_address_en', 'value' => 'Dessie Piazza, Next to Arada Market, Dessie, Ethiopia', 'group' => 'contact'],
-            ['key' => 'business_address_am', 'value' => 'ደሴ ፒያሳ፣ ከአራዳ ገበያ አጠገብ፣ ደሴ፣ ኢትዮጵያ', 'group' => 'contact'],
+            ['key' => 'business_address_en', 'value' => 'Piazza Commercial Center, Dessie, Amhara, Ethiopia', 'group' => 'contact'],
+            ['key' => 'business_address_am', 'value' => 'ፒያሳ ንግድ ማዕከል፣ ደሴ፣ አማራ፣ ኢትዮጵያ', 'group' => 'contact'],
             ['key' => 'business_hours_en', 'value' => 'Mon – Sun: 7:00 AM – 9:00 PM', 'group' => 'contact'],
             ['key' => 'business_hours_am', 'value' => 'ከሰኞ – እሑድ፡ ከጠዋቱ 1:00 – ማታ 3:00', 'group' => 'contact'],
             ['key' => 'business_lat', 'value' => '11.1198', 'group' => 'contact'],
             ['key' => 'business_lng', 'value' => '39.6342', 'group' => 'contact'],
+            ['key' => 'about_title_en', 'value' => 'Artisan Baking Perfected in Dessie', 'group' => 'about'],
+            ['key' => 'about_title_am', 'value' => 'በደሴ የተፈጠረ የዳቦና ኬክ ጥበብ', 'group' => 'about'],
+            ['key' => 'about_chef_title_en', 'value' => '— Kenean Master Pastry Chef', 'group' => 'about'],
+            ['key' => 'about_chef_title_am', 'value' => '— የከነአን ዋና ኬክ ሼፍ', 'group' => 'about'],
             ['key' => 'about_story_en', 'value' => 'At Kenean Cake & Bread, we believe every celebration starts with the aroma of freshly baked butter, warm vanilla, and handcrafted pastries. Founded in Dessie, Ethiopia, our master bakers combine timeless artisanal techniques with rich local flavors to create unforgettable cakes and oven-fresh daily bread.', 'group' => 'about'],
             ['key' => 'about_story_am', 'value' => 'በከነአን ኬክ እና ዳቦ እያንዳንዱ በዓል የሚጀምረው አዲስ በተጋገረ ቅቤ፣ ሞቅ ባለ ቫኒላ እና በእጅ በተዘጋጁ ኬኮች መዓዛ ነው። በደሴ ከተማ የተመሰረተው ዳቦ መጋገሪያችን ዘመናዊ የእጅ ጥበብን ከሀገር በቀል ጣዕሞች ጋር በማዋሃድ የማይረሱ ኬኮችንና ትኩስ ዳቦዎችን ያቀርባል።', 'group' => 'about'],
             ['key' => 'stat_experience_years', 'value' => '12+', 'group' => 'about'],

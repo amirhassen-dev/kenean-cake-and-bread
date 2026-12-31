@@ -6,14 +6,20 @@ use Illuminate\Http\Request;
 use App\Models\Branch;
 use App\Models\DeliveryZone;
 use App\Models\AuditLog;
+use App\Services\RealtimeService;
 
 class BranchController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Branch::with(['manager', 'deliveryZones', 'users' => function ($q) {
-            $q->where('role', '!=', 'Customer');
-        }]);
+        $query = Branch::with([
+            'manager:user_id,full_name,email,phone,role',
+            'deliveryZones',
+            'users' => function ($q) {
+                $q->select('user_id', 'branch_id', 'role');
+                $q->where('role', '!=', 'Customer');
+            }
+        ]);
 
         if ($request->has('active_only') && $request->active_only) {
             $query->where('status', 'Active');
@@ -30,6 +36,7 @@ class BranchController extends Controller
 
             $b->staff_count = $staffCount;
             $b->manager_count = $managerCount;
+            $b->unsetRelation('users');
             return $b;
         });
 
@@ -129,6 +136,8 @@ class BranchController extends Controller
             'created_at' => now(),
         ]);
 
+        RealtimeService::record('branch.created', 'Branch', $branch->branch_id, $branch->branch_id, null, null, null, 'created', ['branch_name' => $branch->branch_name]);
+
         return response()->json($branch->load('deliveryZones'), 201);
     }
 
@@ -211,6 +220,8 @@ class BranchController extends Controller
             'new_value' => $actionNote,
             'created_at' => now(),
         ]);
+
+        RealtimeService::record('branch.updated', 'Branch', $branch->branch_id, $branch->branch_id, null, null, null, 'updated', ['branch_name' => $branch->branch_name]);
 
         return response()->json($branch->load(['deliveryZones', 'manager']));
     }

@@ -15,26 +15,22 @@
           v-if="isSuperAdmin"
           class="dash-badge-pending text-xs py-1.5 px-3"
         >
-          <span class="w-1.5 h-1.5 rounded-full bg-[#B87A14]"></span>
-          Scope: All Branches
+          <span class="w-1.5 h-1.5 rounded-full bg-[#DE1B54]"></span>
+          All Branches
         </span>
         <span
           v-else
           class="dash-badge-neutral text-xs py-1.5 px-3"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-[#2E7D32]"></span>
-          Scope: {{ userBranchName || 'Assigned Branch' }}
-        </span>
-
-        <span class="dash-badge-neutral text-xs py-1.5 px-2.5">
-          🔒 Read Only
+          {{ userBranchName || 'Assigned Branch' }}
         </span>
 
         <button
           @click="exportCSV"
           class="dash-btn-secondary text-xs sm:text-sm py-1.5 px-3.5"
         >
-          <span>📥</span>
+          <SvgIcon name="download" class="w-4 h-4" />
           <span>Export CSV</span>
         </button>
       </div>
@@ -53,9 +49,9 @@
               @input="onSearchInput"
               type="text"
               placeholder="Record, user, or action..."
-              class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl pl-8 pr-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#BA5420] focus:border-transparent outline-none transition"
+              class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl pl-8 pr-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#DE1B54] focus:border-transparent outline-none transition"
             />
-            <span class="absolute left-2.5 top-2.5 text-xs text-[#A8988B]">🔍</span>
+            <SvgIcon name="search" class="absolute left-2.5 top-3 w-4 h-4 text-[#A8988B]" />
           </div>
         </div>
 
@@ -66,7 +62,7 @@
             <select
               v-model="filters.branch_id"
               @change="loadLogs"
-              class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#BA5420] outline-none transition cursor-pointer"
+              class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#DE1B54] outline-none transition cursor-pointer"
             >
               <option value="all">All Branches</option>
               <option v-for="b in branchesList" :key="b.branch_id" :value="b.branch_id">
@@ -86,7 +82,7 @@
           <select
             v-model="filters.user_id"
             @change="loadLogs"
-            class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#BA5420] outline-none transition cursor-pointer"
+            class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#DE1B54] outline-none transition cursor-pointer"
           >
             <option value="all">All Actors</option>
             <option v-for="u in usersList" :key="u.user_id" :value="u.user_id">
@@ -101,7 +97,7 @@
           <select
             v-model="filters.action"
             @change="loadLogs"
-            class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#BA5420] outline-none transition cursor-pointer"
+            class="w-full bg-[#FDFBF7] border border-[#DDD2C5] rounded-xl px-3 py-2 text-xs text-[#2D231D] focus:ring-2 focus:ring-[#DE1B54] outline-none transition cursor-pointer"
           >
             <option value="all">All Actions</option>
             <option v-for="act in actionsList" :key="act" :value="act">
@@ -121,7 +117,7 @@
             :key="preset.id"
             @click="setPreset(preset.id)"
             class="px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer"
-            :class="activeDatePreset === preset.id ? 'bg-[#BA5420] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#55463C] hover:bg-[#EAE0D4]'"
+            :class="activeDatePreset === preset.id ? 'bg-[#DE1B54] text-white shadow-xs' : 'bg-[#F4ECE3] text-[#55463C] hover:bg-[#EAE0D4]'"
           >
             {{ preset.label }}
           </button>
@@ -153,9 +149,9 @@
         <button
           v-if="hasActiveFilters"
           @click="resetFilters"
-          class="text-xs text-[#BA5420] hover:text-[#913B0E] font-medium transition cursor-pointer flex items-center gap-1"
+          class="text-xs text-[#DE1B54] hover:text-[#C51345] font-medium transition cursor-pointer flex items-center gap-1"
         >
-          <span>✕</span>
+          <SvgIcon name="x" class="w-4 h-4" />
           <span>Clear Filters</span>
         </button>
       </div>
@@ -199,7 +195,7 @@
             </tr>
             <tr
               v-else
-              v-for="log in logs"
+              v-for="log in paginatedLogs"
               :key="log.log_id"
               class="hover:bg-[#FCFAF7] transition text-xs"
             >
@@ -243,10 +239,22 @@
         </table>
       </div>
 
+      <!-- Standard Pagination Bar -->
+      <PaginationBar
+        v-if="logs.length > 0"
+        v-model:currentPage="currentPage"
+        v-model:perPage="perPage"
+        :totalItems="logs.length"
+        :perPageOptions="perPageOptions"
+        itemName="audit records"
+        itemNameAm="የኦዲት መዝገቦች"
+        class="p-4 border-t border-[#EFE8DF]"
+      />
+
       <!-- Footer Policy Notice -->
       <div class="p-4 bg-[#FCFAF7] border-t border-[#EFE8DF] text-xs text-[#8A7B71] flex items-center justify-between">
         <span>
-          🛡️ Audit logs are immutable records generated on all branch activities. Edits and deletions are prohibited.
+          <span class="inline-flex items-center gap-1.5"><SvgIcon name="shield-check" class="w-4 h-4 text-[#8C4A28] shrink-0" /><span>Audit logs are immutable records generated on all branch activities. Edits and deletions are prohibited.</span></span>
         </span>
         <span class="font-medium text-[#55463C]">
           SweetBakes Compliance Audit Trail
@@ -258,6 +266,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import PaginationBar from '../../components/PaginationBar.vue';
+import { usePagination } from '../../composables/usePagination';
 import api from '../../api';
 
 const logs = ref([]);
@@ -287,6 +297,15 @@ const filters = ref({
   date_filter: 'all',
   from_date: '',
   to_date: '',
+});
+
+const {
+  currentPage,
+  perPage,
+  perPageOptions,
+  paginatedItems: paginatedLogs,
+} = usePagination(logs, 15, {
+  watchFilters: [filters],
 });
 
 let searchTimeout = null;

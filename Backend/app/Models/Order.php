@@ -21,6 +21,8 @@ class Order extends Model
         'branch_id',
         'address_id',
         'fulfillment_method',
+        'preferred_time_slot',
+        'order_notes',
         'order_status',
         'delivery_fee',
         'discount_amount',

@@ -14,13 +14,14 @@ export const useDialogStore = defineStore('dialog', () => {
   const inputPlaceholder = ref('');
   const isInputRequired = ref(false);
   const multiline = ref(false);
+  const isLoading = ref(false);
 
   let resolvePromise = null;
 
   function confirm(options) {
     let opts = {};
     if (typeof options === 'string') {
-      const isDanger = /delete|remove|cancel|decline|reject|terminate|clear/i.test(options);
+      const isDanger = /delete|remove|cancel|decline|reject|terminate|clear|logout/i.test(options);
       opts = {
         title: isDanger ? 'Please Confirm' : 'Confirm Action',
         message: options,
@@ -40,6 +41,7 @@ export const useDialogStore = defineStore('dialog', () => {
     variant.value = opts.variant || 'primary';
     icon.value = opts.icon || null;
     inputValue.value = '';
+    isLoading.value = false;
     isOpen.value = true;
 
     return new Promise((resolve) => {
@@ -75,6 +77,7 @@ export const useDialogStore = defineStore('dialog', () => {
     inputPlaceholder.value = opts.placeholder || 'Enter details here...';
     isInputRequired.value = Boolean(opts.required);
     multiline.value = Boolean(opts.multiline || (inputValue.value && inputValue.value.length > 50));
+    isLoading.value = false;
     isOpen.value = true;
 
     return new Promise((resolve) => {
@@ -105,6 +108,7 @@ export const useDialogStore = defineStore('dialog', () => {
     variant.value = opts.variant || 'info';
     icon.value = opts.icon || null;
     inputValue.value = '';
+    isLoading.value = false;
     isOpen.value = true;
 
     return new Promise((resolve) => {
@@ -112,7 +116,60 @@ export const useDialogStore = defineStore('dialog', () => {
     });
   }
 
+  function success(optionsOrTitle, messageText = '') {
+    const opts = typeof optionsOrTitle === 'object'
+      ? optionsOrTitle
+      : { title: optionsOrTitle, message: messageText };
+    return alert({
+      title: opts.title || 'Success',
+      message: opts.message || '',
+      confirmText: opts.confirmText || 'Great!',
+      variant: 'success',
+      icon: opts.icon || null,
+    });
+  }
+
+  function error(optionsOrTitle, messageText = '') {
+    const opts = typeof optionsOrTitle === 'object'
+      ? optionsOrTitle
+      : { title: optionsOrTitle, message: messageText };
+    return alert({
+      title: opts.title || 'Error',
+      message: opts.message || '',
+      confirmText: opts.confirmText || 'Understood',
+      variant: 'danger',
+      icon: opts.icon || null,
+    });
+  }
+
+  function warning(optionsOrTitle, messageText = '') {
+    const opts = typeof optionsOrTitle === 'object'
+      ? optionsOrTitle
+      : { title: optionsOrTitle, message: messageText };
+    return alert({
+      title: opts.title || 'Warning',
+      message: opts.message || '',
+      confirmText: opts.confirmText || 'Acknowledge',
+      variant: 'warning',
+      icon: opts.icon || null,
+    });
+  }
+
+  function info(optionsOrTitle, messageText = '') {
+    const opts = typeof optionsOrTitle === 'object'
+      ? optionsOrTitle
+      : { title: optionsOrTitle, message: messageText };
+    return alert({
+      title: opts.title || 'Information',
+      message: opts.message || '',
+      confirmText: opts.confirmText || 'OK',
+      variant: 'info',
+      icon: opts.icon || null,
+    });
+  }
+
   function handleConfirm() {
+    if (isLoading.value) return;
     if (type.value === 'prompt' && isInputRequired.value && !inputValue.value.trim()) {
       return;
     }
@@ -131,6 +188,7 @@ export const useDialogStore = defineStore('dialog', () => {
   }
 
   function handleCancel() {
+    if (isLoading.value) return;
     isOpen.value = false;
     if (resolvePromise) {
       if (type.value === 'prompt') {
@@ -157,11 +215,15 @@ export const useDialogStore = defineStore('dialog', () => {
     inputPlaceholder,
     isInputRequired,
     multiline,
+    isLoading,
     confirm,
     prompt,
     alert,
+    success,
+    error,
+    warning,
+    info,
     handleConfirm,
     handleCancel,
   };
 });
-

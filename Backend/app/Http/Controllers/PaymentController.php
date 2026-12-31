@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use App\Models\Payment;
 use App\Models\Order;
 use App\Models\BranchInventory;
@@ -12,6 +14,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Models\AppSetting;
+use App\Services\RealtimeService;
 use Carbon\Carbon;
 
 class PaymentController extends Controller
@@ -22,24 +25,21 @@ class PaymentController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user || $user->role === 'Customer') {
+        if (!$user || in_array($user->role, ['Customer', 'Super Admin'])) {
             return response()->json(['message' => 'Unauthorized access to payments.'], 403);
         }
 
-        $scopedBranchId = null;
-        if ($user->role !== 'Super Admin') {
-            $scopedBranchId = $user->branch_id ?? \App\Models\Branch::where('manager_id', $user->user_id)->value('branch_id');
-            if (!$scopedBranchId) {
-                return response()->json([
-                    'payments' => [],
-                    'summary' => [
-                        'online_revenue_today' => 0,
-                        'pay_on_pickup_delivery' => 0,
-                        'failed_today' => 0,
-                        'refunds_this_week' => 0,
-                    ],
-                ]);
-            }
+        $scopedBranchId = $user->branch_id ?? \App\Models\Branch::where('manager_id', $user->user_id)->value('branch_id');
+        if (!$scopedBranchId) {
+            return response()->json([
+                'payments' => [],
+                'summary' => [
+                    'online_revenue_today' => 0,
+                    'pay_on_pickup_delivery' => 0,
+                    'failed_today' => 0,
+                    'refunds_this_week' => 0,
+                ],
+            ]);
         }
 
         $query = Payment::with(['order.branch', 'order.user'])->latest('created_at');
@@ -149,11 +149,12 @@ class PaymentController extends Controller
         }
 
         $user = $request->user();
-        if ($user && $user->role !== 'Super Admin') {
-            $userBranchId = $user->branch_id ?? \App\Models\Branch::where('manager_id', $user->user_id)->value('branch_id');
-            if (!$userBranchId || $order->branch_id != $userBranchId) {
-                return response()->json(['message' => 'Access denied: You can only refund orders belonging to your assigned branch.'], 403);
-            }
+        if (!$user || $user->role === 'Super Admin') {
+            return response()->json(['message' => 'Refunds belong exclusively to branch management.'], 403);
+        }
+        $userBranchId = $user->branch_id ?? \App\Models\Branch::where('manager_id', $user->user_id)->value('branch_id');
+        if (!$userBranchId || $order->branch_id != $userBranchId) {
+            return response()->json(['message' => 'Access denied: You can only refund orders belonging to your assigned branch.'], 403);
         }
 
         DB::transaction(function () use ($order, $payment, $validated, $user) {
@@ -510,6 +511,9 @@ class PaymentController extends Controller
                 ]);
             });
 
+            RealtimeService::record('payment.approved', 'Payment', $payment->payment_id, $order->branch_id, null, $order->user_id, null, 'approved');
+            RealtimeService::record('order.status_updated', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'status_updated');
+
             return response()->json([
                 'status' => 'success',
                 'order_number' => $order->order_number,
@@ -592,5 +596,378 @@ class PaymentController extends Controller
         }
 
         return response()->json(['message' => 'Invalid action.'], 400);
+    }
+
+    /**
+     * Save an uploaded receipt image inside public/uploads/payment_screenshots
+     * and return its relative public URL.
+     */
+    private function storeReceiptImage(UploadedFile $file): string
+    {
+        $rawExt = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        $safeExt = in_array($rawExt, ['jpeg', 'jpg', 'png', 'webp']) ? $rawExt : 'jpg';
+        if ($safeExt === 'jpeg') {
+            $safeExt = 'jpg';
+        }
+
+        $targetDir = public_path('uploads/payment_screenshots');
+        if (!file_exists($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $filename = 'receipt_' . time() . '_' . Str::random(8) . '.' . $safeExt;
+        $file->move($targetDir, $filename);
+
+        return '/uploads/payment_screenshots/' . $filename;
+    }
+
+    /**
+     * Upload customer payment receipt screenshot
+     */
+    public function uploadScreenshot(Request $request)
+    {
+        $fileKey = null;
+        foreach (['screenshot', 'image', 'payment_screenshot', 'file'] as $candidate) {
+            if ($request->hasFile($candidate)) {
+                $fileKey = $candidate;
+                break;
+            }
+        }
+
+        if (!$fileKey) {
+            return response()->json([
+                'message' => 'Please select a payment receipt image (JPG, PNG, or WEBP, max 5MB).',
+                'errors' => ['screenshot' => ['A payment receipt screenshot file is required.']],
+            ], 422);
+        }
+
+        $request->validate([
+            $fileKey => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
+
+        $url = $this->storeReceiptImage($request->file($fileKey));
+
+        return response()->json([
+            'url' => $url,
+            'path' => $url,
+            'message' => 'Payment receipt uploaded successfully.',
+        ], 201);
+    }
+
+    /**
+     * List payment verification queue for Branch Sellers / Cashiers
+     */
+    public function verifications(Request $request)
+    {
+        $user = $request->user();
+        $scopedBranchId = $user ? $user->branch_id : null;
+
+        $query = Payment::with(['order.branch', 'order.user', 'order.items.product', 'verifier'])
+            ->whereNotNull('payment_screenshot');
+
+        if ($scopedBranchId) {
+            $query->where(function ($q) use ($scopedBranchId) {
+                $q->where('branch_id', $scopedBranchId)
+                  ->orWhereHas('order', fn ($oq) => $oq->where('branch_id', $scopedBranchId));
+            });
+        }
+
+        $allRows = $query->latest('payment_id')->get();
+
+        $pendingCount = $allRows->filter(fn ($p) => $p->payment_status === 'Pending Verification')->count();
+        $approvedCount = $allRows->filter(fn ($p) => $p->payment_status === 'Paid')->count();
+        $rejectedCount = $allRows->filter(fn ($p) => $p->payment_status === 'Rejected')->count();
+
+        $statusFilter = strtolower($request->query('status', ''));
+        if ($statusFilter === 'pending') {
+            $allRows = $allRows->filter(fn ($p) => $p->payment_status === 'Pending Verification');
+        } elseif ($statusFilter === 'approved') {
+            $allRows = $allRows->filter(fn ($p) => $p->payment_status === 'Paid');
+        } elseif ($statusFilter === 'rejected') {
+            $allRows = $allRows->filter(fn ($p) => $p->payment_status === 'Rejected');
+        }
+
+        $verifications = $allRows->values()->map(function ($p) {
+            return [
+                'payment_id' => $p->payment_id,
+                'order_id' => $p->order_id,
+                'order_number' => $p->order ? $p->order->order_number : '—',
+                'branch_id' => $p->order?->branch_id ?? $p->branch_id,
+                'branch_name' => $p->order?->branch?->branch_name ?? '—',
+                'customer_name' => $p->order?->customer_name ?? $p->order?->user?->full_name ?? 'Customer',
+                'customer_phone' => $p->order?->customer_phone ?? $p->order?->user?->phone ?? '—',
+                'method' => $p->payment_method,
+                'amount' => (float) $p->amount,
+                'payment_status' => $p->payment_status,
+                'payment_screenshot' => $p->payment_screenshot,
+                'transaction_reference' => $p->transaction_reference ?? '—',
+                'rejection_reason' => $p->rejection_reason,
+                'verified_by' => $p->verified_by,
+                'verifier_name' => $p->verifier?->full_name,
+                'verified_at' => $p->verified_at ? $p->verified_at->format('Y-m-d H:i') : null,
+                'created_at' => $p->created_at ? $p->created_at->format('Y-m-d H:i') : '—',
+                'items' => $p->order?->items?->map(function ($item) {
+                    return [
+                        'item_id' => $item->item_id,
+                        'product_id' => $item->product_id,
+                        'product_name' => $item->product_name ?: $item->product?->product_name ?: 'Bakery Item',
+                        'quantity' => (int) $item->quantity,
+                        'unit_price' => (float) $item->unit_price,
+                        'subtotal' => (float) $item->subtotal,
+                    ];
+                }) ?? [],
+            ];
+        });
+
+        return response()->json([
+            'verifications' => $verifications,
+            'summary' => [
+                'pending' => $pendingCount,
+                'approved' => $approvedCount,
+                'rejected' => $rejectedCount,
+                'total' => $allRows->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Approve customer payment screenshot (Restricted to Branch Seller)
+     */
+    public function approve(Request $request, $id)
+    {
+        $user = $request->user();
+        $payment = Payment::with(['order.branch', 'order.user'])->findOrFail($id);
+
+        $targetBranchId = $payment->order?->branch_id ?? $payment->branch_id;
+        if ($user->branch_id != $targetBranchId) {
+            return response()->json([
+                'message' => 'Access denied: You can only verify payments belonging to your assigned branch.'
+            ], 403);
+        }
+
+        if ($payment->payment_status === 'Paid') {
+            return response()->json([
+                'message' => 'Payment has already been approved and verified.'
+            ], 422);
+        }
+
+        $order = $payment->order;
+
+        DB::transaction(function () use ($payment, $order, $user, $targetBranchId) {
+            $payment->payment_status = 'Paid';
+            $payment->verified_by = $user->user_id;
+            $payment->verified_at = now();
+            $payment->rejection_reason = null;
+            $payment->save();
+
+            $oldOrderStatus = $order ? $order->order_status : 'Pending';
+            if ($order) {
+                $order->order_status = 'Preparing';
+                $order->save();
+
+                OrderStatusHistory::create([
+                    'order_id' => $order->order_id,
+                    'old_status' => $oldOrderStatus,
+                    'new_status' => 'Preparing',
+                    'changed_by' => $user->user_id,
+                    'note' => "Payment verified & approved by {$user->full_name} ({$user->role}). Status moved to PREPARING.",
+                    'changed_at' => now(),
+                ]);
+
+                AuditLog::create([
+                    'user_id' => $user->user_id,
+                    'user_name' => "{$user->full_name} ({$user->role})",
+                    'action' => 'Payment approved',
+                    'record' => $order->order_number,
+                    'entity_type' => 'Payment',
+                    'entity_id' => (string) $payment->payment_id,
+                    'old_value' => $payment->getOriginal('payment_status') ?? 'Pending Verification',
+                    'new_value' => 'PAID (Order status -> PREPARING)',
+                    'created_at' => now(),
+                ]);
+
+                Notification::create([
+                    'user_id' => $order->user_id,
+                    'branch_id' => $order->branch_id,
+                    'category' => 'Orders',
+                    'title' => "Payment Approved: {$order->order_number}",
+                    'message' => "Your payment of ETB " . number_format($payment->amount, 0) . " has been verified. Our kitchen is now preparing your order!",
+                    'link' => "/orders/{$order->order_number}",
+                ]);
+            }
+        });
+
+        RealtimeService::record('payment.approved', 'Payment', $payment->payment_id, $targetBranchId, null, $order?->user_id, null, 'approved', ['order_id' => $order?->order_id, 'order_number' => $order?->order_number]);
+        RealtimeService::record('order.status_updated', 'Order', $order?->order_id, $targetBranchId, null, $order?->user_id, null, 'status_updated', ['status' => 'Preparing', 'order_number' => $order?->order_number]);
+
+        if ($order) {
+            \App\Services\MailConfigService::sendGuestOrderAlertIfNeeded(
+                $order,
+                "Payment Approved: {$order->order_number}",
+                'Your payment of ETB ' . number_format((float) $payment->amount, 0) . ' has been verified. Our kitchen is now preparing your order!'
+            );
+        }
+
+        return response()->json([
+            'message' => 'Payment verified & approved successfully. Order moved to Preparing.',
+            'payment' => $payment->fresh(['verifier']),
+            'order' => $order ? $order->fresh() : null,
+        ]);
+    }
+
+    /**
+     * Reject customer payment screenshot (Restricted to Branch Seller)
+     */
+    public function reject(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'rejection_reason' => 'required|string|min:3|max:500',
+        ]);
+
+        $user = $request->user();
+        $payment = Payment::with(['order.branch', 'order.user'])->findOrFail($id);
+
+        $targetBranchId = $payment->order?->branch_id ?? $payment->branch_id;
+        if ($user->branch_id != $targetBranchId) {
+            return response()->json([
+                'message' => 'Access denied: You can only reject payments belonging to your assigned branch.'
+            ], 403);
+        }
+
+        $order = $payment->order;
+
+        DB::transaction(function () use ($payment, $order, $user, $validated, $targetBranchId) {
+            $payment->payment_status = 'Rejected';
+            $payment->verified_by = $user->user_id;
+            $payment->verified_at = now();
+            $payment->rejection_reason = $validated['rejection_reason'];
+            $payment->save();
+
+            if ($order) {
+                OrderStatusHistory::create([
+                    'order_id' => $order->order_id,
+                    'old_status' => $order->order_status,
+                    'new_status' => $order->order_status,
+                    'changed_by' => $user->user_id,
+                    'note' => "Payment rejected by {$user->full_name} ({$user->role}). Reason: {$validated['rejection_reason']}",
+                    'changed_at' => now(),
+                ]);
+
+                AuditLog::create([
+                    'user_id' => $user->user_id,
+                    'user_name' => "{$user->full_name} ({$user->role})",
+                    'action' => 'Payment rejected',
+                    'record' => $order->order_number,
+                    'entity_type' => 'Payment',
+                    'entity_id' => (string) $payment->payment_id,
+                    'old_value' => $payment->getOriginal('payment_status') ?? 'Pending Verification',
+                    'new_value' => "REJECTED: {$validated['rejection_reason']}",
+                    'created_at' => now(),
+                ]);
+
+                Notification::create([
+                    'user_id' => $order->user_id,
+                    'branch_id' => $order->branch_id,
+                    'category' => 'Orders',
+                    'title' => "Payment Rejected for {$order->order_number}",
+                    'message' => "Your payment proof was rejected: {$validated['rejection_reason']}. Please upload a new receipt in your account.",
+                    'link' => "/orders/{$order->order_number}",
+                ]);
+            }
+        });
+
+        RealtimeService::record('payment.rejected', 'Payment', $payment->payment_id, $targetBranchId, null, $order?->user_id, null, 'rejected', ['order_id' => $order?->order_id, 'order_number' => $order?->order_number]);
+        RealtimeService::record('order.status_updated', 'Order', $order?->order_id, $targetBranchId, null, $order?->user_id, null, 'status_updated', ['status' => $order?->order_status, 'order_number' => $order?->order_number]);
+
+        if ($order) {
+            \App\Services\MailConfigService::sendGuestOrderAlertIfNeeded(
+                $order,
+                "Payment Rejected for {$order->order_number}",
+                "Your payment proof was rejected: {$validated['rejection_reason']}. Please upload a new receipt."
+            );
+        }
+
+        return response()->json([
+            'message' => 'Payment marked as rejected. Customer has been notified.',
+            'payment' => $payment->fresh(['verifier']),
+            'order' => $order ? $order->fresh() : null,
+        ]);
+    }
+
+    /**
+     * Customer re-uploads payment proof after rejection (supports multipart file or URL string)
+     */
+    public function reuploadProof(Request $request, $id)
+    {
+        $fileKey = null;
+        foreach (['payment_screenshot', 'screenshot', 'image', 'file'] as $candidate) {
+            if ($request->hasFile($candidate)) {
+                $fileKey = $candidate;
+                break;
+            }
+        }
+
+        if ($fileKey) {
+            $request->validate([
+                $fileKey => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            ]);
+            $screenshotUrl = $this->storeReceiptImage($request->file($fileKey));
+        } else {
+            $validated = $request->validate([
+                'payment_screenshot' => 'required|string|max:500',
+            ]);
+            $screenshotUrl = $validated['payment_screenshot'];
+        }
+
+        $order = Order::with(['payment', 'branch'])->where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('order_id', $id)->orWhere('order_number', $id);
+            } else {
+                $q->where('order_number', $id);
+            }
+        })->first();
+
+        if (!$order) {
+            return response()->json(['message' => 'Order not found.'], 404);
+        }
+
+        $payment = Payment::where('order_id', $order->order_id)->latest('payment_id')->first();
+        if (!$payment) {
+            return response()->json(['message' => 'Payment record not found.'], 404);
+        }
+
+        DB::transaction(function () use ($payment, $order, $screenshotUrl) {
+            $payment->payment_screenshot = $screenshotUrl;
+            $payment->payment_status = 'Pending Verification';
+            $payment->rejection_reason = null;
+            $payment->save();
+
+            OrderStatusHistory::create([
+                'order_id' => $order->order_id,
+                'old_status' => $order->order_status,
+                'new_status' => $order->order_status,
+                'changed_by' => null,
+                'note' => 'Customer submitted new payment proof screenshot for verification.',
+                'changed_at' => now(),
+            ]);
+
+            Notification::create([
+                'user_id' => null,
+                'branch_id' => $order->branch_id,
+                'category' => 'Orders',
+                'title' => "New Payment Proof: {$order->order_number}",
+                'message' => "Customer re-uploaded payment screenshot for order {$order->order_number}. Please verify.",
+                'link' => '/admin/orders',
+            ]);
+        });
+
+        RealtimeService::record('payment.updated', 'Payment', $payment->payment_id, $order->branch_id, null, null, null, 'reuploaded');
+        RealtimeService::record('order.status_updated', 'Order', $order->order_id, $order->branch_id, null, $order->user_id, null, 'status_updated');
+
+        return response()->json([
+            'message' => 'Payment proof submitted successfully. Your branch seller will verify it shortly.',
+            'payment' => $payment->fresh(),
+            'order' => $order->fresh(),
+        ]);
     }
 }

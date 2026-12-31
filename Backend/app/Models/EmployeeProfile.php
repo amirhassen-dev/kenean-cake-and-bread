@@ -16,11 +16,26 @@ class EmployeeProfile extends Model
     protected $fillable = [
         'user_id',
         'salary',
+        'bonus',
+        'bank_name',
+        'account_type',
+        'account_holder_name',
+        'account_number',
     ];
 
     protected $casts = [
         'salary' => 'decimal:2',
     ];
+
+    public function getBaseSalaryAttribute()
+    {
+        return $this->salary;
+    }
+
+    public function setBaseSalaryAttribute($value)
+    {
+        $this->attributes['salary'] = $value;
+    }
 
     public function user()
     {

@@ -81,7 +81,7 @@ class ReviewController extends Controller
         $list = $reviews->map(function ($r) {
             return [
                 'review_id' => $r->review_id,
-                'author' => $r->user?->full_name ?? 'Verified SweetBakes Customer',
+                'author' => $r->user?->full_name ?? 'Verified Kenean Customer',
                 'rating' => (int) $r->rating,
                 'date' => $r->created_at?->format('M d, Y') ?? 'Recently',
                 'comment' => $r->comment,

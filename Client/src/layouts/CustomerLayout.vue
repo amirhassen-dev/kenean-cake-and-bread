@@ -1,4 +1,4 @@
-<template>
+ <template>
   <div class="min-h-screen bg-[#FAF7F5] dark:bg-[#170E0A] text-[#29231F] dark:text-[#F7EFE9] flex flex-col font-sans selection:bg-[#FCE7F0] selection:text-[#DE1B54] overflow-x-clip w-full relative">
     <!-- Accessibility Skip Link -->
     <a
@@ -10,74 +10,65 @@
     <!-- Top Bar: Dark Charcoal #1A1412 -->
     <div class="bg-[#1A1412] text-[#E8DED8] text-xs py-1.5 sm:py-2 border-b border-[#281E19] print:hidden">
       <div class="sweetbakes-container flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2">
-        <!-- Left: Location, Phone, Email -->
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 sm:gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[#D8CDC5] w-full sm:w-auto">
-          <!-- Branch Location Trigger -->
-          <div>
-            <button
-              @click="branchStore.openPicker()"
-              class="flex items-center space-x-1 sm:space-x-1.5 hover:text-white transition font-medium cursor-pointer"
-              title="Choose Your Branch"
-            >
-              <span class="text-rose-400">📍</span>
-              <span class="truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">{{ activeBranchLabel }}</span>
-              <span class="text-[10px] opacity-70">▾</span>
-            </button>
-          </div>
+        <!-- Left: Phone & Email -->
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#D8CDC5] w-full sm:w-auto">
+          <a :href="'tel:' + (businessInfo?.phone || '+251911223344')" class="flex items-center space-x-1.5 hover:text-white transition">
+            <SvgIcon name="phone" class="w-3.5 h-3.5 text-rose-400" />
+            <span>{{ businessInfo?.phone || '+251 91 122 3344' }}</span>
+          </a>
 
           <span class="text-[#4A3D36] hidden xs:inline">|</span>
 
-          <a :href="'tel:' + (businessInfo?.phone || '+251911123456')" class="hidden xs:flex items-center space-x-1 hover:text-white transition">
-            <span>📞</span>
-            <span>{{ businessInfo?.phone || '+251 911 123 456' }}</span>
+          <a :href="'mailto:' + (businessInfo?.email || 'info@keneanbakery.com')" class="hidden xs:flex items-center space-x-1.5 hover:text-white transition">
+            <SvgIcon name="mail" class="w-3.5 h-3.5 text-rose-400" />
+            <span>{{ businessInfo?.email || 'info@keneanbakery.com' }}</span>
           </a>
 
-          <span class="text-[#4A3D36] hidden sm:inline">|</span>
+          <span class="text-[#4A3D36] hidden md:inline">|</span>
 
-          <a :href="'mailto:' + (businessInfo?.email || 'info@sweetbakes.com')" class="hidden sm:flex items-center space-x-1 hover:text-white transition">
-            <span>✉️</span>
-            <span>{{ businessInfo?.email || 'info@sweetbakes.com' }}</span>
-          </a>
+          <span class="hidden md:inline text-[#A89C94] text-[11px]">
+            {{ localeStore.isAmharic ? 'የእጅ ጥበብ ዳቦና ኬክ መጋገሪያ' : 'Fresh Handcrafted Artisan Bakery' }}
+          </span>
         </div>
 
         <!-- Right: Follow Us Social Icons -->
         <div class="hidden md:flex items-center space-x-3 text-xs text-[#D8CDC5]">
           <span class="text-[#B3A49C] text-[11px]">{{ localeStore.t('follow_us') }}</span>
           <!-- Facebook -->
-          <a href="#contact" aria-label="Facebook" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="Facebook">
+          <router-link to="/contact" aria-label="Facebook" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="Facebook">
             <svg class="w-3.5 h-3.5 fill-current" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
             </svg>
-          </a>
+          </router-link>
           <!-- Instagram -->
-          <a href="#contact" aria-label="Instagram" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="Instagram">
+          <router-link to="/contact" aria-label="Instagram" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="Instagram">
             <svg class="w-3.5 h-3.5 fill-current" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
             </svg>
-          </a>
+          </router-link>
           <!-- YouTube -->
-          <a href="#contact" aria-label="YouTube" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="YouTube">
+          <router-link to="/contact" aria-label="YouTube" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="YouTube">
             <svg class="w-4 h-4 fill-current" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
             </svg>
-          </a>
+          </router-link>
           <!-- TikTok -->
-          <a href="#contact" aria-label="TikTok" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="TikTok">
+          <router-link to="/contact" aria-label="TikTok" class="w-5 h-5 rounded-full flex items-center justify-center hover:text-white transition" title="TikTok">
             <svg class="w-3.5 h-3.5 fill-current" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
             </svg>
-          </a>
+          </router-link>
         </div>
       </div>
     </div>
 
-    <!-- Main Navigation Bar: Pure White -->
-    <header ref="headerRef" class="sticky top-0 z-40 bg-white dark:bg-[#1C110C] border-b border-[#F0EAE3] dark:border-[#352117] shadow-xs print:hidden">
-      <div class="sweetbakes-container h-16 sm:h-20 flex items-center justify-between gap-1.5 xs:gap-2 sm:gap-4">
+    <!-- Main Navigation Bar: Half-Transparent Glass Style (Consistent with Homepage) -->
+    <header ref="headerRef" class="sticky top-0 z-40 bg-white/85 dark:bg-[#1C110C]/85 backdrop-blur-md border-b border-white/40 dark:border-[#352117]/60 shadow-xs supports-[backdrop-filter]:bg-white/80 transition-colors print:hidden">
+      <div class="sweetbakes-container h-16 sm:h-20 flex items-center justify-between gap-1 xs:gap-2 sm:gap-4">
         <!-- Kenean Cake & Bread Official Logo & Brand Header -->
-        <router-link to="/" class="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0 flex-1 lg:flex-initial lg:max-w-[260px] xl:max-w-[370px] 2xl:max-w-none group">
+        <router-link to="/" class="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1 overflow-hidden lg:flex-initial lg:max-w-[225px] xl:max-w-[350px] 2xl:max-w-none group">
           <!-- Official Circular Logo Emblem -->
-          <div class="relative w-10 h-10 xs:w-11 xs:h-11 sm:w-13 sm:h-13 rounded-full bg-[#FAF5EE] dark:bg-[#2B1B14] p-0.5 border border-[#DEBE92] dark:border-[#5C3B28] shadow-xs flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:shadow-md transition-all duration-300">
+          <div class="relative w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 lg:w-11 lg:h-11 xl:w-13 xl:h-13 rounded-full bg-[#FAF5EE] dark:bg-[#2B1B14] p-0.5 border border-[#DEBE92] dark:border-[#5C3B28] shadow-xs flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:shadow-md transition-all duration-300">
             <img
               src="/images/kenean-logo.png"
               alt="Kenean Cake & Bread Logo"
@@ -86,12 +77,12 @@
             />
           </div>
           <!-- Brand Typography -->
-          <div class="min-w-0 flex-1 lg:flex-initial">
-            <div class="flex items-baseline space-x-1.5 leading-none">
-              <span class="text-xl xs:text-2xl sm:text-[27px] font-brand font-black text-[#2A1810] dark:text-[#FBF4ED] tracking-tight group-hover:text-[#DE1B54] transition-colors">
+          <div class="min-w-0 flex-1 lg:flex-initial overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5 leading-none min-w-0">
+              <span class="text-[17px] xs:text-[19px] sm:text-[24px] lg:text-[22px] xl:text-[27px] font-brand font-black text-[#2A1810] dark:text-[#FBF4ED] tracking-tight group-hover:text-[#DE1B54] transition-colors leading-none whitespace-nowrap truncate">
                 {{ localeStore.isAmharic ? 'ከነአን' : 'Kenean' }}
               </span>
-              <span class="text-[11px] sm:text-xs font-serif font-semibold text-[#DE1B54] dark:text-[#FF4D7D] italic tracking-wide">
+              <span class="text-[10.5px] sm:text-xs font-serif font-semibold text-[#DE1B54] dark:text-[#FF4D7D] italic tracking-wide leading-tight mt-0.5 sm:mt-0 whitespace-nowrap truncate">
                 {{ localeStore.isAmharic ? 'ኬክ እና ዳቦ' : 'Cake & Bread' }}
               </span>
             </div>
@@ -106,7 +97,7 @@
         <!-- Center Nav Links (Balanced spacing from 1024px to 2560px) -->
         <nav
           ref="desktopNavRef"
-          class="relative hidden lg:flex items-center space-x-4 xl:space-x-8 2xl:space-x-10 text-sm xl:text-base font-bold text-[#2A1810] dark:text-[#F7EFE9] shrink-0 whitespace-nowrap"
+          class="relative hidden lg:flex items-center space-x-3 xl:space-x-7 2xl:space-x-10 text-[13px] xl:text-[15px] font-bold text-[#2A1810] dark:text-[#F7EFE9] shrink-0 whitespace-nowrap"
         >
           <!-- Home -->
           <router-link
@@ -167,7 +158,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.path === '/shop' && !$route.query.category && !$route.query.yetsom && !$route.query.fasting ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">✨</span>
+                    <SvgIcon name="sparkles" class="w-4 h-4 text-[#DE1B54] transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('all_products') }}</span>
                   </router-link>
 
@@ -177,7 +168,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.query.category === 'Cakes' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">🎂</span>
+                    <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54] transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('cakes') }}</span>
                   </router-link>
 
@@ -187,7 +178,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.query.category === 'Bread' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">🥖</span>
+                    <SvgIcon name="bread" class="w-4 h-4 text-[#DE1B54] transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('bread') }}</span>
                   </router-link>
 
@@ -197,7 +188,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.query.category === 'Pastries' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">🥐</span>
+                    <SvgIcon name="croissant" class="w-4 h-4 text-[#DE1B54] transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('cupcakes_croissants') }}</span>
                   </router-link>
 
@@ -207,7 +198,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.query.yetsom === '1' || $route.query.fasting === '1' ? 'bg-emerald-100/70 dark:bg-emerald-950/60 text-[#075e43] dark:text-emerald-300 font-black' : 'text-[#0b6b4e] dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-[#06503b]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">🌿</span>
+                    <SvgIcon name="leaf" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('yetsom') }}</span>
                   </router-link>
 
@@ -217,7 +208,7 @@
                     class="sweet-dropdown-item group/item flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-bold"
                     :class="$route.path === '/custom-cake' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#DE1B54] hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#C51345]'"
                   >
-                    <span class="text-base transition-transform duration-200 group-hover/item:scale-110">✍️</span>
+                    <SvgIcon name="pencil" class="w-4 h-4 text-[#DE1B54] transition-transform duration-200 group-hover/item:scale-110" />
                     <span>{{ localeStore.t('custom_cake') }}</span>
                   </router-link>
                 </div>
@@ -225,11 +216,11 @@
             </Transition>
           </div>
 
-          <!-- About Anchor / Page -->
-          <a
+          <!-- About -->
+          <router-link
             :ref="(el) => setNavRef('about', el)"
-            href="/#about"
-            @click.prevent="triggerNavPress('about'); goToSection('about')"
+            to="/about"
+            @click="triggerNavPress('about')"
             class="sweet-nav-link py-2"
             :class="[
               activeNavKey === 'about' ? 'sweet-nav-link--active text-[#DE1B54] font-bold' : '',
@@ -238,28 +229,120 @@
           >
             <span class="sweet-nav-label">{{ localeStore.t('about') }}</span>
             <span class="sweet-nav-underline" aria-hidden="true"></span>
-          </a>
+          </router-link>
 
-          <!-- Reviews Anchor -->
-          <a
-            :ref="(el) => setNavRef('reviews', el)"
-            href="/#reviews"
-            @click.prevent="triggerNavPress('reviews'); goToSection('reviews')"
-            class="sweet-nav-link py-2"
-            :class="[
-              activeNavKey === 'reviews' ? 'sweet-nav-link--active text-[#DE1B54] font-bold' : '',
-              pressedNavKey === 'reviews' ? 'sweet-nav-link--pressed' : ''
-            ]"
+          <!-- Branches Navigation Dropdown (Default: All Branches, followed by dynamic branches) -->
+          <div
+            ref="branchWrapperRef"
+            class="relative flex items-center"
+            @mouseenter="openBranchDropdown"
+            @mouseleave="scheduleCloseBranchDropdown"
           >
-            <span class="sweet-nav-label">{{ localeStore.t('reviews') }}</span>
-            <span class="sweet-nav-underline" aria-hidden="true"></span>
-          </a>
+            <router-link
+              :ref="(el) => setNavRef('branches', el)"
+              to="/branches"
+              class="sweet-nav-link py-2 flex items-center space-x-1 cursor-pointer"
+              :class="[
+                activeNavKey === 'branches' || $route.path === '/branches' ? 'sweet-nav-link--active text-[#DE1B54] font-bold' : '',
+                branchDropdownOpen ? 'sweet-nav-link--open' : ''
+              ]"
+              :aria-expanded="branchDropdownOpen"
+              aria-haspopup="true"
+              @click="triggerNavPress('branches')"
+              @focus="openBranchDropdown"
+            >
+              <span class="sweet-nav-label flex items-center space-x-1">
+                <span>{{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}</span>
+                <span
+                  v-if="!branchStore.isAllBranches"
+                  class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 dark:bg-rose-950/60 text-[#DE1B54] font-black"
+                >
+                  {{ activeBranchLabelShort }}
+                </span>
+                <span
+                  class="text-xs opacity-75 inline-block transition-transform duration-250 ease-out"
+                  :class="{ 'rotate-180 opacity-100': branchDropdownOpen }"
+                >▾</span>
+              </span>
+              <span class="sweet-nav-underline" aria-hidden="true"></span>
+            </router-link>
 
-          <!-- Contact -->
-          <a
+            <!-- Dropdown Menu (Half-Transparent Frosted Glass) -->
+            <Transition name="sweet-dropdown">
+              <div
+                v-if="branchDropdownOpen"
+                class="absolute left-0 top-full pt-2 z-50 min-w-[280px]"
+              >
+                <div class="bg-white/95 dark:bg-[#221610]/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/60 dark:border-[#3D261B] p-2.5 space-y-1">
+                  <div class="px-3 py-1.5 border-b border-gray-100 dark:border-[#332017] mb-1">
+                    <div class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      {{ localeStore.isAmharic ? 'የመግዣ ቅርንጫፍ ይምረጡ' : 'Select Shopping Branch' }}
+                    </div>
+                    <div class="text-[10px] text-gray-400 dark:text-gray-500">
+                      {{ localeStore.isAmharic ? 'ዋጋዎች እና ክምችት በቅርንጫፍ ይወሰናሉ' : 'Prices & stock update dynamically' }}
+                    </div>
+                  </div>
+
+                  <!-- Option 1: All Branches (Default) -->
+                  <button
+                    type="button"
+                    @click="selectHeaderBranchOption('all')"
+                    class="w-full text-left sweet-dropdown-item flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                    :class="branchStore.isAllBranches ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
+                  >
+                    <div class="flex items-center space-x-2.5">
+                      <SvgIcon name="globe" class="w-4 h-4 text-gray-500" />
+                      <div>
+                        <div class="font-bold">{{ localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች' : 'All Branches' }}</div>
+                        <div class="text-[10px] font-normal text-gray-400">{{ localeStore.isAmharic ? 'ሙሉ ምርቶችን ይመልከቱ' : 'Browse products across all locations' }}</div>
+                      </div>
+                    </div>
+                    <SvgIcon v-if="branchStore.isAllBranches" name="check" class="w-4 h-4 text-[#DE1B54]" />
+                  </button>
+
+                  <div class="border-t border-gray-100 dark:border-[#332017] my-1"></div>
+
+                  <!-- Dynamic Actual Branches from Database -->
+                  <div class="max-h-60 overflow-y-auto space-y-0.5">
+                    <button
+                      v-for="b in branchStore.branches"
+                      :key="b.branch_id"
+                      type="button"
+                      @click="selectHeaderBranchOption(b.branch_id)"
+                      class="w-full text-left sweet-dropdown-item flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer"
+                      :class="branchStore.selectedBranchId === b.branch_id ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54] font-black' : 'text-[#2A1810] dark:text-gray-200 hover:bg-[#FFF5F8] dark:hover:bg-[#2C1720] hover:text-[#DE1B54]'"
+                    >
+                      <div class="flex items-center space-x-2.5 min-w-0 flex-1">
+                        <SvgIcon name="map-pin" class="w-4 h-4 text-rose-500 shrink-0" />
+                        <div class="min-w-0 flex-1">
+                          <div class="font-bold truncate">{{ localeStore.tBranch(b.branch_name) }}</div>
+                          <div class="text-[10px] text-gray-400 dark:text-gray-500 truncate">{{ b.address || `${b.city}, Ethiopia` }}</div>
+                        </div>
+                      </div>
+                      <SvgIcon v-if="branchStore.selectedBranchId === b.branch_id" name="check" class="w-4 h-4 text-[#DE1B54] shrink-0 ml-2" />
+                    </button>
+                  </div>
+
+                  <div class="border-t border-gray-100 dark:border-[#332017] pt-1.5 mt-1">
+                    <router-link
+                      to="/branches"
+                      @click="closeBranchDropdownImmediate"
+                      class="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-rose-50 dark:bg-[#341822] text-[11px] font-bold text-[#DE1B54] hover:bg-[#DE1B54] hover:text-white transition-colors"
+                    >
+                      <SvgIcon name="map" class="w-3.5 h-3.5" />
+                      <span>{{ localeStore.isAmharic ? 'የቅርንጫፎች ገጽ እና ካርታ ይመልከቱ' : 'Explore Our Branches Page & Live Map' }} →</span>
+                    </router-link>
+                  </div>
+                </div>
+              </div>
+            </Transition>
+          </div>
+
+          <!-- Contact (Dedicated Page Accessible Through Main Nav) -->
+          <router-link
             :ref="(el) => setNavRef('contact', el)"
-            href="/#contact"
-            @click.prevent="triggerNavPress('contact'); goToSection('contact')"
+            to="/contact"
+            @click="triggerNavPress('contact')"
             class="sweet-nav-link py-2 cursor-pointer"
             :class="[
               activeNavKey === 'contact' ? 'sweet-nav-link--active text-[#DE1B54] font-bold' : '',
@@ -268,7 +351,7 @@
           >
             <span class="sweet-nav-label">{{ localeStore.t('contact') }}</span>
             <span class="sweet-nav-underline" aria-hidden="true"></span>
-          </a>
+          </router-link>
 
           <!-- Sliding Pink Active Navigation Indicator -->
           <span
@@ -278,24 +361,56 @@
           ></span>
         </nav>
 
-        <!-- Right Side: Branch, Language, Theme, Account, Cart & Mobile Menu -->
-        <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
-          <!-- Choose Your Branch Sticky Control (Desktop / Tablet) -->
-          <button
-            @click="branchStore.openPicker()"
-            class="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] bg-[#FAF7F5] dark:bg-[#1E120B] text-xs font-semibold text-[#2A1810] dark:text-[#FAF3EE] transition shadow-2xs cursor-pointer group shrink-0"
-            :title="localeStore.t('select_branch') || 'Choose Your Branch'"
-          >
-            <span class="text-[#DE1B54] group-hover:scale-110 transition-transform">📍</span>
-            <span class="font-bold">{{ activeBranchLabelShort }}</span>
-            <span class="text-[10px] text-gray-400 group-hover:text-[#DE1B54]">▾</span>
-          </button>
+        <!-- Right Side: Search, Theme, Account, Cart, Language & Mobile Menu -->
+        <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2 lg:gap-1.5 xl:gap-3 shrink-0">
+          <!-- Quick Search Icon Button (Matches Reference Image) -->
+          <div ref="headerSearchWrapperRef" class="relative hidden md:flex items-center">
+            <button
+              @click="toggleHeaderSearch"
+              class="flex items-center justify-center p-2 rounded-full hover:bg-rose-50 dark:hover:bg-[#331A24] text-gray-700 dark:text-gray-200 transition cursor-pointer w-9 h-9 shrink-0"
+              :title="localeStore.t('search_placeholder') || 'Search'"
+              aria-label="Search Catalog"
+            >
+              <svg class="w-5 h-5 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+
+            <!-- Search Dropdown Popup -->
+            <Transition name="sweet-dropdown">
+              <div
+                v-if="headerSearchOpen"
+                class="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-[#221610] rounded-2xl shadow-xl border border-gray-200 dark:border-[#3D261B] p-2.5 z-50"
+              >
+                <div class="relative">
+                  <input
+                    id="header-desktop-search"
+                    name="header_desktop_search"
+                    ref="headerSearchInputRef"
+                    v-model="searchKeyword"
+                    @keyup.enter="handleHeaderSearch"
+                    type="text"
+                    :placeholder="localeStore.t('search_placeholder')"
+                    class="w-full bg-[#FAF7F5] dark:bg-[#1A100B] border border-gray-200 dark:border-[#3D261B] rounded-xl py-2 pl-3 pr-9 text-xs text-gray-800 dark:text-[#F7EFE9] placeholder:text-gray-400 focus:outline-none focus:border-[#DE1B54]"
+                  />
+                  <button
+                    @click="handleHeaderSearch"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-[#DE1B54] cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </Transition>
+          </div>
 
           <!-- Bilingual Language Toggle Button: EN | አማ (Always Accessible) -->
           <button
             @click="localeStore.toggleLocale()"
             data-testid="header-lang-toggle"
-            class="flex items-center px-1.5 xs:px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] text-[11px] sm:text-xs font-bold transition shadow-2xs cursor-pointer select-none bg-white dark:bg-[#1E120B] min-h-[34px] sm:min-h-[36px] whitespace-nowrap shrink-0"
+            class="flex items-center px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] text-[11px] sm:text-xs font-bold transition shadow-2xs cursor-pointer select-none bg-white dark:bg-[#1E120B] min-h-[32px] sm:min-h-[36px] whitespace-nowrap shrink-0"
             :title="localeStore.isAmharic ? 'Switch to English' : 'ወደ አማርኛ ቀይር'"
             aria-label="Language Switcher"
           >
@@ -308,12 +423,12 @@
           <button
             @click="themeStore.toggleTheme()"
             data-testid="header-theme-toggle"
-            class="w-8 h-8 xs:w-9 xs:h-9 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] flex items-center justify-center text-xs sm:text-sm transition shadow-2xs cursor-pointer select-none bg-white dark:bg-[#1E120B] shrink-0"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gray-200 dark:border-[#3D261B] hover:border-[#DE1B54] flex items-center justify-center text-xs sm:text-sm transition shadow-2xs cursor-pointer select-none bg-white dark:bg-[#1E120B] shrink-0"
             :title="themeStore.isDark ? (localeStore.isAmharic ? 'ወደ ብሩህ ገጽታ ቀይር (Light Mode)' : 'Switch to Light Mode') : (localeStore.isAmharic ? 'ወደ ጨለማ ገጽታ ቀይር (Dark Mode)' : 'Switch to Dark Mode')"
             aria-label="Theme Toggle"
           >
-            <span v-if="themeStore.isDark" class="text-amber-300 text-sm sm:text-base">☀️</span>
-            <span v-else class="text-gray-600 dark:text-gray-300 text-sm sm:text-base">🌙</span>
+            <SvgIcon v-if="themeStore.isDark" name="sun" class="w-4 h-4 text-amber-400" />
+            <SvgIcon v-else name="moon" class="w-4 h-4 text-gray-600 dark:text-gray-300" />
           </button>
 
           <!-- Single Dedicated "Sign In" Button for Guests / New Customers -->
@@ -321,14 +436,14 @@
             v-if="!authStore.user"
             to="/login"
             data-testid="header-account-btn"
-            class="flex items-center space-x-1 sm:space-x-1.5 px-2 xs:px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white text-[11px] xs:text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all cursor-pointer whitespace-nowrap active:scale-95 min-h-[34px] sm:min-h-[36px] shrink-0"
+            class="flex items-center space-x-1 sm:space-x-1.5 px-2 min-[420px]:px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white text-[11px] xs:text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all cursor-pointer whitespace-nowrap active:scale-95 min-h-[32px] sm:min-h-[36px] shrink-0"
             :title="localeStore.t('sign_in')"
             :aria-label="localeStore.t('sign_in')"
           >
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
             </svg>
-            <span class="hidden min-[360px]:inline">{{ localeStore.t('sign_in') }}</span>
+            <span class="hidden min-[420px]:inline">{{ localeStore.t('sign_in') }}</span>
           </router-link>
 
           <!-- Authenticated Customer Menu (Visible when logged in) -->
@@ -343,7 +458,7 @@
             <button
               @click="accountMenuOpen = !accountMenuOpen"
               data-testid="header-account-btn"
-              class="relative z-50 flex items-center space-x-1 sm:space-x-1.5 px-1.5 xs:px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-rose-200 dark:border-[#3D261B] bg-rose-50/70 dark:bg-[#1E120B] hover:border-[#DE1B54] text-xs sm:text-sm font-bold text-[#2A1810] dark:text-[#E8DED8] transition shadow-2xs cursor-pointer min-h-[34px] sm:min-h-[36px]"
+              class="relative z-50 flex items-center space-x-1 sm:space-x-1.5 p-1 sm:px-3 sm:py-1.5 rounded-full border border-rose-200 dark:border-[#3D261B] bg-rose-50/70 dark:bg-[#1E120B] hover:border-[#DE1B54] text-xs sm:text-sm font-bold text-[#2A1810] dark:text-[#E8DED8] transition shadow-2xs cursor-pointer min-h-[32px] sm:min-h-[36px]"
               :title="localeStore.t('account')"
               :aria-expanded="accountMenuOpen"
               aria-label="User Profile Menu"
@@ -355,10 +470,11 @@
                   alt="Avatar"
                   class="w-full h-full object-cover"
                 />
-                <span v-else>{{ authStore.user.full_name ? authStore.user.full_name.charAt(0).toUpperCase() : '👤' }}</span>
+                <span v-else>{{ authStore.user.full_name ? authStore.user.full_name.charAt(0).toUpperCase() : '' }}
+                <SvgIcon v-if="!authStore.user.avatar_url && !authStore.user.full_name" name="user" class="w-3.5 h-3.5 text-white" /></span>
               </div>
-              <span class="hidden md:inline max-w-[100px] truncate">{{ authStore.user.full_name.split(' ')[0] }}</span>
-              <span class="hidden xs:inline text-[10px] opacity-60">▾</span>
+              <span class="hidden md:inline lg:hidden xl:inline max-w-[90px] truncate">{{ authStore.user.full_name.split(' ')[0] }}</span>
+              <span class="hidden sm:inline text-[10px] opacity-60">▾</span>
             </button>
 
             <!-- Dropdown Menu -->
@@ -375,7 +491,7 @@
                       alt="Avatar"
                       class="w-full h-full object-cover"
                     />
-                    <span v-else>{{ authStore.user.full_name ? authStore.user.full_name.charAt(0).toUpperCase() : '👤' }}</span>
+                    <span v-else><template v-if="authStore.user.full_name">{{ authStore.user.full_name.charAt(0).toUpperCase() }}</template><SvgIcon v-else name="user" class="w-3.5 h-3.5 text-white" /></span>
                   </div>
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-gray-800 dark:text-gray-100 truncate">{{ authStore.user.full_name }}</div>
@@ -391,7 +507,21 @@
                       @click="accountMenuOpen = false"
                       class="flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-rose-50 dark:hover:bg-[#331A24] hover:text-[#DE1B54]"
                     >
-                      <span>👤 {{ localeStore.t('my_orders') }}</span>
+                      <span class="inline-flex items-center space-x-2"><SvgIcon name="shopping-bag" class="w-4 h-4 text-gray-500" /><span>{{ localeStore.t('my_orders') }}</span></span>
+                    </router-link>
+
+                    <router-link
+                      to="/account?tab=custom-cakes"
+                      @click="accountMenuOpen = false"
+                      class="flex items-center justify-between px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-rose-50 dark:hover:bg-[#331A24] hover:text-[#DE1B54]"
+                    >
+                      <div class="flex items-center space-x-2">
+                        <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" />
+                        <span>{{ localeStore.isAmharic ? 'ልዩ ኬኮች እና ዋጋ' : 'Custom Cakes & Quotes' }}</span>
+                      </div>
+                      <span v-if="pendingCustomQuotesCount > 0" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DE1B54] text-white">
+                        {{ pendingCustomQuotesCount }}
+                      </span>
                     </router-link>
 
                     <router-link
@@ -400,7 +530,7 @@
                       class="flex items-center justify-between px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-rose-50 dark:hover:bg-[#331A24] hover:text-[#DE1B54]"
                     >
                       <div class="flex items-center space-x-2">
-                        <span>❤️</span>
+                        <SvgIcon name="heart" :filled="true" class="w-4 h-4 text-[#DE1B54]" />
                         <span>{{ localeStore.isAmharic ? 'የምኞት ዝርዝር' : 'Wishlist & Saved' }}</span>
                       </div>
                       <span v-if="wishlistStore.count > 0" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-[#DE1B54]">
@@ -416,14 +546,14 @@
                       @click="accountMenuOpen = false"
                       class="flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 font-semibold hover:bg-rose-50 dark:hover:bg-[#331A24] hover:text-[#DE1B54]"
                     >
-                      <span>💼 {{ localeStore.isAmharic ? 'የእኔ ሰራተኛ ፕሮፋይል' : 'My Staff Account' }}</span>
+                      <span class="inline-flex items-center space-x-2"><SvgIcon name="briefcase" class="w-4 h-4 text-gray-500" /><span>{{ localeStore.isAmharic ? "የእኔ ሰራተኛ ፕሮፋይል" : "My Staff Account" }}</span></span>
                     </router-link>
                     <router-link
                       to="/admin/overview"
                       @click="accountMenuOpen = false"
                       class="flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 font-semibold hover:bg-rose-50 dark:hover:bg-[#331A24]"
                     >
-                      <span>⚙️ {{ localeStore.t('staff_portal') }}</span>
+                      <span class="inline-flex items-center space-x-2"><SvgIcon name="settings" class="w-4 h-4 text-gray-500" /><span>{{ localeStore.t('staff_portal') }}</span></span>
                     </router-link>
                   </template>
 
@@ -431,16 +561,18 @@
                     @click="handleLogout"
                     class="w-full text-left flex items-center px-4 py-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 border-t border-gray-100 dark:border-[#3D261B] mt-1 cursor-pointer"
                   >
-                    <span>🚪 {{ localeStore.t('logout') }}</span>
+                    <span class="inline-flex items-center space-x-2"><SvgIcon name="log-out" class="w-4 h-4 text-red-500" /><span>{{ localeStore.t('logout') }}</span></span>
                   </button>
                 </div>
               </div>
             </Transition>
           </div>
 
-          <!-- Quick Wishlist Heart Button (Tablet & Desktop header; also inside mobile drawer on phones) -->
+          <!-- Quick Wishlist Heart Button (Logged-in customers only; tablet & desktop header, also inside mobile drawer on phones) -->
           <router-link
-            :to="authStore.user ? '/account?tab=wishlist' : '/shop'"
+            v-if="authStore.isAuthenticated && !authStore.isStaff"
+            to="/account?tab=wishlist"
+            data-testid="header-wishlist-btn"
             class="hidden sm:flex relative items-center justify-center p-2 rounded-full hover:bg-rose-50 dark:hover:bg-[#331A24] transition cursor-pointer text-gray-700 dark:text-gray-200 w-9 h-9 shrink-0"
             :title="localeStore.isAmharic ? 'የምኞት ዝርዝር' : 'Wishlist & Favorites'"
             aria-label="Wishlist & Favorites"
@@ -456,11 +588,12 @@
             </span>
           </router-link>
 
-          <!-- Quick Cart Drawer Trigger Button (Always Accessible) -->
+          <!-- Quick Cart Drawer Trigger Button (Logged-in customers only) -->
           <button
+            v-if="authStore.isAuthenticated && !authStore.isStaff"
             @click="cartStore.toggleDrawer()"
             data-testid="header-cart-btn"
-            class="relative flex items-center justify-center p-1.5 xs:p-2 rounded-full hover:bg-rose-50 dark:hover:bg-[#331A24] transition cursor-pointer text-gray-700 dark:text-gray-200 w-8 h-8 xs:w-9 xs:h-9 shrink-0"
+            class="relative flex items-center justify-center p-1 sm:p-2 rounded-full hover:bg-rose-50 dark:hover:bg-[#331A24] transition cursor-pointer text-gray-700 dark:text-gray-200 w-8 h-8 sm:w-9 sm:h-9 shrink-0"
             title="Shopping Cart"
             aria-label="Shopping Cart"
           >
@@ -469,8 +602,8 @@
             </svg>
             <span
               v-if="cartStore.totalItems > 0"
-              class="absolute -top-0.5 -right-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE1B54] text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow-xs transition-transform"
-              :class="{ 'animate-cart-pop': cartBadgePop }"
+              class="absolute -top-0.5 -right-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#DE1B54] text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow-xs transition-all duration-300"
+              :class="cartBadgePop ? 'scale-125 ring-4 ring-[#DE1B54]/30' : 'scale-100'"
             >
               {{ cartStore.totalItems }}
             </span>
@@ -480,7 +613,7 @@
           <button
             @click="mobileNavOpen = !mobileNavOpen"
             data-testid="header-hamburger-btn"
-            class="lg:hidden p-1.5 xs:p-2 rounded-xl text-gray-700 dark:text-gray-200 hover:text-[#DE1B54] hover:bg-rose-50 dark:hover:bg-[#331A24] transition cursor-pointer w-9 h-9 flex items-center justify-center shrink-0"
+            class="lg:hidden p-1 sm:p-2 rounded-xl text-gray-700 dark:text-gray-200 hover:text-[#DE1B54] hover:bg-rose-50 dark:hover:bg-[#331A24] transition cursor-pointer w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center shrink-0"
             title="Menu"
             aria-label="Open Navigation Menu"
             :aria-expanded="mobileNavOpen"
@@ -493,275 +626,456 @@
         </div>
       </div>
 
-      <!-- Mobile Navigation Drawer -->
+      <!-- Mobile Navigation Drawer (Warm Kenean Bakery Edition) -->
       <Transition name="sweet-mobile-drawer">
         <div
           v-if="mobileNavOpen"
           data-testid="mobile-nav-drawer"
-          class="lg:hidden bg-white dark:bg-[#1C110C] border-t border-gray-100 dark:border-[#3D261B] px-4 sm:px-6 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-xl max-h-[82dvh] overflow-y-auto overscroll-contain"
+          class="lg:hidden bg-[#FAF7F5] dark:bg-[#170E0A] border-t border-b border-[#E6DED3] dark:border-[#382318] rounded-b-3xl px-4 sm:px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-[0_24px_48px_rgba(41,35,31,0.18)] dark:shadow-[0_24px_48px_rgba(0,0,0,0.65)] max-h-[84dvh] overflow-y-auto overscroll-contain"
         >
-        <!-- Mobile Drawer Active Branch Banner -->
-        <div class="p-3 bg-rose-50/60 dark:bg-[#25150E] rounded-2xl border border-rose-100 dark:border-[#3D261B] flex items-center justify-between gap-2 shadow-2xs">
-          <div class="flex items-center space-x-2.5 min-w-0">
-            <span class="text-lg text-[#DE1B54] shrink-0">📍</span>
-            <div class="min-w-0">
-              <div class="text-[10px] uppercase font-bold text-[#786B60] dark:text-[#C5B7AF]">{{ localeStore.t('select_branch') || 'Selected Branch' }}</div>
-              <div class="text-xs font-serif font-black text-[#2A1810] dark:text-[#FAF3EE] truncate">{{ activeBranchLabelShort }} Branch</div>
+          <!-- 1. Mobile Search Input (< 768px) -->
+          <div class="md:hidden">
+            <div class="relative w-full">
+              <SvgIcon name="search" class="w-4 h-4 text-[#786B60] dark:text-[#C5B7AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                v-model="searchKeyword"
+                id="header-mobile-search"
+                name="header_mobile_search"
+                @keyup.enter="handleSearch(); mobileNavOpen = false"
+                type="text"
+                :placeholder="localeStore.t('search_placeholder')"
+                class="w-full bg-white dark:bg-[#1E120B] border border-[#E6DED3] dark:border-[#382318] focus:border-[#DE1B54] rounded-2xl py-2.5 pl-10 pr-10 text-sm text-[#29231F] dark:text-[#FAF3EE] placeholder:text-[#8C7E77] focus:outline-none min-h-[44px] shadow-2xs transition-colors"
+              />
+              <button
+                v-if="searchKeyword"
+                type="button"
+                @click="searchKeyword = ''"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#786B60] hover:text-[#DE1B54] cursor-pointer"
+                aria-label="Clear search"
+              >
+                <SvgIcon name="x" class="w-4 h-4" />
+              </button>
+              <button
+                v-else
+                type="button"
+                @click="handleSearch(); mobileNavOpen = false"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#786B60] hover:text-[#DE1B54] cursor-pointer"
+                aria-label="Search"
+              >
+                <SvgIcon name="arrow-right" class="w-4 h-4" />
+              </button>
             </div>
           </div>
-          <button
-            @click="branchStore.openPicker(); mobileNavOpen = false"
-            class="px-3 py-1.5 min-h-[36px] bg-[#DE1B54] hover:bg-[#C51345] text-white text-[11px] font-bold rounded-xl shadow-xs cursor-pointer active:scale-95 shrink-0"
-          >
-            {{ localeStore.isAmharic ? 'ቀይር' : 'Change' }}
-          </button>
-        </div>
 
-        <!-- Mobile Search Bar (Only on phones < 768px) -->
-        <div class="md:hidden pb-1">
-          <div class="relative w-full">
-            <input
-              v-model="searchKeyword"
-              @keyup.enter="handleSearch(); mobileNavOpen = false"
-              type="text"
-              :placeholder="localeStore.t('search_placeholder')"
-              class="w-full bg-[#FAF7F5] dark:bg-[#1E120B] border border-gray-200 dark:border-[#3D261B] rounded-full py-2.5 pl-4 pr-10 text-xs text-gray-800 dark:text-[#F7EFE9] placeholder:text-gray-400 focus:outline-none min-h-[42px]"
-            />
-            <button
-              @click="handleSearch(); mobileNavOpen = false"
-              class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-[#DE1B54] cursor-pointer"
-              aria-label="Search"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
+          <!-- 2. Calm Active Branch Card -->
+          <div class="bg-white dark:bg-[#1E120B] rounded-2xl border border-[#E6DED3] dark:border-[#382318] p-3 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#F8F3EA] dark:bg-[#2A1810] border border-[#E6DED3] dark:border-[#382318] flex items-center justify-center shrink-0">
+                  <SvgIcon name="map-pin" class="w-4 h-4 text-[#DE1B54]" />
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold text-[#786B60] dark:text-[#C5B7AF] leading-tight">
+                    {{ localeStore.t('select_branch') || 'Shopping Branch' }}
+                  </div>
+                  <div class="text-sm font-bold text-[#29231F] dark:text-[#FAF3EE] truncate leading-tight mt-0.5">
+                    {{ activeBranchLabelShort }}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                @click="mobileBranchAccordionOpen = !mobileBranchAccordionOpen"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F8F3EA] dark:bg-[#241710] hover:bg-[#FFF5F7] dark:hover:bg-[#341822] border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54]/40 text-xs font-bold text-[#29231F] dark:text-[#FAF3EE] hover:text-[#DE1B54] transition cursor-pointer active:scale-95 shrink-0"
+              >
+                <span>{{ mobileBranchAccordionOpen ? (localeStore.isAmharic ? 'ዝጋ' : 'Close') : (localeStore.isAmharic ? 'ቀይር' : 'Change') }}</span>
+                <SvgIcon name="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'rotate-180': mobileBranchAccordionOpen }" />
+              </button>
+            </div>
+
+            <!-- Expanded Branch List -->
+            <div v-if="mobileBranchAccordionOpen" class="space-y-1 pt-2.5 border-t border-[#EFE6DA] dark:border-[#382318]">
+              <button
+                type="button"
+                @click="selectHeaderBranchOption('all'); mobileBranchAccordionOpen = false"
+                class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
+                :class="branchStore.isAllBranches ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] font-bold' : 'hover:bg-[#F8F3EA] dark:hover:bg-[#241710] text-[#29231F] dark:text-[#FAF3EE]'"
+              >
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <SvgIcon name="globe" class="w-4 h-4 shrink-0" :class="branchStore.isAllBranches ? 'text-[#DE1B54]' : 'text-[#786B60]'" />
+                  <span class="truncate">{{ localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (All Branches)' : 'All Branches' }}</span>
+                </span>
+                <SvgIcon v-if="branchStore.isAllBranches" name="check" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+              </button>
+
+              <button
+                v-for="b in branchStore.branches"
+                :key="b.branch_id"
+                type="button"
+                @click="selectHeaderBranchOption(b.branch_id); mobileBranchAccordionOpen = false"
+                class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
+                :class="branchStore.selectedBranchId === b.branch_id ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] font-bold' : 'hover:bg-[#F8F3EA] dark:hover:bg-[#241710] text-[#29231F] dark:text-[#FAF3EE]'"
+              >
+                <span class="inline-flex items-center gap-2 min-w-0 truncate">
+                  <SvgIcon name="map-pin" class="w-4 h-4 shrink-0" :class="branchStore.selectedBranchId === b.branch_id ? 'text-[#DE1B54]' : 'text-[#786B60]'" />
+                  <span class="truncate">{{ localeStore.tBranch(b.branch_name) }}</span>
+                </span>
+                <SvgIcon v-if="branchStore.selectedBranchId === b.branch_id" name="check" class="w-4 h-4 text-[#DE1B54] shrink-0 ml-1" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- Mobile Language & Theme Switcher Row -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 dark:border-[#3D261B]">
-          <div class="flex items-center space-x-2">
-            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">🌐</span>
-            <button
-              @click="localeStore.toggleLocale()"
-              class="flex items-center px-3 py-1.5 min-h-[38px] rounded-full border border-gray-200 dark:border-[#3D261B] text-xs font-bold transition cursor-pointer select-none bg-white dark:bg-[#1E120B]"
+          <!-- 3. Main Navigation Links Card -->
+          <nav aria-label="Mobile Navigation" class="bg-white dark:bg-[#1E120B] rounded-2xl border border-[#E6DED3] dark:border-[#382318] p-2 space-y-0.5 shadow-2xs">
+            <router-link
+              to="/"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all active:scale-[0.99]"
+              :class="activeNavKey === 'home'
+                ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
             >
-              <span :class="!localeStore.isAmharic ? 'text-[#DE1B54] font-black' : 'text-gray-400 dark:text-gray-500'">EN</span>
-              <span class="mx-1 text-gray-300 dark:text-gray-600">|</span>
-              <span :class="localeStore.isAmharic ? 'text-[#DE1B54] font-black' : 'text-gray-400 dark:text-gray-500'">አማ</span>
-            </button>
-          </div>
+              <span class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  :class="activeNavKey === 'home' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] dark:text-[#C5B7AF]'"
+                >
+                  <SvgIcon name="store" class="w-4 h-4" />
+                </span>
+                <span class="truncate">{{ localeStore.t('home') }}</span>
+              </span>
+              <span v-if="activeNavKey === 'home'" class="w-2 h-2 rounded-full bg-[#DE1B54] shrink-0"></span>
+            </router-link>
 
-          <div class="flex items-center space-x-2">
-            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ themeStore.isDark ? 'Dark Mode' : 'Light Mode' }}</span>
-            <button
-              @click="themeStore.toggleTheme()"
-              class="w-9 h-9 rounded-full border border-gray-200 dark:border-[#3D261B] flex items-center justify-center text-sm transition cursor-pointer select-none bg-white dark:bg-[#1E120B]"
-              aria-label="Toggle Color Theme"
-            >
-              <span v-if="themeStore.isDark">☀️</span>
-              <span v-else>🌙</span>
-            </button>
-          </div>
-        </div>
+            <!-- Touch-Interactive Shop Accordion (Zero Empty Collapse Height) -->
+            <div>
+              <button
+                type="button"
+                data-testid="mobile-shop-toggle"
+                @click="mobileShopOpen = !mobileShopOpen"
+                :aria-expanded="mobileShopOpen"
+                class="w-full flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all cursor-pointer active:scale-[0.99]"
+                :class="activeNavKey === 'shop' || mobileShopOpen
+                  ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                  : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
+              >
+                <span class="flex items-center gap-3 min-w-0">
+                  <span
+                    class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                    :class="activeNavKey === 'shop' || mobileShopOpen ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] dark:text-[#C5B7AF]'"
+                  >
+                    <SvgIcon name="shopping-bag" class="w-4 h-4" />
+                  </span>
+                  <span class="truncate">{{ localeStore.t('shop') }}</span>
+                </span>
+                <SvgIcon
+                  name="chevron-down"
+                  class="w-4 h-4 transition-transform duration-250 ease-out shrink-0"
+                  :class="mobileShopOpen ? 'rotate-180 text-[#DE1B54]' : 'text-[#786B60]'"
+                />
+              </button>
 
-        <!-- Main Mobile Navigation Links: Home, Shop (Touch Dropdown), About, Reviews, Contact -->
-        <nav aria-label="Mobile Navigation" class="space-y-1">
-          <router-link
-            to="/"
-            @click="mobileNavOpen = false"
-            class="flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54] active:scale-[0.99]"
-            :class="activeNavKey === 'home' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54]' : 'text-[#2A1810] dark:text-[#F7EFE9]'"
-          >
-            <span>{{ localeStore.t('home') }}</span>
-            <span v-if="activeNavKey === 'home'" class="w-1.5 h-1.5 rounded-full bg-[#DE1B54]"></span>
-          </router-link>
+              <!-- Padding sits INSIDE wrapper div so collapsed accordion has 0px height -->
+              <div
+                class="sweet-accordion"
+                :class="{ 'sweet-accordion--open': mobileShopOpen }"
+                data-testid="mobile-shop-submenu"
+              >
+                <div class="sweet-accordion-inner">
+                  <div class="grid grid-cols-2 gap-1.5 px-1.5 pt-2 pb-1.5">
+                    <router-link
+                      to="/shop"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition border min-w-0"
+                      :class="$route.path === '/shop' && !$route.query.category && !$route.query.yetsom && !$route.query.fasting
+                        ? 'bg-[#FFF5F7] dark:bg-[#341822] border-[#DE1B54]/40 text-[#DE1B54] font-bold'
+                        : 'bg-[#F8F3EA]/70 dark:bg-[#241710] border-[#E6DED3]/70 dark:border-[#382318] text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54]/40'"
+                    >
+                      <SvgIcon name="sparkles" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+                      <span class="truncate">{{ localeStore.t('all_products') }}</span>
+                    </router-link>
 
-          <!-- Touch-Interactive Shop Dropdown Accordion -->
-          <div>
-            <button
-              type="button"
-              data-testid="mobile-shop-toggle"
-              @click="mobileShopOpen = !mobileShopOpen"
-              :aria-expanded="mobileShopOpen"
-              class="w-full flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54] cursor-pointer active:scale-[0.99]"
-              :class="activeNavKey === 'shop' || mobileShopOpen ? 'text-[#DE1B54] bg-[#FFF5F8] dark:bg-[#2C1720]' : 'text-[#2A1810] dark:text-[#F7EFE9]'"
-            >
-              <span>{{ localeStore.t('shop') }}</span>
-              <span
-                class="text-xs inline-block transition-transform duration-250 ease-out"
-                :class="{ 'rotate-180': mobileShopOpen }"
-              >▾</span>
-            </button>
+                    <router-link
+                      to="/shop?category=Cakes"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition border min-w-0"
+                      :class="$route.query.category === 'Cakes'
+                        ? 'bg-[#FFF5F7] dark:bg-[#341822] border-[#DE1B54]/40 text-[#DE1B54] font-bold'
+                        : 'bg-[#F8F3EA]/70 dark:bg-[#241710] border-[#E6DED3]/70 dark:border-[#382318] text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54]/40'"
+                    >
+                      <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+                      <span class="truncate">{{ localeStore.t('cakes') }}</span>
+                    </router-link>
 
-            <div
-              class="sweet-accordion pl-3 ml-3 border-l-2 border-rose-200 dark:border-[#DE1B54]/40"
-              :class="{ 'sweet-accordion--open': mobileShopOpen }"
-              data-testid="mobile-shop-submenu"
-            >
-              <div class="sweet-accordion-inner space-y-0.5 py-1.5">
-                <router-link
-                  to="/shop"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-                  :class="$route.path === '/shop' && !$route.query.category && !$route.query.yetsom && !$route.query.fasting ? 'text-[#DE1B54] font-bold bg-[#FFF0F4] dark:bg-[#341822]' : 'text-gray-800 dark:text-[#E8DED8]'"
-                >
-                  <span>✨</span>
-                  <span>{{ localeStore.t('all_products') }}</span>
-                </router-link>
-                <router-link
-                  to="/shop?category=Cakes"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-                  :class="$route.query.category === 'Cakes' ? 'text-[#DE1B54] font-bold bg-[#FFF0F4] dark:bg-[#341822]' : 'text-gray-800 dark:text-[#E8DED8]'"
-                >
-                  <span>🎂</span>
-                  <span>{{ localeStore.t('cakes') }}</span>
-                </router-link>
-                <router-link
-                  to="/shop?category=Bread"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-                  :class="$route.query.category === 'Bread' ? 'text-[#DE1B54] font-bold bg-[#FFF0F4] dark:bg-[#341822]' : 'text-gray-800 dark:text-[#E8DED8]'"
-                >
-                  <span>🥖</span>
-                  <span>{{ localeStore.t('bread') }}</span>
-                </router-link>
-                <router-link
-                  to="/shop?category=Pastries"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-                  :class="$route.query.category === 'Pastries' ? 'text-[#DE1B54] font-bold bg-[#FFF0F4] dark:bg-[#341822]' : 'text-gray-800 dark:text-[#E8DED8]'"
-                >
-                  <span>🥐</span>
-                  <span>{{ localeStore.t('cupcakes_croissants') }}</span>
-                </router-link>
-                <router-link
-                  to="/shop?yetsom=1"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/30 hover:text-emerald-950"
-                >
-                  <span>🌿</span>
-                  <span>{{ localeStore.t('yetsom') }}</span>
-                </router-link>
-                <router-link
-                  to="/custom-cake"
-                  @click="mobileNavOpen = false"
-                  class="sweet-dropdown-item flex items-center space-x-2.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold text-[#DE1B54] hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#C51345]"
-                >
-                  <span>✍️</span>
-                  <span>{{ localeStore.t('custom_cake') }}</span>
-                </router-link>
+                    <router-link
+                      to="/shop?category=Bread"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition border min-w-0"
+                      :class="$route.query.category === 'Bread'
+                        ? 'bg-[#FFF5F7] dark:bg-[#341822] border-[#DE1B54]/40 text-[#DE1B54] font-bold'
+                        : 'bg-[#F8F3EA]/70 dark:bg-[#241710] border-[#E6DED3]/70 dark:border-[#382318] text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54]/40'"
+                    >
+                      <SvgIcon name="bread" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+                      <span class="truncate">{{ localeStore.t('bread') }}</span>
+                    </router-link>
+
+                    <router-link
+                      to="/shop?category=Pastries"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition border min-w-0"
+                      :class="$route.query.category === 'Pastries'
+                        ? 'bg-[#FFF5F7] dark:bg-[#341822] border-[#DE1B54]/40 text-[#DE1B54] font-bold'
+                        : 'bg-[#F8F3EA]/70 dark:bg-[#241710] border-[#E6DED3]/70 dark:border-[#382318] text-[#29231F] dark:text-[#FAF3EE] hover:border-[#DE1B54]/40'"
+                    >
+                      <SvgIcon name="croissant" class="w-4 h-4 text-[#DE1B54] shrink-0" />
+                      <span class="truncate">{{ localeStore.t('cupcakes_croissants') }}</span>
+                    </router-link>
+
+                    <router-link
+                      to="/shop?yetsom=1"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition border min-w-0 bg-[#EEF6F1] dark:bg-[#13281C] border-[#C5DFCF] dark:border-[#254D34] text-[#2C6343] dark:text-[#8FD4AC]"
+                    >
+                      <SvgIcon name="leaf" class="w-4 h-4 shrink-0" />
+                      <span class="truncate">{{ localeStore.t('yetsom') }}</span>
+                    </router-link>
+
+                    <router-link
+                      to="/custom-cake"
+                      @click="mobileNavOpen = false"
+                      class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition border min-w-0 bg-[#FFF5F7] dark:bg-[#341822] border-[#F5C6D4] dark:border-[#58263A] text-[#DE1B54]"
+                    >
+                      <SvgIcon name="cake" class="w-4 h-4 shrink-0" />
+                      <span class="truncate">{{ localeStore.t('custom_cake') }}</span>
+                    </router-link>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <a
-            href="/#about"
-            @click.prevent="goToSection('about'); mobileNavOpen = false"
-            class="flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54] active:scale-[0.99]"
-            :class="activeNavKey === 'about' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54]' : 'text-[#2A1810] dark:text-[#F7EFE9]'"
-          >
-            <span>{{ localeStore.t('about') }}</span>
-            <span v-if="activeNavKey === 'about'" class="w-1.5 h-1.5 rounded-full bg-[#DE1B54]"></span>
-          </a>
-          <a
-            href="/#reviews"
-            @click.prevent="goToSection('reviews'); mobileNavOpen = false"
-            class="flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54] active:scale-[0.99]"
-            :class="activeNavKey === 'reviews' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54]' : 'text-[#2A1810] dark:text-[#F7EFE9]'"
-          >
-            <span>{{ localeStore.t('reviews') }}</span>
-            <span v-if="activeNavKey === 'reviews'" class="w-1.5 h-1.5 rounded-full bg-[#DE1B54]"></span>
-          </a>
-          <a
-            href="/#contact"
-            @click.prevent="goToSection('contact'); mobileNavOpen = false"
-            class="flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54] active:scale-[0.99] cursor-pointer"
-            :class="activeNavKey === 'contact' ? 'bg-[#FFF0F4] dark:bg-[#341822] text-[#DE1B54]' : 'text-[#2A1810] dark:text-[#F7EFE9]'"
-          >
-            <span>{{ localeStore.t('contact') }}</span>
-            <span v-if="activeNavKey === 'contact'" class="w-1.5 h-1.5 rounded-full bg-[#DE1B54]"></span>
-          </a>
-        </nav>
+            <!-- Custom Cake Studio Direct Entry -->
+            <router-link
+              to="/custom-cake"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all active:scale-[0.99]"
+              :class="$route.path === '/custom-cake'
+                ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
+            >
+              <span class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  :class="$route.path === '/custom-cake' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'"
+                >
+                  <SvgIcon name="sparkles" class="w-4 h-4" />
+                </span>
+                <span class="truncate">{{ localeStore.t('custom_cake') }}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] border border-[#F5C6D4] dark:border-[#58263A] shrink-0">
+                3D
+              </span>
+            </router-link>
 
-        <!-- Mobile Wishlist Quick Access + User Account & Portal Links -->
-        <div class="pt-3 border-t border-gray-100 dark:border-[#3D261B] space-y-1 text-xs font-semibold">
-          <router-link
-            :to="authStore.user ? '/account?tab=wishlist' : '/shop'"
-            @click="mobileNavOpen = false"
-            class="flex items-center justify-between px-3 py-2 min-h-[40px] rounded-xl text-gray-700 dark:text-gray-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-          >
-            <div class="flex items-center space-x-2">
-              <span>❤️</span>
-              <span>{{ localeStore.isAmharic ? 'የምኞት ዝርዝር' : 'Wishlist & Favorites' }}</span>
+            <router-link
+              to="/branches"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all active:scale-[0.99]"
+              :class="$route.path === '/branches'
+                ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
+            >
+              <span class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  :class="$route.path === '/branches' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] dark:text-[#C5B7AF]'"
+                >
+                  <SvgIcon name="map-pin" class="w-4 h-4" />
+                </span>
+                <span class="truncate">{{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}</span>
+              </span>
+              <span class="text-xs font-semibold text-[#786B60] dark:text-[#C5B7AF] shrink-0">
+                {{ branchStore.branches?.length || 4 }}
+              </span>
+            </router-link>
+
+            <router-link
+              to="/about"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all active:scale-[0.99]"
+              :class="activeNavKey === 'about'
+                ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
+            >
+              <span class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  :class="activeNavKey === 'about' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] dark:text-[#C5B7AF]'"
+                >
+                  <SvgIcon name="info" class="w-4 h-4" />
+                </span>
+                <span class="truncate">{{ localeStore.t('about') }}</span>
+              </span>
+              <span v-if="activeNavKey === 'about'" class="w-2 h-2 rounded-full bg-[#DE1B54] shrink-0"></span>
+            </router-link>
+
+            <router-link
+              to="/contact"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-xl text-sm font-bold transition-all active:scale-[0.99]"
+              :class="activeNavKey === 'contact'
+                ? 'bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54]'
+                : 'text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54]'"
+            >
+              <span class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  :class="activeNavKey === 'contact' ? 'bg-white dark:bg-[#1E120B] text-[#DE1B54] shadow-2xs' : 'bg-[#F8F3EA] dark:bg-[#241710] text-[#553B2D] dark:text-[#C5B7AF]'"
+                >
+                  <SvgIcon name="phone" class="w-4 h-4" />
+                </span>
+                <span class="truncate">{{ localeStore.t('contact') }}</span>
+              </span>
+              <span v-if="activeNavKey === 'contact'" class="w-2 h-2 rounded-full bg-[#DE1B54] shrink-0"></span>
+            </router-link>
+          </nav>
+
+          <!-- 4. Customer Account, Wishlist, Order Tracking & Session Card -->
+          <div class="bg-white dark:bg-[#1E120B] rounded-2xl border border-[#E6DED3] dark:border-[#382318] p-2 space-y-1 shadow-2xs text-xs font-semibold">
+            <!-- Signed-in Profile Highlight -->
+            <router-link
+              v-if="authStore.user"
+              :to="authStore.isStaff ? '/admin/my-account' : '/account'"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3]/80 dark:border-[#382318] hover:border-[#DE1B54]/40 transition"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full overflow-hidden bg-[#DE1B54] text-white flex items-center justify-center text-xs font-black shrink-0">
+                  <img
+                    v-if="authStore.user.avatar_url"
+                    :src="authStore.user.avatar_url"
+                    alt="Avatar"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else>{{ authStore.user.full_name ? authStore.user.full_name.charAt(0).toUpperCase() : 'K' }}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[#29231F] dark:text-[#FAF3EE] truncate">
+                    {{ authStore.user.full_name }}
+                  </div>
+                  <div class="text-[11px] font-medium text-[#786B60] dark:text-[#C5B7AF] truncate">
+                    {{ authStore.isStaff
+                      ? (localeStore.isAmharic ? 'የሰራተኛ ፕሮፋይል' : 'My Staff Account')
+                      : (localeStore.isAmharic ? 'ትዕዛዞቼን እና ደረሰኝ ይመልከቱ' : 'My Orders, Quotes & Receipts') }}
+                  </div>
+                </div>
+              </div>
+              <SvgIcon name="chevron-right" class="w-4 h-4 text-[#786B60] shrink-0" />
+            </router-link>
+
+            <!-- Custom Cake Quotes Notification Row (For Logged-In Customers when > 0) -->
+            <router-link
+              v-if="authStore.user && !authStore.isStaff && pendingCustomQuotesCount > 0"
+              to="/account?tab=custom-cakes"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-3 py-2 min-h-[40px] rounded-xl text-[#DE1B54] bg-[#FFF5F7] dark:bg-[#341822]"
+            >
+              <span class="flex items-center gap-2.5">
+                <SvgIcon name="cake" class="w-4 h-4 text-[#DE1B54]" />
+                <span>{{ localeStore.isAmharic ? 'ልዩ ኬኮች እና ዋጋ' : 'Custom Cake Quotes Ready' }}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-[#DE1B54] text-white text-[10px] font-bold">
+                {{ pendingCustomQuotesCount }}
+              </span>
+            </router-link>
+
+            <!-- Wishlist & Favorites (Logged-in customers only) -->
+            <router-link
+              v-if="authStore.isAuthenticated && !authStore.isStaff"
+              to="/account?tab=wishlist"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-3 py-2 min-h-[40px] rounded-xl text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54] transition"
+            >
+              <span class="flex items-center gap-2.5">
+                <SvgIcon name="heart" :filled="wishlistStore.count > 0" class="w-4 h-4 text-[#DE1B54]" />
+                <span>{{ localeStore.isAmharic ? 'የምኞት ዝርዝር' : 'Wishlist & Favorites' }}</span>
+              </span>
+              <span v-if="wishlistStore.count > 0" class="px-2 py-0.5 rounded-full bg-[#FFF5F7] dark:bg-[#341822] text-[#DE1B54] border border-[#F5C6D4] dark:border-[#58263A] text-[10px] font-bold">
+                {{ wishlistStore.count }}
+              </span>
+            </router-link>
+
+            <!-- Quick Order Tracking -->
+            <router-link
+              to="/track-order"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-3 py-2 min-h-[40px] rounded-xl text-[#29231F] dark:text-[#FAF3EE] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54] transition"
+            >
+              <span class="flex items-center gap-2.5">
+                <SvgIcon name="package" class="w-4 h-4 text-[#553B2D] dark:text-[#C5B7AF]" />
+                <span>{{ localeStore.isAmharic ? 'ትዕዛዝ ይከታተሉ' : 'Track Order' }}</span>
+              </span>
+              <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#9A8B7E]" />
+            </router-link>
+
+            <!-- Staff Portal (Only for Staff Users — keeps customer drawer clean) -->
+            <router-link
+              v-if="authStore.isStaff"
+              to="/admin/overview"
+              @click="mobileNavOpen = false"
+              class="flex items-center justify-between px-3 py-2 min-h-[40px] rounded-xl text-[#553B2D] dark:text-[#E8D8C4] hover:bg-[#F8F3EA] dark:hover:bg-[#241710] hover:text-[#DE1B54] transition"
+            >
+              <span class="flex items-center gap-2.5">
+                <SvgIcon name="settings" class="w-4 h-4 text-[#DE1B54]" />
+                <span>{{ localeStore.t('staff_portal') }}</span>
+              </span>
+              <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#9A8B7E]" />
+            </router-link>
+
+            <!-- Guest Auth Pills -->
+            <div v-if="!authStore.user" class="grid grid-cols-2 gap-2 pt-1.5 px-1">
+              <router-link
+                to="/login"
+                @click="mobileNavOpen = false"
+                class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#DE1B54] hover:bg-[#C51345] text-white text-xs font-bold shadow-2xs transition"
+              >
+                <SvgIcon name="key" class="w-3.5 h-3.5" />
+                <span>{{ localeStore.t('sign_in') }}</span>
+              </router-link>
+              <router-link
+                to="/register"
+                @click="mobileNavOpen = false"
+                class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#F8F3EA] dark:bg-[#241710] border border-[#E6DED3] dark:border-[#382318] hover:border-[#DE1B54] text-[#29231F] dark:text-[#FAF3EE] text-xs font-bold transition"
+              >
+                <SvgIcon name="sparkles" class="w-3.5 h-3.5 text-[#DE1B54]" />
+                <span>{{ localeStore.t('create_account') }}</span>
+              </router-link>
             </div>
-            <span v-if="wishlistStore.count > 0" class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-[#DE1B54] text-[10px] font-bold">
-              {{ wishlistStore.count }}
-            </span>
-          </router-link>
 
-          <template v-if="authStore.user && !authStore.isStaff">
-            <router-link
-              to="/account"
-              @click="mobileNavOpen = false"
-              class="flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-gray-700 dark:text-gray-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
+            <!-- Log Out Button -->
+            <button
+              v-if="authStore.user"
+              type="button"
+              @click="handleLogout(); mobileNavOpen = false"
+              class="w-full text-left flex items-center gap-2.5 px-3 py-2 min-h-[40px] rounded-xl text-[#B81443] dark:text-rose-400 hover:bg-[#FFF5F7] dark:hover:bg-rose-950/40 cursor-pointer transition border-t border-[#EFE6DA] dark:border-[#382318] mt-1 pt-2.5"
             >
-              <span>👤</span>
-              <span class="truncate">{{ localeStore.t('my_orders') }} ({{ authStore.user.full_name }})</span>
-            </router-link>
-          </template>
-
-          <template v-if="authStore.user && authStore.isStaff">
-            <router-link
-              to="/admin/my-account"
-              @click="mobileNavOpen = false"
-              class="flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-[#DE1B54] font-bold hover:bg-rose-50/70 dark:hover:bg-[#2B1710]"
-            >
-              <span>💼</span>
-              <span class="truncate">{{ localeStore.isAmharic ? 'የእኔ ሰራተኛ ፕሮፋይል' : 'My Staff Account' }} ({{ authStore.user.full_name }})</span>
-            </router-link>
-          </template>
-
-          <router-link
-            v-if="!authStore.user"
-            to="/login"
-            @click="mobileNavOpen = false"
-            class="flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-gray-700 dark:text-gray-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-          >
-            <span>🔑</span>
-            <span>{{ localeStore.t('sign_in') }}</span>
-          </router-link>
-          <router-link
-            v-if="!authStore.user"
-            to="/register"
-            @click="mobileNavOpen = false"
-            class="flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-gray-700 dark:text-gray-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-          >
-            <span>✨</span>
-            <span>{{ localeStore.t('create_account') }}</span>
-          </router-link>
-          <router-link
-            to="/admin/overview"
-            @click="mobileNavOpen = false"
-            class="flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-gray-700 dark:text-gray-200 hover:bg-rose-50/70 dark:hover:bg-[#2B1710] hover:text-[#DE1B54]"
-          >
-            <span>⚙️</span>
-            <span>{{ localeStore.t('staff_portal') }}</span>
-          </router-link>
-          <button
-            v-if="authStore.user"
-            @click="handleLogout(); mobileNavOpen = false"
-            class="w-full text-left flex items-center space-x-2 px-3 py-2 min-h-[40px] rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
-          >
-            <span>🚪</span>
-            <span>{{ localeStore.t('logout') }}</span>
-          </button>
-        </div>
+              <SvgIcon name="log-out" class="w-4 h-4" />
+              <span>{{ localeStore.t('logout') }}</span>
+            </button>
+          </div>
         </div>
       </Transition>
     </header>
+
+    <!-- Soft Backdrop Overlay Behind Mobile Drawer -->
+    <Transition name="sweet-dropdown">
+      <div
+        v-if="mobileNavOpen"
+        @click="mobileNavOpen = false"
+        class="fixed inset-0 z-30 bg-[#1A0E08]/30 backdrop-blur-[2px] lg:hidden print:hidden"
+        aria-hidden="true"
+      ></div>
+    </Transition>
 
     <!-- Main View Slot with Smooth Reusable Page Transition -->
     <main id="main-content" tabindex="-1" class="flex-1 w-full min-h-[75vh] bg-[#FAF7F5] dark:bg-[#170E0A] focus:outline-none">
@@ -786,10 +1100,10 @@
     </div>
 
     <!-- Footer: Deep Chocolate Brown #27160E -->
-    <footer class="bg-[#27160E] text-[#E8DED8] pt-8 sm:pt-10 pb-8 relative w-full print:hidden">
-      <div class="sweetbakes-container grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10">
-        <!-- Col 1: Kenean Cake & Bread Brand & Slogan (4 cols desktop, 2 cols mobile/tablet) -->
-        <div class="sm:col-span-2 md:col-span-2 lg:col-span-4 space-y-4">
+    <footer class="bg-[#27160E] text-[#E8DED8] pt-10 sm:pt-14 pb-10 sm:pb-12 relative w-full print:hidden">
+      <div class="sweetbakes-container grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10">
+        <!-- Col 1: Kenean Cake & Bread Brand & Slogan (4 cols desktop, full top row tablet) -->
+        <div class="sm:col-span-2 md:col-span-3 lg:col-span-4 space-y-4">
           <div class="flex items-center space-x-3.5">
             <div class="relative w-12 h-12 rounded-full bg-[#FAF5EE] p-0.5 border border-[#DEBE92] shadow-md flex items-center justify-center shrink-0">
               <img
@@ -852,22 +1166,16 @@
               </router-link>
             </li>
             <li>
-              <a href="/#about" @click.prevent="goToSection('about')" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
+              <router-link to="/about" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
                 <span class="text-[#DE1B54] font-bold">&gt;</span>
                 <span>{{ localeStore.t('about') }}</span>
-              </a>
+              </router-link>
             </li>
             <li>
-              <a href="/#reviews" @click.prevent="goToSection('reviews')" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('reviews') }}</span>
-              </a>
-            </li>
-            <li>
-              <a href="/#contact" @click.prevent="goToSection('contact')" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
+              <router-link to="/contact" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
                 <span class="text-[#DE1B54] font-bold">&gt;</span>
                 <span>{{ localeStore.t('contact') }}</span>
-              </a>
+              </router-link>
             </li>
           </ul>
         </div>
@@ -921,13 +1229,13 @@
                 to="/branches"
                 class="flex items-center space-x-1.5 hover:text-white transition cursor-pointer"
               >
-                <span class="text-[#DE1B54]" aria-hidden="true">📍</span>
+                <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54] shrink-0" aria-hidden="true" />
                 <span class="truncate">{{ localeStore.tBranch(b.branch_name) }}</span>
               </router-link>
             </li>
             <li v-if="!branchStore.branches || branchStore.branches.length === 0">
               <router-link to="/branches" class="flex items-center space-x-1.5 hover:text-white transition">
-                <span class="text-[#DE1B54]" aria-hidden="true">📍</span>
+                <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54] shrink-0" aria-hidden="true" />
                 <span>{{ localeStore.isAmharic ? 'ዋና ቅርንጫፍ - ደሴ ፒያሳ' : 'Main Branch - Dessie Piazza' }}</span>
               </router-link>
             </li>
@@ -956,10 +1264,10 @@
       </button>
     </footer>
 
-    <!-- Slide-Out Quick Cart Drawer (Mini-Cart) -->
-    <CartDrawer class="print:hidden" />
+    <!-- Slide-Out Quick Cart Drawer (Mini-Cart, logged-in customers only) -->
+    <CartDrawer v-if="authStore.isAuthenticated && !authStore.isStaff" class="print:hidden" />
 
-    <!-- Branch Picker Modal (Searchable, All Addis Branches) -->
+    <!-- Branch Picker Modal (Searchable, All Dessie Branches) -->
     <BranchPickerModal class="print:hidden" />
   </div>
 </template>
@@ -971,9 +1279,11 @@ import { useBranchStore } from '../stores/branch';
 import { useCartStore } from '../stores/cart';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
+import { useDialogStore } from '../stores/dialog';
 import { useThemeStore } from '../stores/theme';
 import { useLocaleStore } from '../stores/locale';
 import { useWishlistStore } from '../stores/wishlist';
+import { useRealtimeStore } from '../stores/realtime';
 import PageTransition from '../components/PageTransition.vue';
 import { prefersReducedMotion } from '../composables/usePageTransition';
 import api from '../api';
@@ -989,9 +1299,13 @@ const branchStore = useBranchStore();
 const cartStore = useCartStore();
 const authStore = useAuthStore();
 const toastStore = useToastStore();
+const dialogStore = useDialogStore();
 const themeStore = useThemeStore();
 const localeStore = useLocaleStore();
 const wishlistStore = useWishlistStore();
+const realtimeStore = useRealtimeStore();
+const pendingCustomQuotesCount = ref(0);
+let unsubCakeRealtime = null;
 
 const searchKeyword = ref('');
 const accountMenuOpen = ref(false);
@@ -1010,21 +1324,29 @@ const navItemRefs = {
   home: null,
   shop: null,
   about: null,
-  reviews: null,
+  branches: null,
   contact: null,
 };
 const pressedNavKey = ref(null);
 let pressedNavTimer = null;
 let shopCloseTimer = null;
+let branchCloseTimer = null;
 let navResizeObserver = null;
+
+const branchDropdownOpen = ref(false);
+const branchWrapperRef = ref(null);
+const headerSearchOpen = ref(false);
+const headerSearchWrapperRef = ref(null);
+const headerSearchInputRef = ref(null);
+const mobileBranchAccordionOpen = ref(false);
 
 function setNavRef(key, el) {
   navItemRefs[key] = el;
 }
 
 const activeNavKey = computed(() => {
-  if (route.hash === '#about') return 'about';
-  if (route.hash === '#reviews') return 'reviews';
+  if (route.path === '/about' || route.hash === '#about') return 'about';
+  if (route.path === '/branches' || route.hash === '#branches') return 'branches';
   if (route.hash === '#contact' || route.path === '/contact') return 'contact';
   if (route.path.startsWith('/shop')) return 'shop';
   if ((route.path === '/' || route.path === '/home') && !route.hash) return 'home';
@@ -1121,9 +1443,63 @@ function closeShopDropdownImmediate() {
   shopDropdownOpen.value = false;
 }
 
+function openBranchDropdown() {
+  clearTimeout(branchCloseTimer);
+  branchDropdownOpen.value = true;
+}
+
+function scheduleCloseBranchDropdown() {
+  clearTimeout(branchCloseTimer);
+  branchCloseTimer = setTimeout(() => {
+    branchDropdownOpen.value = false;
+  }, 130);
+}
+
+function closeBranchDropdownImmediate() {
+  clearTimeout(branchCloseTimer);
+  branchDropdownOpen.value = false;
+}
+
+function toggleBranchDropdown() {
+  branchDropdownOpen.value = !branchDropdownOpen.value;
+}
+
+function selectHeaderBranchOption(branchId) {
+  branchStore.setSelectedBranch(branchId);
+  closeBranchDropdownImmediate();
+  if (branchId === 'all') {
+    toastStore.info(localeStore.isAmharic ? 'ሁሉንም ቅርንጫፎች ተመርጠዋል' : 'Browsing products across All Branches');
+  } else {
+    const b = branchStore.branches.find((br) => br.branch_id === Number(branchId));
+    toastStore.info(localeStore.isAmharic ? `${b?.branch_name || ''} ቅርንጫፍ ተመርጧል` : `Switched shopping to ${b?.branch_name || 'selected branch'}`);
+  }
+}
+
+function toggleHeaderSearch() {
+  headerSearchOpen.value = !headerSearchOpen.value;
+  if (headerSearchOpen.value) {
+    nextTick(() => {
+      headerSearchInputRef.value?.focus();
+    });
+  }
+}
+
+function handleHeaderSearch() {
+  if (!searchKeyword.value.trim()) return;
+  const q = searchKeyword.value.trim();
+  headerSearchOpen.value = false;
+  router.push(`/shop?q=${encodeURIComponent(q)}`);
+}
+
 function handleGlobalPointerDown(event) {
   if (shopDropdownOpen.value && shopWrapperRef.value && !shopWrapperRef.value.contains(event.target)) {
     closeShopDropdownImmediate();
+  }
+  if (branchDropdownOpen.value && branchWrapperRef.value && !branchWrapperRef.value.contains(event.target)) {
+    closeBranchDropdownImmediate();
+  }
+  if (headerSearchOpen.value && headerSearchWrapperRef.value && !headerSearchWrapperRef.value.contains(event.target)) {
+    headerSearchOpen.value = false;
   }
   if (mobileNavOpen.value && headerRef.value && !headerRef.value.contains(event.target)) {
     mobileNavOpen.value = false;
@@ -1133,6 +1509,8 @@ function handleGlobalPointerDown(event) {
 function handleGlobalKeyDown(event) {
   if (event.key === 'Escape') {
     closeShopDropdownImmediate();
+    closeBranchDropdownImmediate();
+    headerSearchOpen.value = false;
     mobileNavOpen.value = false;
   }
 }
@@ -1145,8 +1523,11 @@ watch([activeNavKey, () => localeStore.currentLocale], async () => {
 watch(() => route.fullPath, () => {
   mobileNavOpen.value = false;
   mobileShopOpen.value = false;
+  mobileBranchAccordionOpen.value = false;
   accountMenuOpen.value = false;
   closeShopDropdownImmediate();
+  closeBranchDropdownImmediate();
+  headerSearchOpen.value = false;
 });
 
 watch(() => cartStore.totalItems, (newVal, oldVal) => {
@@ -1159,13 +1540,17 @@ watch(() => cartStore.totalItems, (newVal, oldVal) => {
 });
 
 const shouldShowContactAboveFooter = computed(() => {
-  return !['/contact', '/checkout'].includes(route.path);
+  // Contact section must appear ONLY on the Home page (and dedicated Contact page via ContactView)
+  return route.path === '/' || route.path === '/home' || route.name === 'customer-home';
 });
 
 const activeBranchLabel = computed(() => {
+  if (!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all') {
+    return localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (ደሴ)' : 'All Branches (Dessie)';
+  }
   const b = branchStore.selectedBranch;
   if (!b) {
-    return localeStore.isAmharic ? 'ዋና ቅርንጫፍ - ደሴ ፒያሳ' : 'Main Branch - Dessie Piazza';
+    return localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች (ደሴ)' : 'All Branches (Dessie)';
   }
   const city = b.city || 'Dessie';
   if (localeStore.isAmharic) {
@@ -1177,8 +1562,11 @@ const activeBranchLabel = computed(() => {
 });
 
 const activeBranchLabelShort = computed(() => {
+  if (!branchStore.selectedBranchId || branchStore.selectedBranchId === 'all') {
+    return localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች' : 'All Branches';
+  }
   const b = branchStore.selectedBranch;
-  if (!b) return localeStore.isAmharic ? 'ደሴ ፒያሳ' : 'Dessie Piazza';
+  if (!b) return localeStore.isAmharic ? 'ሁሉም ቅርንጫፎች' : 'All Branches';
   return localeStore.isAmharic ? localeStore.tBranch(b.branch_name) : b.branch_name;
 });
 
@@ -1197,10 +1585,42 @@ async function fetchBusinessInfo() {
   } catch (err) {}
 }
 
+async function fetchPendingCakeQuotes() {
+  if (!authStore.user || authStore.isStaff) {
+    pendingCustomQuotesCount.value = 0;
+    return;
+  }
+  try {
+    const res = await api.get('/custom-cakes');
+    const list = res.data?.requests || (Array.isArray(res.data) ? res.data : []);
+    pendingCustomQuotesCount.value = list.filter((c) => c.status === 'Quoted').length;
+  } catch (err) {}
+}
+
 onMounted(() => {
   branchStore.fetchBranches();
   fetchBusinessInfo();
   wishlistStore.init();
+  fetchPendingCakeQuotes();
+
+  unsubCakeRealtime = realtimeStore.on('cake', (ev) => {
+    if (!authStore.user || authStore.isStaff) return;
+    if (ev?.user_id && Number(ev.user_id) !== Number(authStore.user.user_id)) return;
+    fetchPendingCakeQuotes();
+    if (ev?.event_type === 'cake.quoted') {
+      toastStore.success(
+        localeStore.isAmharic
+          ? `ለልዩ ኬክ #${ev.payload?.request_number || ''} የዋጋ ግምት ደርሷል! በመለያዎ ውስጥ ይመልከቱ።`
+          : `Official quote ready for #${ev.payload?.request_number || ''} — open Custom Cakes & Quotes to confirm & pay.`
+      );
+    } else if (ev?.event_type === 'cake.status_updated' && ev.payload?.status === 'Ready') {
+      toastStore.success(
+        localeStore.isAmharic
+          ? `ልዩ ኬክዎ #${ev.payload?.request_number || ''} ተዘጋጅቷል!`
+          : `Great news! Custom cake #${ev.payload?.request_number || ''} is ready.`
+      );
+    }
+  });
 
   if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', handleGlobalPointerDown);
@@ -1227,6 +1647,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (unsubCakeRealtime) {
+    unsubCakeRealtime();
+    unsubCakeRealtime = null;
+  }
   if (typeof document !== 'undefined') {
     document.removeEventListener('pointerdown', handleGlobalPointerDown);
     document.removeEventListener('keydown', handleGlobalKeyDown);
@@ -1270,9 +1694,21 @@ function scrollToTop() {
   });
 }
 
-function handleLogout() {
+async function handleLogout() {
+  const confirmed = await dialogStore.confirm({
+    title: localeStore.isAmharic ? 'ከመለያዎ ይውጡ?' : 'Log Out?',
+    message: localeStore.isAmharic
+      ? 'እርግጠኛ ነዎት ከመለያዎ መውጣት ይፈልጋሉ?'
+      : 'Are you sure you want to end your current session and log out?',
+    confirmText: localeStore.isAmharic ? 'ውጣ' : 'Log Out',
+    cancelText: localeStore.isAmharic ? 'ይቅር' : 'Cancel',
+    variant: 'danger',
+  });
+  if (!confirmed) return;
+  cartStore.closeDrawer();
   authStore.logout();
   accountMenuOpen.value = false;
+  toastStore.info(localeStore.isAmharic ? 'በተሳካ ሁኔታ ወጥተዋል።' : 'You have been logged out.');
   router.push('/login');
 }
 </script>

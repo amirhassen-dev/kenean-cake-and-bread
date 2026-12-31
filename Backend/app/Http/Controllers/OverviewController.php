@@ -54,6 +54,9 @@ class OverviewController extends Controller
                 'stock_summary' => ['units_on_hand' => 0, 'reserved' => 0, 'available' => 0, 'low_stock_items' => 0, 'sold_out' => 0],
                 'incoming_transfers' => 0,
                 'incoming_units' => 0,
+                'pending_seller_reports_count' => 0,
+                'recent_seller_reports' => [],
+                'payment_mix' => ['cash' => 0, 'telebirr' => 0, 'cbe' => 0, 'total' => 0],
                 'needs_attention' => [],
                 'recent_orders' => [],
                 'stock_items' => [],
@@ -526,6 +529,55 @@ class OverviewController extends Controller
         $invAlerts = $this->getInventoryAlerts($branchId);
         $recentOrdersFormatted = $this->getRecentOrdersFormatted($branchId);
 
+        // 7. Seller Daily Shift Reports for Branch Manager Verification
+        $pendingSellerReportsCount = \App\Models\SellerDailyReport::where('branch_id', $branchId)
+            ->whereIn('status', ['Pending Verification', 'Submitted'])
+            ->count();
+
+        $recentSellerReports = \App\Models\SellerDailyReport::with('seller:user_id,full_name,email')
+            ->where('branch_id', $branchId)
+            ->latest('report_date')
+            ->take(5)
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'id' => $r->id,
+                    'report_reference' => $r->report_reference,
+                    'seller_name' => $r->seller?->full_name ?? $r->seller?->email ?? "Seller #{$r->seller_id}",
+                    'report_date' => $r->report_date ? $r->report_date->format('M d, Y') : '—',
+                    'regular_orders_count' => (int) $r->regular_orders_count,
+                    'custom_cake_orders_count' => (int) $r->custom_cake_orders_count,
+                    'combined_daily_revenue' => (float) $r->combined_daily_revenue,
+                    'total_payments_received' => (float) $r->total_payments_received,
+                    'status' => $r->status,
+                ];
+            });
+
+        // 8. Monthly Payment Channel Split (Real Cash / Telebirr / CBE Birr collections)
+        $monthStart = (clone $today)->startOfMonth();
+        $monthEnd = (clone $today)->endOfMonth();
+        $monthlyOrders = Order::with('payment')
+            ->where('branch_id', $branchId)
+            ->where('order_status', '!=', 'Cancelled')
+            ->whereBetween('placed_at', [$monthStart, $monthEnd])
+            ->get();
+
+        $cashTotal = 0.0;
+        $telebirrTotal = 0.0;
+        $cbeTotal = 0.0;
+        foreach ($monthlyOrders as $ord) {
+            $amt = (float) $ord->total_amount;
+            $method = strtolower((string) ($ord->payment?->payment_method ?? 'cash'));
+            if (str_contains($method, 'telebirr')) {
+                $telebirrTotal += $amt;
+            } elseif (str_contains($method, 'cbe')) {
+                $cbeTotal += $amt;
+            } else {
+                $cashTotal += $amt;
+            }
+        }
+        $paymentMixTotal = $cashTotal + $telebirrTotal + $cbeTotal;
+
         return response()->json([
             'is_branch_view' => true,
             'branch' => [
@@ -534,6 +586,7 @@ class OverviewController extends Controller
                 'branch_code' => $branch->branch_code,
                 'phone' => $branch->phone,
                 'address' => $branch->address,
+                'is_shopping_enabled' => (bool) ($branch->is_shopping_enabled ?? true),
             ],
             'revenue_today' => $revenueToday,
             'orders_today' => $ordersToday,
@@ -558,6 +611,14 @@ class OverviewController extends Controller
             ],
             'incoming_transfers' => $incomingTransfers->count(),
             'incoming_units' => $incomingUnits,
+            'pending_seller_reports_count' => $pendingSellerReportsCount,
+            'recent_seller_reports' => $recentSellerReports,
+            'payment_mix' => [
+                'cash' => round($cashTotal, 2),
+                'telebirr' => round($telebirrTotal, 2),
+                'cbe' => round($cbeTotal, 2),
+                'total' => round($paymentMixTotal, 2),
+            ],
             'needs_attention' => $needsAttention,
             'recent_orders' => $recentOrdersFormatted->isNotEmpty() ? $recentOrdersFormatted : $recentOrders,
             'stock_items' => $stockItemsList,
@@ -636,17 +697,35 @@ class OverviewController extends Controller
             $weekTotal += $dayRev;
         }
 
+        // Honest week-over-week baseline comparison (never hardcoded +10%)
+        $prevStartOfWeek = (clone $startOfWeek)->subDays(7);
+        $prevEndOfWeek = (clone $startOfWeek)->subSecond();
+        $prevWeekTotal = (float) Order::where('order_status', '!=', 'Cancelled')
+            ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('placed_at', [$prevStartOfWeek, $prevEndOfWeek])
+            ->sum('total_amount');
+
+        if ($prevWeekTotal > 0) {
+            $pct = round((($weekTotal - $prevWeekTotal) / $prevWeekTotal) * 100);
+            $trendPercentage = ($pct >= 0 ? "+{$pct}%" : "{$pct}%") . " vs last week";
+        } elseif ($weekTotal > 0) {
+            $trendPercentage = "New weekly baseline";
+        } else {
+            $trendPercentage = "No sales this week";
+        }
+
         return [
             'total_revenue' => $weekTotal,
+            'previous_revenue' => $prevWeekTotal,
             'is_sample' => false,
-            'trend_percentage' => $weekTotal > 0 ? '+10%' : '0%',
+            'trend_percentage' => $trendPercentage,
             'points' => $chartPoints,
         ];
     }
 
     private function getInventoryAlerts($branchId = null)
     {
-        $invQuery = BranchInventory::with(['product', 'branch'])
+        $invQuery = BranchInventory::with(['product.category', 'branch'])
             ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
             ->whereHas('product', fn($q) => $q->whereNull('deleted_at'))
             ->whereRaw('(quantity_on_hand - reserved_quantity) <= reorder_level')
@@ -664,13 +743,26 @@ class OverviewController extends Controller
                 $status = 'Low stock';
             }
 
+            $nameLower = strtolower((string) ($inv->product?->product_name ?? ''));
+            $catLower = strtolower((string) ($inv->product?->category?->category_name ?? ''));
+            $icon = 'package';
+            if (str_contains($nameLower, 'cake') || str_contains($catLower, 'cake')) {
+                $icon = 'cake';
+            } elseif (str_contains($nameLower, 'bread') || str_contains($nameLower, 'baguette') || str_contains($nameLower, 'sourdough') || str_contains($catLower, 'bread')) {
+                $icon = 'wheat';
+            } elseif (str_contains($nameLower, 'cookie') || str_contains($catLower, 'cookie')) {
+                $icon = 'cookie';
+            } elseif (str_contains($nameLower, 'croissant') || str_contains($catLower, 'pastr') || str_contains($catLower, 'cupcake')) {
+                $icon = 'croissant';
+            }
+
             $alerts[] = [
                 'product_id' => $inv->product_id,
                 'name' => $inv->product?->product_name ?? 'Bakery Product',
                 'status' => $status,
                 'remaining' => "{$avail} units",
                 'branch_name' => $inv->branch?->branch_name ?? 'Branch',
-                'icon' => 'box',
+                'icon' => $icon,
             ];
         }
 

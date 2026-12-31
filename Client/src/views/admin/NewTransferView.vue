@@ -54,7 +54,7 @@
             <label class="block text-xs font-medium text-[#7D6E64] mb-1">Source</label>
             <input
               type="text"
-              value="Main Branch (fixed in v1)"
+              value="Main Branch"
               readonly
               class="w-full bg-[#F7F2EA] border border-[#DCD0C2] rounded-lg px-3 py-2 text-xs font-medium text-[#5A4A3E]"
             />
@@ -63,7 +63,7 @@
             <label class="block text-xs font-medium text-[#7D6E64] mb-1">Destination</label>
             <select
               v-model="destinationBranchId"
-              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs font-medium text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+              class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs font-medium text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
             >
               <option v-for="b in regularBranches" :key="b.branch_id" :value="b.branch_id">
                 {{ b.branch_name }} ({{ b.branch_code }})
@@ -78,7 +78,7 @@
             v-model="transferNotes"
             rows="3"
             placeholder="Special delivery instructions, timing, etc."
-            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
           ></textarea>
         </div>
       </div>
@@ -129,9 +129,7 @@
                     v-if="productsToSend.length > 1"
                     @click="removeProductRow(index)"
                     class="text-red-500 hover:text-red-700 text-sm font-bold"
-                  >
-                    ✕
-                  </button>
+                  ><SvgIcon name="x" class="w-3.5 h-3.5" /></button>
                 </td>
               </tr>
             </tbody>
@@ -141,7 +139,7 @@
         <div class="flex items-center justify-between pt-2">
           <button
             @click="addProductRow"
-            class="text-xs font-semibold text-[#BA5420] hover:text-[#9E4314] flex items-center space-x-1"
+            class="text-xs font-semibold text-[#DE1B54] hover:text-[#C51345] flex items-center space-x-1"
           >
             <span>+ Add product</span>
           </button>
@@ -224,14 +222,14 @@
             v-model="discrepancyReason"
             type="text"
             placeholder="e.g. 5 units not in the delivery crate"
-            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#BA5420]"
+            class="w-full bg-[#FDFBF7] border border-[#D8CDC0] rounded-lg px-3 py-2 text-xs text-[#2D231D] focus:ring-1 focus:ring-[#DE1B54]"
           />
         </div>
 
         <div class="flex items-center justify-between pt-2">
           <button
             @click="testReceiptConfirmation"
-            class="px-4 py-2 bg-[#BA5420] text-white hover:bg-[#9E4314] text-xs font-medium rounded-lg shadow-sm transition"
+            class="px-4 py-2 bg-[#DE1B54] text-white hover:bg-[#C51345] text-xs font-medium rounded-lg shadow-sm transition"
           >
             Confirm receipt
           </button>
@@ -247,23 +245,23 @@
 
         <div class="space-y-2.5 text-xs text-[#55463C]">
           <div class="flex items-start space-x-2">
-            <span class="font-bold text-[#BA5420]">1</span>
+            <span class="font-bold text-[#DE1B54]">1</span>
             <span><strong>Create</strong> (Main Manager)</span>
           </div>
           <div class="flex items-start space-x-2">
-            <span class="font-bold text-[#BA5420]">2</span>
+            <span class="font-bold text-[#DE1B54]">2</span>
             <span><strong>Approve</strong> (Super Admin, if required)</span>
           </div>
           <div class="flex items-start space-x-2">
-            <span class="font-bold text-[#BA5420]">3</span>
+            <span class="font-bold text-[#DE1B54]">3</span>
             <span><strong>Dispatch</strong>: stock moves to in transit</span>
           </div>
           <div class="flex items-start space-x-2">
-            <span class="font-bold text-[#BA5420]">4</span>
+            <span class="font-bold text-[#DE1B54]">4</span>
             <span><strong>Receive</strong> and count at branch</span>
           </div>
           <div class="flex items-start space-x-2">
-            <span class="font-bold text-[#BA5420]">5</span>
+            <span class="font-bold text-[#DE1B54]">5</span>
             <span><strong>Close</strong>: Received, Partially received or Disputed</span>
           </div>
         </div>

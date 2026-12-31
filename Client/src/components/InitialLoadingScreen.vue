@@ -12,12 +12,12 @@
       class="fixed inset-0 z-[99999] bg-[#FAF7F5] dark:bg-[#150D09] flex flex-col items-center justify-center p-6 select-none overflow-hidden"
       role="status"
       aria-live="polite"
-      aria-label="Loading SweetBakes Bakery"
+      aria-label="Loading Kenean Cake & Bread Bakery"
       @click="dismissEarly"
     >
       <!-- Ambient Bakery Glow Rings -->
       <div class="absolute -top-32 -left-32 w-96 h-96 bg-rose-200/40 dark:bg-rose-950/20 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
-      <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-200/30 dark:bg-amber-950/20 rounded-full blur-3xl pointer-events-none animate-pulse" style="animation-delay: 1s;"></div>
+      <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-rose-200/30 dark:bg-rose-950/20 rounded-full blur-3xl pointer-events-none animate-pulse" style="animation-delay: 1s;"></div>
 
       <div class="relative z-10 flex flex-col items-center max-w-sm w-full text-center space-y-6">
         <!-- Rotating Artisanal Seal / Badge with Cupcake Icon -->
@@ -31,8 +31,8 @@
           </div>
 
           <!-- Little Sparkle Accents -->
-          <span class="absolute -top-1 -right-1 text-sm animate-bounce text-[#DE1B54]">✨</span>
-          <span class="absolute -bottom-1 -left-1 text-xs animate-bounce text-amber-500" style="animation-delay: 0.5s;">★</span>
+          <SvgIcon name="sparkles" class="absolute -top-1 -right-1 w-4 h-4 text-[#DE1B54] animate-bounce" />
+          <SvgIcon name="star" class="absolute -bottom-1 -left-1 w-3.5 h-3.5 text-[#DE1B54] animate-bounce" style="animation-delay: 0.5s;" />
         </div>
 
         <!-- Bakery Brand Name in Luxury Serif & Berry Accent -->
