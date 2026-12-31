@@ -1087,180 +1087,352 @@
     <!-- SweetBakes Real GPS Contact Us Section (Above Footer) -->
     <ContactSection id="contact" v-if="shouldShowContactAboveFooter" class="print:hidden" />
 
-    <!-- Organic Seamless Wave Transition into Deep Chocolate Footer -->
-    <div class="w-full overflow-hidden leading-none select-none pointer-events-none -mb-px print:hidden">
+    <!-- Organic Seamless Wave Transition into Velvet Espresso Footer -->
+    <div class="w-full overflow-hidden leading-none select-none pointer-events-none -mb-px print:hidden bg-[#FAF7F5] dark:bg-[#170E0A]">
       <svg
-        class="w-full h-8 sm:h-12 lg:h-14 text-[#27160E] fill-current block"
+        class="kenean-footer-wave w-full h-7 sm:h-11 lg:h-14 fill-current block"
         viewBox="0 0 1440 64"
         preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
       >
         <path d="M0,32 C240,64 480,16 720,32 C960,48 1200,16 1440,32 L1440,64 L0,64 Z"></path>
+        <path
+          d="M0,32 C240,64 480,16 720,32 C960,48 1200,16 1440,32"
+          fill="none"
+          stroke="rgba(228, 195, 150, 0.28)"
+          stroke-width="1.5"
+        ></path>
       </svg>
     </div>
 
-    <!-- Footer: Deep Chocolate Brown #27160E -->
-    <footer class="bg-[#27160E] text-[#E8DED8] pt-10 sm:pt-14 pb-10 sm:pb-12 relative w-full print:hidden">
-      <div class="sweetbakes-container grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10">
-        <!-- Col 1: Kenean Cake & Bread Brand & Slogan (4 cols desktop, full top row tablet) -->
-        <div class="sm:col-span-2 md:col-span-3 lg:col-span-4 space-y-4">
-          <div class="flex items-center space-x-3.5">
-            <div class="relative w-12 h-12 rounded-full bg-[#FAF5EE] p-0.5 border border-[#DEBE92] shadow-md flex items-center justify-center shrink-0">
-              <img
-                src="/images/kenean-logo.png"
-                alt="Kenean Cake & Bread Logo"
-                class="w-full h-full object-contain rounded-full"
-                loading="lazy"
-              />
-            </div>
-            <div>
-              <div class="flex items-baseline space-x-2 leading-none">
-                <span class="text-2xl sm:text-3xl font-brand font-black text-white tracking-tight">
-                  {{ localeStore.isAmharic ? 'ከነአን' : 'Kenean' }}
-                </span>
-                <span class="text-xs sm:text-sm font-serif font-semibold text-[#FF4D7D] italic tracking-wide">
-                  {{ localeStore.isAmharic ? 'ኬክ እና ዳቦ' : 'Cake & Bread' }}
-                </span>
+    <!-- Mobile-First Velvet Espresso Footer -->
+    <footer class="kenean-footer w-full pt-8 sm:pt-12 lg:pt-14 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] md:pb-8 print:hidden">
+      <div class="sweetbakes-container relative z-10">
+        <!-- Main Responsive Grid: Mobile Stacked -> Tablet Balanced -> Desktop 12-Col -->
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-5 md:gap-8 lg:gap-8 xl:gap-10">
+          <!-- Brand, Quick Mobile Actions & Social Row -->
+          <div class="md:col-span-3 lg:col-span-4 flex flex-col items-center text-center lg:items-start lg:text-left gap-4 pb-2 md:pb-0">
+            <router-link to="/" class="inline-flex items-center gap-3 group focus-visible:outline-none">
+              <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FAF5EE] p-0.5 border-2 border-[#E4C396]/80 shadow-lg shadow-black/35 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <img
+                  src="/images/kenean-logo.png"
+                  alt="Kenean Cake & Bread Logo"
+                  class="w-full h-full object-contain rounded-full"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <div class="text-[10px] sm:text-xs tracking-[0.16em] text-[#C2B2A7] uppercase font-semibold mt-1">
-                {{ localeStore.isAmharic ? 'የእጅ ጥበብ ዳቦ መጋገሪያ • ደሴ፣ ኢትዮጵያ' : 'Artisan Bakery & Cafe • Dessie, Ethiopia' }}
+              <div class="text-left">
+                <div class="flex items-baseline gap-2 leading-none">
+                  <span class="text-2xl sm:text-[1.75rem] font-brand font-black text-[#FBF4EE] tracking-tight">
+                    {{ localeStore.isAmharic ? 'ከነአን' : 'Kenean' }}
+                  </span>
+                  <span class="text-xs sm:text-sm font-serif font-semibold text-[#FF6B93] italic tracking-wide">
+                    {{ localeStore.isAmharic ? 'ኬክ እና ዳቦ' : 'Cake & Bread' }}
+                  </span>
+                </div>
+                <div class="text-[11px] tracking-[0.14em] text-[#E4C396] uppercase font-semibold mt-1">
+                  {{ localeStore.isAmharic ? 'የእጅ ጥበብ ዳቦ መጋገሪያ • ደሴ' : 'Artisan Bakery • Dessie' }}
+                </div>
               </div>
-            </div>
-          </div>
+            </router-link>
 
-          <p class="text-sm text-[#C7BBB3] leading-relaxed max-w-sm">
-            {{ localeStore.t('footer_mission') }}
-          </p>
+            <p class="text-sm text-[#DECFC4] leading-relaxed max-w-sm">
+              {{ localeStore.t('footer_mission') }}
+            </p>
 
-          <!-- Social Media Icons (Facebook, Instagram, Telegram, TikTok) from Database -->
-          <div class="flex items-center space-x-3 pt-2 text-[#D8CDC5]">
-            <a :href="businessInfo?.social?.facebook || 'https://facebook.com'" target="_blank" rel="noopener" class="w-8 h-8 rounded-full border border-white/20 hover:border-white hover:text-white flex items-center justify-center transition">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>
-            </a>
-            <a :href="businessInfo?.social?.instagram || 'https://instagram.com'" target="_blank" rel="noopener" class="w-8 h-8 rounded-full border border-white/20 hover:border-white hover:text-white flex items-center justify-center transition">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
-            </a>
-            <a :href="businessInfo?.social?.telegram || 'https://t.me'" target="_blank" rel="noopener" class="w-8 h-8 rounded-full border border-white/20 hover:border-white hover:text-white flex items-center justify-center transition">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
-            </a>
-            <a :href="businessInfo?.social?.tiktok || 'https://tiktok.com'" target="_blank" rel="noopener" class="w-8 h-8 rounded-full border border-white/20 hover:border-white hover:text-white flex items-center justify-center transition">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- Col 2: Quick Links (2 cols desktop) -->
-        <div class="sm:col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-white">{{ localeStore.t('quick_links') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D8CDC5]">
-            <li>
-              <router-link to="/" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('home') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('shop') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/about" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('about') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/contact" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1 cursor-pointer">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('contact') }}</span>
-              </router-link>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Col 3: Our Services (3 cols desktop) -->
-        <div class="sm:col-span-1 md:col-span-1 lg:col-span-3 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-white">{{ localeStore.t('our_services') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D8CDC5]">
-            <li>
-              <router-link to="/shop?category=Cakes" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('cake_orders') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop?category=Bread" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('bread_pastries') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('delivery_service') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('pickup_service') }}</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/branches" class="hover:text-white transition-all flex items-center space-x-1.5 hover:translate-x-1">
-                <span class="text-[#DE1B54] font-bold">&gt;</span>
-                <span>{{ localeStore.t('branch_locations') }}</span>
-              </router-link>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Col 4: Our Branches (3 cols desktop) -->
-        <div class="sm:col-span-2 md:col-span-1 lg:col-span-3 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-white">{{ localeStore.t('our_branches') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D8CDC5]">
-            <li
-              v-for="b in (branchStore.branches || []).slice(0, 4)"
-              :key="b.branch_id"
-            >
+            <!-- Primary Mobile-First Quick Action Buttons (Call & Branches) -->
+            <div class="grid grid-cols-2 gap-2.5 w-full max-w-sm lg:max-w-[300px]">
+              <a
+                :href="'tel:' + (businessInfo?.phone || '+251911223344')"
+                class="kenean-footer-action kenean-footer-action--primary"
+              >
+                <SvgIcon name="phone" class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span class="truncate">{{ localeStore.isAmharic ? 'ይደውሉ' : 'Call Us' }}</span>
+              </a>
               <router-link
                 to="/branches"
-                class="flex items-center space-x-1.5 hover:text-white transition cursor-pointer"
+                class="kenean-footer-action kenean-footer-action--secondary"
               >
-                <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54] shrink-0" aria-hidden="true" />
-                <span class="truncate">{{ localeStore.tBranch(b.branch_name) }}</span>
+                <SvgIcon name="map-pin" class="w-4 h-4 text-[#E4C396] shrink-0" aria-hidden="true" />
+                <span class="truncate">{{ localeStore.isAmharic ? 'ቅርንጫፎች' : 'Branches' }}</span>
               </router-link>
-            </li>
-            <li v-if="!branchStore.branches || branchStore.branches.length === 0">
-              <router-link to="/branches" class="flex items-center space-x-1.5 hover:text-white transition">
-                <SvgIcon name="map-pin" class="w-3.5 h-3.5 text-[#DE1B54] shrink-0" aria-hidden="true" />
-                <span>{{ localeStore.isAmharic ? 'ዋና ቅርንጫፍ - ደሴ ፒያሳ' : 'Main Branch - Dessie Piazza' }}</span>
-              </router-link>
-            </li>
-          </ul>
+            </div>
+
+            <!-- Accessible Direct Contact Strip -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 text-xs text-[#CDBBAE]">
+              <a
+                :href="'tel:' + (businessInfo?.phone || '+251911223344')"
+                class="inline-flex items-center gap-1.5 min-h-[36px] hover:text-white transition-colors"
+              >
+                <SvgIcon name="phone" class="w-3.5 h-3.5 text-[#E4C396] shrink-0" aria-hidden="true" />
+                <span>{{ businessInfo?.phone || '+251 91 122 3344' }}</span>
+              </a>
+              <a
+                :href="'mailto:' + (businessInfo?.email || 'info@keneanbakery.com')"
+                class="inline-flex items-center gap-1.5 min-h-[36px] hover:text-white transition-colors"
+              >
+                <SvgIcon name="mail" class="w-3.5 h-3.5 text-[#E4C396] shrink-0" aria-hidden="true" />
+                <span class="truncate max-w-[200px]">{{ businessInfo?.email || 'info@keneanbakery.com' }}</span>
+              </a>
+            </div>
+
+            <!-- Social Media Icons (44x44px Mobile Touch Targets) -->
+            <div class="flex items-center justify-center lg:justify-start gap-3 pt-1">
+              <a
+                :href="businessInfo?.social?.facebook || 'https://facebook.com'"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                title="Facebook"
+                class="kenean-footer-social"
+              >
+                <svg class="w-4 h-4 fill-current" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>
+              </a>
+              <a
+                :href="businessInfo?.social?.instagram || 'https://instagram.com'"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+                class="kenean-footer-social"
+              >
+                <svg class="w-4 h-4 fill-current" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
+              </a>
+              <a
+                :href="businessInfo?.social?.telegram || 'https://t.me'"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Telegram"
+                title="Telegram"
+                class="kenean-footer-social"
+              >
+                <svg class="w-4 h-4 fill-current" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+              </a>
+              <a
+                :href="businessInfo?.social?.tiktok || 'https://tiktok.com'"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                title="TikTok"
+                class="kenean-footer-social"
+              >
+                <svg class="w-4 h-4 fill-current" aria-hidden="true" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Mobile Accordions / Desktop Open Columns -->
+          <div class="md:col-span-3 lg:col-span-8 flex flex-col md:grid md:grid-cols-3 lg:grid-cols-8 gap-2.5 md:gap-8">
+            <!-- Group 1: Quick Links -->
+            <div
+              class="kenean-footer-group md:col-span-1 lg:col-span-2"
+              :data-open="footerOpenSection === 'links'"
+            >
+              <button
+                type="button"
+                @click="toggleFooterSection('links')"
+                :aria-expanded="footerOpenSection === 'links'"
+                aria-controls="footer-panel-links"
+                class="kenean-footer-trigger md:hidden"
+              >
+                <span>{{ localeStore.t('quick_links') }}</span>
+                <SvgIcon name="chevron-down" class="kenean-footer-chevron w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+              <h3 class="hidden md:block text-xs font-bold uppercase tracking-[0.14em] text-[#E4C396] mb-3.5">
+                {{ localeStore.t('quick_links') }}
+              </h3>
+              <div
+                id="footer-panel-links"
+                class="kenean-footer-panel"
+                :class="{ 'kenean-footer-panel--open': footerOpenSection === 'links' }"
+              >
+                <div class="kenean-footer-panel-inner">
+                  <ul class="px-4 pb-3 pt-1 md:p-0 divide-y divide-white/5 md:divide-y-0 md:space-y-1">
+                    <li>
+                      <router-link to="/" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('home') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/shop" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('shop') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/custom-cake" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('custom_cake') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/track-order" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.isAmharic ? 'ትዕዛዝ ይከታተሉ' : 'Track Order' }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/about" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('about') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/contact" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('contact') }}</span>
+                      </router-link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: Our Services -->
+            <div
+              class="kenean-footer-group md:col-span-1 lg:col-span-3"
+              :data-open="footerOpenSection === 'services'"
+            >
+              <button
+                type="button"
+                @click="toggleFooterSection('services')"
+                :aria-expanded="footerOpenSection === 'services'"
+                aria-controls="footer-panel-services"
+                class="kenean-footer-trigger md:hidden"
+              >
+                <span>{{ localeStore.t('our_services') }}</span>
+                <SvgIcon name="chevron-down" class="kenean-footer-chevron w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+              <h3 class="hidden md:block text-xs font-bold uppercase tracking-[0.14em] text-[#E4C396] mb-3.5">
+                {{ localeStore.t('our_services') }}
+              </h3>
+              <div
+                id="footer-panel-services"
+                class="kenean-footer-panel"
+                :class="{ 'kenean-footer-panel--open': footerOpenSection === 'services' }"
+              >
+                <div class="kenean-footer-panel-inner">
+                  <ul class="px-4 pb-3 pt-1 md:p-0 divide-y divide-white/5 md:divide-y-0 md:space-y-1">
+                    <li>
+                      <router-link to="/shop?category=Cakes" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('cake_orders') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/shop?category=Bread" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('bread_pastries') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/shop?yetsom=1" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('yetsom') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/shop" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('delivery_service') }}</span>
+                      </router-link>
+                    </li>
+                    <li>
+                      <router-link to="/branches" class="kenean-footer-link">
+                        <SvgIcon name="chevron-right" class="w-3.5 h-3.5 text-[#FF6B93] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.t('branch_locations') }}</span>
+                      </router-link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3: Our Branches -->
+            <div
+              class="kenean-footer-group md:col-span-1 lg:col-span-3"
+              :data-open="footerOpenSection === 'branches'"
+            >
+              <button
+                type="button"
+                @click="toggleFooterSection('branches')"
+                :aria-expanded="footerOpenSection === 'branches'"
+                aria-controls="footer-panel-branches"
+                class="kenean-footer-trigger md:hidden"
+              >
+                <span>{{ localeStore.t('our_branches') }}</span>
+                <SvgIcon name="chevron-down" class="kenean-footer-chevron w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+              <h3 class="hidden md:block text-xs font-bold uppercase tracking-[0.14em] text-[#E4C396] mb-3.5">
+                {{ localeStore.t('our_branches') }}
+              </h3>
+              <div
+                id="footer-panel-branches"
+                class="kenean-footer-panel"
+                :class="{ 'kenean-footer-panel--open': footerOpenSection === 'branches' }"
+              >
+                <div class="kenean-footer-panel-inner">
+                  <ul class="px-4 pb-3 pt-1 md:p-0 divide-y divide-white/5 md:divide-y-0 md:space-y-1">
+                    <li
+                      v-for="b in (branchStore.branches || []).slice(0, 4)"
+                      :key="b.branch_id"
+                    >
+                      <router-link to="/branches" class="kenean-footer-link">
+                        <SvgIcon name="map-pin" class="w-4 h-4 text-[#E4C396] shrink-0" aria-hidden="true" />
+                        <span class="truncate">{{ localeStore.tBranch(b.branch_name) }}</span>
+                      </router-link>
+                    </li>
+                    <li v-if="!branchStore.branches || branchStore.branches.length === 0">
+                      <router-link to="/branches" class="kenean-footer-link">
+                        <SvgIcon name="map-pin" class="w-4 h-4 text-[#E4C396] shrink-0" aria-hidden="true" />
+                        <span>{{ localeStore.isAmharic ? 'ዋና ቅርንጫፍ - ደሴ ፒያሳ' : 'Main Branch - Dessie Piazza' }}</span>
+                      </router-link>
+                    </li>
+                    <li class="pt-1 md:pt-1.5 border-t-0">
+                      <router-link
+                        to="/branches"
+                        class="kenean-footer-link kenean-footer-link--accent"
+                      >
+                        <span>{{ localeStore.isAmharic ? 'ሁሉንም ቅርንጫፎች ይመልከቱ' : 'View All Branches' }}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </router-link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Legal & Copyright Bar (Stacked Mobile -> Single Row Tablet/Desktop) -->
+        <div class="mt-7 md:mt-10 pt-5 md:pt-6 border-t border-[#E4C396]/15 flex flex-col-reverse md:flex-row items-center justify-between gap-2 md:gap-4 text-xs text-[#BFA99A] text-center md:text-left">
+          <p class="leading-relaxed">{{ localeStore.t('copyright') }}</p>
+          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <router-link to="/faq" class="kenean-footer-legal-link">
+              {{ localeStore.t('privacy_policy') }}
+            </router-link>
+            <span class="text-[#E4C396]/40" aria-hidden="true">&bull;</span>
+            <router-link to="/faq" class="kenean-footer-legal-link">
+              {{ localeStore.t('terms_service') }}
+            </router-link>
+          </div>
         </div>
       </div>
 
-      <!-- Footer Bottom Copyright & FAQ Bar -->
-      <div class="sweetbakes-container mt-12 pt-6 border-t border-[#382015] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#AFA39B] gap-2">
-        <p>{{ localeStore.t('copyright') }}</p>
-        <div class="flex items-center space-x-3">
-          <router-link to="/faq" class="hover:text-white transition">{{ localeStore.t('privacy_policy') }}</router-link>
-          <span>|</span>
-          <router-link to="/faq" class="hover:text-white transition">{{ localeStore.t('terms_service') }}</router-link>
-        </div>
-      </div>
-
-      <!-- Floating Scroll to Top Button (Bottom-Right) -->
+      <!-- Floating Scroll to Top Button (Appears after scrolling, 44x44px touch target) -->
       <button
+        type="button"
         @click="scrollToTop"
-        class="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)] z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ring-4 ring-white/10"
+        class="kenean-back-to-top fixed bottom-4 right-3 sm:bottom-6 sm:right-6 mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)] z-30 w-11 h-11 rounded-full bg-[#DE1B54] hover:bg-[#C51345] text-white shadow-xl shadow-black/35 flex items-center justify-center active:scale-95 cursor-pointer ring-2 ring-[#E4C396]/35"
+        :class="showBackToTop ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none'"
+        :tabindex="showBackToTop ? 0 : -1"
         title="Back to Top"
         aria-label="Back to Top"
       >
-        <span class="text-base font-bold">&uarr;</span>
+        <span class="text-lg font-bold leading-none" aria-hidden="true">&uarr;</span>
       </button>
     </footer>
 
@@ -1312,6 +1484,8 @@ const accountMenuOpen = ref(false);
 const branchMenuOpen = ref(false);
 const mobileNavOpen = ref(false);
 const mobileShopOpen = ref(false);
+const footerOpenSection = ref(null);
+const showBackToTop = ref(false);
 const shopDropdownOpen = ref(false);
 const businessInfo = ref(null);
 const cartBadgePop = ref(false);
@@ -1520,10 +1694,21 @@ watch([activeNavKey, () => localeStore.currentLocale], async () => {
   updateActiveBarPosition({ animate: true });
 });
 
+function toggleFooterSection(key) {
+  footerOpenSection.value = footerOpenSection.value === key ? null : key;
+}
+
+function handleWindowScroll() {
+  if (typeof window !== 'undefined') {
+    showBackToTop.value = window.scrollY > 280;
+  }
+}
+
 watch(() => route.fullPath, () => {
   mobileNavOpen.value = false;
   mobileShopOpen.value = false;
   mobileBranchAccordionOpen.value = false;
+  footerOpenSection.value = null;
   accountMenuOpen.value = false;
   closeShopDropdownImmediate();
   closeBranchDropdownImmediate();
@@ -1622,6 +1807,10 @@ onMounted(() => {
     }
   });
 
+  if (typeof window !== 'undefined') {
+    handleWindowScroll();
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+  }
   if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', handleGlobalPointerDown);
     document.addEventListener('keydown', handleGlobalKeyDown);
@@ -1650,6 +1839,9 @@ onBeforeUnmount(() => {
   if (unsubCakeRealtime) {
     unsubCakeRealtime();
     unsubCakeRealtime = null;
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('scroll', handleWindowScroll);
   }
   if (typeof document !== 'undefined') {
     document.removeEventListener('pointerdown', handleGlobalPointerDown);
